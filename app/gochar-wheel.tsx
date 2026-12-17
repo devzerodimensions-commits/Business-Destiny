@@ -116,7 +116,7 @@ export default function GocharWheel({
             return (
               <g key={name} transform={`translate(${x} ${y})`}>
                 <g className="gochar-upright">
-                  <image href={`/media/zodiac/${signSlug(i)}.webp`} x="-31" y="-41" width="62" height="62" />
+                  <image href={`/media/zodiac/small/${signSlug(i)}.webp`} x="-31" y="-41" width="62" height="62" />
                   <text className="gochar-sign" y="33">
                     {name}
                   </text>

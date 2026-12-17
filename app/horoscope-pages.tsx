@@ -66,9 +66,15 @@ export function HoroscopePages({ path }: { path: string }) {
 }
 
 /* Shared parts */
-export function SignImage({ sign }: { sign: number }) {
+function SignImage({ sign, large }: { sign: number; large?: boolean }) {
   return (
-    <img src={`/media/zodiac/${signSlug(sign)}.webp`} width="150" height="150" alt="" decoding="async" />
+    <img
+      src={`/media/zodiac/${large ? '' : 'small/'}${signSlug(sign)}.webp`}
+      width="144"
+      height="144"
+      alt=""
+      decoding="async"
+    />
   );
 }
 type Circle = { label: string; href: string; art: ReactNode; active?: boolean };
@@ -353,7 +359,7 @@ function Directory() {
           {signCards.map(([heading, text], i) => (
             <a key={heading} href={`/horoscope/${kind}/${signSlug(i)}`}>
               <span className="rs-art">
-                <SignImage sign={i} />
+                <SignImage sign={i} large />
               </span>
               <span className="rs-card-text">
                 <small>
