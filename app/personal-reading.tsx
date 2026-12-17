@@ -1,31 +1,30 @@
 import type { Kundali } from '@grahan/vedic';
 import { personalReading } from '@/lib/personal-reading.mjs';
-import { rashis, grahas } from '@/lib/gujarati-astrology.mjs';
-const n = (value: number) =>
-  new Intl.NumberFormat('gu-IN', { numberingSystem: 'gujr' }).format(value);
+import { rashis, grahas } from '@/lib/vedic-astrology.mjs';
 export default function PersonalReading({ chart }: { chart: Kundali }) {
   const reading = personalReading(chart);
   return (
     <section className="personal-reading" id="personal-reading">
-      <div className="eyebrow">પરંપરાગત જ્યોતિષીય અર્થઘટન</div>
-      <h2>તમારા સ્વભાવ અને સંબંધો માટે વિચારબિંદુઓ</h2>
+      <div className="eyebrow">TRADITIONAL ASTROLOGICAL INTERPRETATION</div>
+      <h2>Reflections on your nature and relationships</h2>
       <p className="reading-intro">
-        આ તમારી કુંડળી પર આધારિત સરળ, આપમેળે તૈયાર થયેલી પરંપરાગત વાંચન નોંધ છે. તેને તમારી
-        સાચી વ્યક્તિગત અનુભૂતિ સાથે સરખાવો. આ વ્યક્તિત્વ પરીક્ષણ, સંપૂર્ણ જ્યોતિષીય વિશ્લેષણ
-        અથવા નિશ્ચિત ભવિષ્યવાણી નથી.
+        This is a simple, automatically prepared traditional reading based on your
+        chart. Compare it with your own experience. It is not a personality test, a
+        complete astrological analysis or a definite prediction.
       </p>
       <div className="reading-columns">
         <article>
-          <h3>તમારી સંભવિત શક્તિઓ</h3>
-          {reading.themes.map((item, i) => (
+          <h3>Your potential strengths</h3>
+          {reading.themes.map((item) => (
             <div className="reading-theme" key={item.planet.graha}>
               <span className="reading-basis">
-                આધાર:{' '}
+                Based on:{' '}
                 {item.from === 'lagna'
-                  ? `${rashis[chart.lagna.rashi]} લગ્ન`
-                  : `${rashis[chart.grahas.find((g) => g.graha === 'moon')!.rashi]} ચંદ્ર રાશિ`}
-                નો સ્વામી {grahas[item.planet.graha as keyof typeof grahas]} ·{' '}
-                {rashis[item.planet.rashi]} · ભાવ {n(item.planet.bhava)}
+                  ? `${rashis[chart.lagna.rashi]} ascendant`
+                  : `${rashis[chart.grahas.find((g) => g.graha === 'moon')!.rashi]} Moon sign`}
+                {' · ruled by '}
+                {grahas[item.planet.graha as keyof typeof grahas]} ·{' '}
+                {rashis[item.planet.rashi]} · House {item.planet.bhava}
               </span>
               <h4>{item.theme.title}</h4>
               <p>{item.theme.strength}</p>
@@ -33,88 +32,90 @@ export default function PersonalReading({ chart }: { chart: Kundali }) {
           ))}
         </article>
         <article>
-          <h3>ધ્યાન આપવા અને સુધારવાના મુદ્દા</h3>
+          <h3>Points to notice and improve</h3>
           {reading.themes.map((item) => (
             <div className="reading-theme" key={item.planet.graha}>
               <h4>{item.theme.title}</h4>
               <p>{item.theme.challenge}</p>
               <div className="reading-action">
-                <strong>વ્યવહારુ પગલું</strong>
+                <strong>A practical step</strong>
                 <p>{item.theme.action}</p>
               </div>
             </div>
           ))}
           <small>
-            આ પ્રશ્નો આત્મવિચાર માટે છે; તેઓ તમારામાં આ નબળાઈઓ છે એવો નિષ્કર્ષ આપતા નથી.
+            These are prompts for self-reflection; they do not conclude that you have
+            these weaknesses.
           </small>
         </article>
       </div>
       <article className="reading-marriage">
-        <span className="eyebrow">લગ્ન અને સંબંધો</span>
-        <h3>તમારી કુંડળીમાં સંબંધોનો સંદર્ભ</h3>
+        <span className="eyebrow">MARRIAGE AND RELATIONSHIPS</span>
+        <h3>Relationship factors in your chart</h3>
         <div className="reading-marriage-facts">
           <div>
-            <span>સાતમા ભાવની રાશિ</span>
+            <span>Sign of the 7th house</span>
             <strong>{rashis[reading.seventh.rashi]}</strong>
           </div>
           <div>
-            <span>સાતમા ભાવનો સ્વામી</span>
+            <span>Lord of the 7th house</span>
             <strong>
-              {grahas[reading.seventhLord.graha as keyof typeof grahas]} · ભાવ{' '}
-              {n(reading.seventhLord.bhava)}
+              {grahas[reading.seventhLord.graha as keyof typeof grahas]} · House{' '}
+              {reading.seventhLord.bhava}
             </strong>
           </div>
           <div>
-            <span>શુક્રનું સ્થાન</span>
+            <span>Position of Venus</span>
             <strong>
-              {rashis[reading.venus.rashi]} · ભાવ {n(reading.venus.bhava)}
+              {rashis[reading.venus.rashi]} · House {reading.venus.bhava}
             </strong>
           </div>
         </div>
         <p>
-          પરંપરાગત જ્યોતિષમાં સાતમો ભાવ અને તેનો સ્વામી ભાગીદારી અને લગ્ન માટે જોવામાં આવે
-          છે. તમારી કુંડળીમાં {grahas[reading.seventhLord.graha as keyof typeof grahas]} સાતમા ભાવનો સ્વામી
-          છે અને {rashis[reading.seventhLord.rashi]} રાશિમાં છે. શુક્રની નવાંશ રાશિ{' '}
-          {rashis[reading.venus.navamsaRashi]} છે.
+          In traditional astrology the seventh house and its lord are studied for
+          partnership and marriage. In your chart{' '}
+          {grahas[reading.seventhLord.graha as keyof typeof grahas]} rules the seventh
+          house and is placed in {rashis[reading.seventhLord.rashi]}. The Navamsa sign
+          of Venus is {rashis[reading.venus.navamsaRashi]}.
         </p>
         <div className="reading-action">
-          <strong>સંબંધમાં વિચારવા જેવી બાબત</strong>
+          <strong>Something to consider in relationships</strong>
           <p>{reading.relationshipTheme}</p>
         </div>
         <p>
-          લગ્ન વિશે વ્યવહારુ રીતે વાત કરતાં પરસ્પર સહમતી, વિશ્વાસ, મતભેદ ઉકેલવાની રીત,
-          પરિવારની અપેક્ષાઓ અને જીવનલક્ષ્યો પર ચર્ચા કરો.
+          When talking about marriage in practical terms, discuss mutual consent, trust,
+          how you resolve disagreements, family expectations and life goals.
         </p>
         <p className="gu-note">
-          આ એક વ્યક્તિની કુંડળીની પ્રાથમિક નોંધ છે. તેનાથી લગ્ન ક્યારે થશે, લગ્નજીવન સારું કે
-          ખરાબ રહેશે, છૂટાછેડા થશે કે જીવનસાથી કેવો હશે તેનો વિશ્વસનીય નિષ્કર્ષ કાઢી શકાય
-          નહીં. અહીં ગુણમિલાન, દશા, ગોચર, ગ્રહબળ અથવા દોષનું સંપૂર્ણ મૂલ્યાંકન કરવામાં આવ્યું
-          નથી.
+          This is an introductory note on one person’s chart. It cannot reliably say when
+          a marriage will happen, whether it will be good or bad, whether there will be a
+          separation or what a partner will be like. Guna matching, dasha, transits,
+          planetary strength and doshas are not fully assessed here.
         </p>
       </article>
       <details className="reading-method">
-        <summary>આ વાંચન કેવી રીતે તૈયાર થાય છે?</summary>
+        <summary>How is this reading prepared?</summary>
         <p>
-          લગ્નની રાશિના સ્વામી અને ચંદ્ર રાશિના સ્વામીના પરંપરાગત ગ્રહપ્રતીકો પરથી
-          વિચારબિંદુઓ પસંદ થાય છે. બંનેનો સ્વામી એક હોય તો તે મુદ્દો એક જ વાર બતાવાય છે.
-          સંબંધની નોંધ સાતમા ભાવના સ્વામી પર આધારિત છે; તેની ગણતરીની સ્થિતિ અને શુક્રની
-          સ્થિતિ અલગથી દેખાડવામાં આવે છે.
+          The prompts are chosen from the traditional planetary symbolism of the lord of
+          the ascendant and the lord of the Moon sign. If both have the same lord, the
+          point is shown only once. The relationship note is based on the lord of the
+          seventh house; its calculated position and that of Venus are shown separately.
         </p>
         <p>
-          ગ્રહ કારકત્વ અને સાતમા ભાવનો પરંપરાગત સંદર્ભ:{' '}
+          Traditional reference for planetary significations and the seventh house:{' '}
           <a
             href="https://vedic-astro.s3.amazonaws.com/books/bhrihat_parasara_hora_shastra.pdf"
             target="_blank"
             rel="noreferrer"
           >
-            બૃહત્ પરાશર હોરા શાસ્ત્ર — અંગ્રેજી અનુવાદ, અધ્યાય ૩ અને ૧૮
+            Brihat Parashara Hora Shastra — English translation, chapters 3 and 18
           </a>
-          . અહીંનાં આત્મવિચારના પ્રશ્નો અને વ્યવહારુ પગલાં સરળ સંપાદકીય સૂચનો છે, ગ્રંથના
-          શાબ્દિક અનુવાદ નથી.
+          . The reflection questions and practical steps here are simple editorial
+          suggestions, not a literal translation of the text.
         </p>
         <p>
-          આ આપમેળે તૈયાર થયેલું વાંચન છે; Tejas Parikh દ્વારા વ્યક્તિગત રીતે સમીક્ષા કરવામાં
-          આવી છે એવો દાવો કરવામાં આવતો નથી.
+          This reading is generated automatically; it is not claimed to have been
+          personally reviewed by Tejas Parikh.
         </p>
       </details>
     </section>

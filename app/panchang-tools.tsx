@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { Kundali } from '@grahan/vedic';
 import { KundaliGuide, KundaliAccuracy } from './kundali-guide';
 import PersonalReading from './personal-reading';
+import { BirthChart } from './birth-chart';
+import { CityOptions } from './city-options';
 import {
   CalendarDays,
   Sunrise,
@@ -26,90 +28,24 @@ import {
   calculatePanchang,
   calculateBirthChart,
   getCity,
-} from '@/lib/gujarati-astrology.mjs';
-const number = (value: number) => new Intl.NumberFormat('gu-IN').format(value);
+} from '@/lib/vedic-astrology.mjs';
 const clock = (date: Date | null) =>
   date
-    ? new Intl.DateTimeFormat('gu-IN', {
+    ? new Intl.DateTimeFormat('en-IN', {
         timeZone: 'Asia/Kolkata',
-        hour: '2-digit',
+        hour: 'numeric',
         minute: '2-digit',
-        hourCycle: 'h23',
+        hour12: true,
       }).format(date)
     : '—';
 const dateLabel = (value: string) =>
-  new Intl.DateTimeFormat('gu-IN', {
+  new Intl.DateTimeFormat('en-IN', {
     timeZone: 'Asia/Kolkata',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   }).format(new Date(value + 'T12:00:00+05:30'));
-const anchors = [
-  [0.5, 0.28],
-  [0.25, 0.12],
-  [0.12, 0.28],
-  [0.28, 0.5],
-  [0.12, 0.72],
-  [0.25, 0.88],
-  [0.5, 0.72],
-  [0.75, 0.88],
-  [0.88, 0.72],
-  [0.72, 0.5],
-  [0.88, 0.28],
-  [0.75, 0.12],
-];
-function BirthChart({
-  chart,
-  selected,
-  onSelect,
-}: {
-  chart: Kundali;
-  selected: number;
-  onSelect: (house: number) => void;
-}) {
-  return (
-    <svg
-      className="gu-chart"
-      viewBox="0 0 500 500"
-      role="group"
-      aria-label="જન્મ રાશિ કુંડળી: રાશિના ક્રમાંક અને ગ્રહો"
-    >
-      <rect x="1" y="1" width="498" height="498" />
-      <path d="M1 1L499 499M499 1L1 499M250 1L499 250L250 499L1 250Z" />
-      {chart.bhavas.map((house, i) => {
-        const [x, y] = anchors[i];
-        return (
-          <g
-            key={house.bhava}
-            role="button"
-            tabIndex={0}
-            aria-label={`ભાવ ${house.bhava}, ${rashis[house.rashi]}, ${house.grahas.length ? house.grahas.map((g) => grahas[g]).join(', ') : 'કોઈ ગ્રહ નથી'}`}
-            aria-pressed={selected === house.bhava}
-            onClick={() => onSelect(house.bhava)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onSelect(house.bhava);
-              }
-            }}
-            className={selected === house.bhava ? 'selected-house' : undefined}
-          >
-            <circle cx={x * 500} cy={y * 500} r="38" />
-            <text x={x * 500} y={y * 500 - 18} className="gu-sign-number">
-              {number(house.rashi + 1)}
-            </text>
-            {house.grahas.map((g, j) => (
-              <text key={g} x={x * 500} y={y * 500 + j * 19}>
-                {grahas[g]}
-              </text>
-            ))}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-export default function GujaratiAstrology() {
+export default function PanchangTools() {
   const [date, setDate] = useState(indiaDate);
   const [city, setCity] = useState('ahmedabad');
   useEffect(() => {
@@ -189,17 +125,17 @@ export default function GujaratiAstrology() {
   }
   const p = day.data;
   return (
-    <article className="gu-page" lang="gu">
+    <article className="gu-page" lang="en">
       <div className="gu-intro wrap">
         <a href="/" className="textlink">
-          ← મુખ્ય પૃષ્ઠ
+          ← Home
         </a>
-        <div className="eyebrow">BUSINESS DESTINY · ગુજરાત</div>
+        <div className="eyebrow">BUSINESS DESTINY · VEDIC TOOLS</div>
         <h1>
-          પંચાંગ અને <em>જન્માક્ષર</em>
+          Panchang and <em>Janmakshar</em>
         </h1>
-        <p>રોજનું પંચાંગ જાણો. તમારી જન્મ વિગતો પરથી વ્યક્તિગત કુંડળી બનાવો.</p>
-        <div className="gu-tabs" role="tablist" aria-label="પંચાંગ અને જન્માક્ષર">
+        <p>See the daily Panchang. Create your personal Kundali from your birth details.</p>
+        <div className="gu-tabs" role="tablist" aria-label="Panchang and Janmakshar">
           <button
             id="panchang-tab"
             role="tab"
@@ -211,7 +147,7 @@ export default function GujaratiAstrology() {
             }}
           >
             <CalendarDays size={19} />
-            પંચાંગ
+            Panchang
           </button>
           <button
             id="janmakshar-tab"
@@ -224,7 +160,7 @@ export default function GujaratiAstrology() {
             }}
           >
             <Sparkles size={19} />
-            જન્માક્ષર
+            Janmakshar
           </button>
         </div>
       </div>
@@ -237,7 +173,7 @@ export default function GujaratiAstrology() {
         >
           <div className="gu-toolbar">
             <label>
-              તારીખ
+              Date
               <input
                 type="date"
                 value={date}
@@ -247,21 +183,17 @@ export default function GujaratiAstrology() {
               />
             </label>
             <label>
-              ગુજરાતનું શહેર
+              City
               <select value={city} onChange={(e) => setCity(e.target.value)}>
-                {cities.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
+                <CityOptions places={cities} />
               </select>
             </label>
             <div className="gu-day-buttons">
-              <button aria-label="પાછલો દિવસ" onClick={() => changeDay(-1)}>
+              <button aria-label="Previous day" onClick={() => changeDay(-1)}>
                 <ChevronLeft />
               </button>
-              <button onClick={() => setDate(indiaDate())}>આજનું પંચાંગ</button>
-              <button aria-label="આગલો દિવસ" onClick={() => changeDay(1)}>
+              <button onClick={() => setDate(indiaDate())}>Today’s Panchang</button>
+              <button aria-label="Next day" onClick={() => changeDay(1)}>
                 <ChevronRight />
               </button>
             </div>
@@ -276,25 +208,25 @@ export default function GujaratiAstrology() {
               <div className="gu-day-heading">
                 <div>
                   <span className="eyebrow">
-                    {getCity(city).name} · ગુજરાત · ભારતીય સમય
+                    {getCity(city).name} · Indian Standard Time
                   </span>
                   <h2>{dateLabel(date)}</h2>
                   <p>
                     {weekdays[p.vaar.index]} ·{' '}
-                    {p.tithi[0].paksha === 'shukla' ? 'શુક્લ પક્ષ' : 'કૃષ્ણ પક્ષ'}
+                    {p.tithi[0].paksha === 'shukla' ? 'Shukla Paksha (waxing)' : 'Krishna Paksha (waning)'}
                   </p>
                 </div>
                 <div className="gu-sun-times">
                   <div>
                     <Sunrise />
                     <span>
-                      સૂર્યોદય<strong>{clock(p.sunrise)}</strong>
+                      Sunrise<strong>{clock(p.sunrise)}</strong>
                     </span>
                   </div>
                   <div>
                     <Sunset />
                     <span>
-                      સૂર્યાસ્ત<strong>{clock(p.sunset)}</strong>
+                      Sunset<strong>{clock(p.sunset)}</strong>
                     </span>
                   </div>
                 </div>
@@ -302,28 +234,28 @@ export default function GujaratiAstrology() {
               <div className="gu-anga-grid">
                 {[
                   {
-                    label: 'તિથિ',
+                    label: 'Tithi',
                     spans: p.tithi.map((s) => ({
                       name: tithiName(s.index),
                       end: s.endsAt,
                     })),
                   },
                   {
-                    label: 'નક્ષત્ર',
+                    label: 'Nakshatra',
                     spans: p.nakshatra.map((s) => ({
                       name: nakshatras[s.index],
                       end: s.endsAt,
                     })),
                   },
                   {
-                    label: 'યોગ',
+                    label: 'Yoga',
                     spans: p.yoga.map((s) => ({
                       name: yogas[s.index],
                       end: s.endsAt,
                     })),
                   },
                   {
-                    label: 'કરણ',
+                    label: 'Karana',
                     spans: p.karana.map((s) => ({
                       name: karanas[s.name as keyof typeof karanas] || s.name,
                       end: s.endsAt,
@@ -335,13 +267,13 @@ export default function GujaratiAstrology() {
                     <h3>{item.spans[0].name}</h3>
                     {item.spans.map((s, i) => (
                       <p key={i}>
-                        {i > 0 ? `${s.name} · ` : ''}
-                        {new Intl.DateTimeFormat('gu-IN', {
+                        {i > 0 ? `${s.name} · ` : ''}until{' '}
+                        {new Intl.DateTimeFormat('en-IN', {
                           timeZone: 'Asia/Kolkata',
                           day: 'numeric',
                           month: 'short',
                         }).format(s.end)}
-                        , {clock(s.end)} સુધી
+                        , {clock(s.end)}
                       </p>
                     ))}
                   </div>
@@ -349,18 +281,19 @@ export default function GujaratiAstrology() {
               </div>
               <div className="gu-rahu">
                 <div>
-                  <span>રાહુ કાળ</span>
+                  <span>Rahu Kaal</span>
                   <h3>
                     {p.rahuKaal
                       ? `${clock(p.rahuKaal.start)} – ${clock(p.rahuKaal.end)}`
-                      : 'ઉપલબ્ધ નથી'}
+                      : 'Not available'}
                   </h3>
                 </div>
-                <p>પરંપરા મુજબ આ સમય દરમિયાન નવા શુભ કાર્યની શરૂઆત ટાળવામાં આવે છે.</p>
+                <p>By tradition, starting new auspicious work is avoided during this period.</p>
               </div>
               <p className="gu-note">
-                પંચાંગ સૂર્યોદયથી બીજા દિવસના સૂર્યોદય સુધી દર્શાવ્યું છે. સમય પસંદ કરેલા શહેર
-                અને લાહિરી અયનાંશ પર આધારિત છે; અન્ય પંચાંગ સાથે થોડો ફરક હોઈ શકે છે.
+                The Panchang is shown from sunrise to the next day’s sunrise. Timings are based on
+                the selected city and the Lahiri ayanamsa; they may differ slightly from other
+                Panchangs.
               </p>
             </>
           )}
@@ -374,11 +307,11 @@ export default function GujaratiAstrology() {
         >
           <div className="gu-birth-layout">
             <div>
-              <span className="eyebrow">તમારી વ્યક્તિગત કુંડળી</span>
-              <h2>જન્મ વિગતો દાખલ કરો</h2>
+              <span className="eyebrow">YOUR PERSONAL KUNDALI</span>
+              <h2>Enter your birth details</h2>
               <p>
-                જન્મની તારીખ, ચોક્કસ સમય અને જન્મસ્થળ પરથી લગ્ન, ચંદ્ર રાશિ, નક્ષત્ર અને
-                ગ્રહોની સ્થિતિ જુઓ.
+                See your ascendant, Moon sign, Nakshatra and planetary positions from your date,
+                exact time and place of birth.
               </p>
               <form
                 className="gu-birth-form"
@@ -389,13 +322,13 @@ export default function GujaratiAstrology() {
                 }}
               >
                 <label>
-                  નામ (વૈકલ્પિક)
-                  <input name="name" maxLength={100} placeholder="તમારું નામ" />
+                  Name (optional)
+                  <input name="name" maxLength={100} placeholder="Your name" />
                 </label>
                 <div className="gu-form-row">
                   <label>
-                    જન્મ તારીખ
-                    <input
+                    Date of birth
+              <input
                       name="date"
                       type="date"
                       min="1900-01-01"
@@ -404,27 +337,23 @@ export default function GujaratiAstrology() {
                     />
                   </label>
                   <label>
-                    જન્મ સમય (૨૪ કલાક)
+                    Time of birth
                     <input name="time" type="time" required />
                   </label>
                 </div>
                 <label>
-                  જન્મસ્થળ (ગુજરાત)
+                  Place of birth
                   <select name="city" required defaultValue="ahmedabad">
-                    {cities.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
+                    <CityOptions places={cities} />
                   </select>
                 </label>
                 <p className="gu-note">
-                  ચોક્કસ જન્મ સમય જરૂરી છે. ગણતરી પસંદ કરેલા શહેરના કેન્દ્ર માટે થાય છે.
-                  તમારી વિગતો આ ઉપકરણ પર જ ગણવામાં આવે છે અને મોકલવામાં કે સંગ્રહવામાં
-                  આવતી નથી.
+                  An accurate birth time is needed. The calculation uses the centre of the selected
+                  city. Your details are calculated on this device only; they are not sent or
+                  stored.
                 </p>
                 <button className="button">
-                  જન્માક્ષર બનાવો <ArrowRight size={18} />
+                  Create Janmakshar <ArrowRight size={18} />
                 </button>
                 {birthError && (
                   <p className="error" role="alert">
@@ -436,22 +365,21 @@ export default function GujaratiAstrology() {
             <div className="gu-birth-preview">
               {birth ? (
                 <>
-                  <span className="eyebrow">જન્મ રાશિ કુંડળી</span>
-                  <h3>{birth.name || 'તમારું જન્માક્ષર'}</h3>
+                  <span className="eyebrow">BIRTH CHART (RASHI KUNDALI)</span>
+                  <h3>{birth.name || 'Your Janmakshar'}</h3>
                   <p>
                     {dateLabel(birth.date)} · {birth.time} ·{' '}
                     {getCity(birth.city).name}
                   </p>
                   <BirthChart
-                    chart={birth.chart}
+                    bhavas={birth.chart.bhavas}
                     selected={selectedHouse}
                     onSelect={setSelectedHouse}
                   />
                   <small>
-                    આંકડા રાશિના ક્રમાંક દર્શાવે છે (૧ = મેષ). ગ્રહો તેમના ભાવમાં દર્શાવ્યા
-                    છે.
+                    The numbers show the sign (1 = Aries). Planets are shown in their houses.
                   </small>
-                  <a className="button outline reading-jump" href="#personal-reading">શક્તિઓ અને સંબંધોની વાંચન નોંધ જુઓ ↓</a>
+                  <a className="button outline reading-jump" href="#personal-reading">See the notes on strengths and relationships ↓</a>
                   <KundaliGuide
                     chart={birth.chart}
                     selected={selectedHouse}
@@ -461,8 +389,8 @@ export default function GujaratiAstrology() {
               ) : (
                 <>
                   <Sparkles size={48} strokeWidth={1} />
-                  <h3>તમારા જન્માક્ષરની શરૂઆત અહીંથી</h3>
-                  <p>જન્મ વિગતો ભરીને કુંડળી, લગ્ન અને ગ્રહોની સ્થિતિ જુઓ.</p>
+                  <h3>Your Janmakshar starts here</h3>
+                  <p>Fill in your birth details to see your Kundali, ascendant and planetary positions.</p>
                   <div className="gu-empty-orbit" aria-hidden="true">
                     ✦
                   </div>
@@ -475,34 +403,34 @@ export default function GujaratiAstrology() {
               <PersonalReading chart={birth.chart} />
               <div className="gu-summary">
                 <div>
-                  <span>લગ્ન</span>
+                  <span>Ascendant (Lagna)</span>
                   <h3>{rashis[birth.chart.lagna.rashi]}</h3>
                 </div>
                 <div>
-                  <span>ચંદ્ર રાશિ</span>
+                  <span>Moon sign (Rashi)</span>
                   <h3>{rashis[birth.chart.grahas[1].rashi]}</h3>
                 </div>
                 <div>
-                  <span>જન્મ નક્ષત્ર</span>
+                  <span>Birth Nakshatra</span>
                   <h3>{nakshatras[birth.chart.grahas[1].nakshatra.index]}</h3>
                   <small>
-                    ચરણ {number(birth.chart.grahas[1].nakshatra.pada)}
+                    Pada {birth.chart.grahas[1].nakshatra.pada}
                   </small>
                 </div>
               </div>
-              <h2>ગ્રહોની સ્થિતિ</h2>
+              <h2>Planetary positions</h2>
               <div className="gu-table-scroll">
                 <table>
                   <caption className="sr-only">
-                    જન્મ સમયે ગ્રહોની રાશિ અને ભાવ
+                    Signs and houses of the planets at birth
                   </caption>
                   <thead>
                     <tr>
-                      <th>ગ્રહ</th>
-                      <th>રાશિ</th>
-                      <th>અંશ</th>
-                      <th>ભાવ</th>
-                      <th>નક્ષત્ર</th>
+                      <th>Planet</th>
+                      <th>Sign</th>
+                      <th>Degree</th>
+                      <th>House</th>
+                      <th>Nakshatra</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -510,16 +438,16 @@ export default function GujaratiAstrology() {
                       <tr key={g.graha}>
                         <th>
                           {grahas[g.graha]}
-                          {g.retrograde ? ' (વક્રી)' : ''}
+                          {g.retrograde ? ' (Retrograde)' : ''}
                         </th>
                         <td>{rashis[g.rashi]}</td>
                         <td>
-                          {new Intl.NumberFormat('gu-IN', {
+                          {new Intl.NumberFormat('en-IN', {
                             maximumFractionDigits: 2,
                           }).format(g.degreeInRashi)}
                           °
                         </td>
-                        <td>{number(g.bhava)}</td>
+                        <td>{g.bhava}</td>
                         <td>{nakshatras[g.nakshatra.index]}</td>
                       </tr>
                     ))}
@@ -527,9 +455,9 @@ export default function GujaratiAstrology() {
                 </table>
               </div>
               <p className="gu-note">
-                લાહિરી અયનાંશ · પૂર્ણ રાશિ ભાવ પદ્ધતિ · સરેરાશ રાહુ-કેતુ. આ ગણતરી આધારિત
-                જન્માક્ષર છે. વિગતવાર પરંપરાગત અર્થઘટન માટે Tejas Parikh સાથે પરામર્શ
-                કરી શકો છો.
+                Lahiri ayanamsa · whole-sign houses · mean Rahu and Ketu. This Janmakshar is based on
+                calculation. For a detailed traditional interpretation, you can consult Tejas
+                Parikh.
               </p>
               <KundaliAccuracy chart={birth.chart} />
               <div className="actions">
@@ -538,10 +466,10 @@ export default function GujaratiAstrology() {
                   onClick={() => window.print()}
                 >
                   <Printer size={17} />
-                  પ્રિન્ટ / PDF સાચવો
+                  Print / save as PDF
                 </button>
                 <a className="button" href="/?service=Janmakshar#contact">
-                  પરામર્શ માટે સંપર્ક કરો <ArrowRight size={17} />
+                  Request a consultation <ArrowRight size={17} />
                 </a>
               </div>
             </div>
@@ -550,10 +478,10 @@ export default function GujaratiAstrology() {
       )}
       <div className="gu-bottom wrap">
         <p>
-          Business Destiny · પરંપરાગત જ્ઞાન સાથે તમારા પ્રશ્નો માટે એક વિચારશીલ શરૂઆત.
+          Business Destiny · Traditional knowledge, and a thoughtful start for your questions.
         </p>
         <small>
-          ગણતરી આધાર:{' '}
+          Calculation source:{' '}
           <a
             href="https://github.com/svarbhanu/grahan"
             target="_blank"

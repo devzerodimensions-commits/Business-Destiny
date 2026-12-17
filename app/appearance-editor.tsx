@@ -1,6 +1,7 @@
-import type { ComponentType } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import Chakra from './chakra';
 import type { Content } from './page';
+const GocharWheel = lazy(() => import('./gochar-wheel'));
 export function AppearanceEditor({
   data,
   onChange,
@@ -29,6 +30,7 @@ export function AppearanceEditor({
         <>
           <div className="palette-presets">
             {[
+              ['Royal navy & gold', '#06294a', '#d19a3a', '#f4d27a'],
               ['Midnight gold', '#061426', '#d6a442', '#f1d58e'],
               ['Sky & orange', '#071521', '#f97316', '#38bdf8'],
               ['Emerald gold', '#081c1a', '#d7ad50', '#7edac6'],
@@ -63,6 +65,7 @@ export function AppearanceEditor({
               value={cfg.mode}
               onChange={(e) => patch({ mode: e.target.value })}
             >
+              <option value="gochar">Round Gochar (live planet positions)</option>
               <option value="palm">
                 Palm illustration & rotating zodiac wheel
               </option>
@@ -78,7 +81,13 @@ export function AppearanceEditor({
               Visitors can pause the animation.
             </p>
           )}
-          {['palm', 'zodiac', 'orrery'].includes(cfg.mode) && (
+          {cfg.mode === 'gochar' && (
+            <p>
+              The planets sit at today’s real degrees and update by themselves.
+              Visitors can tap a planet or pause the rotation.
+            </p>
+          )}
+          {['gochar', 'palm', 'zodiac', 'orrery'].includes(cfg.mode) && (
             <>
               {(
                 [
@@ -90,7 +99,7 @@ export function AppearanceEditor({
                   ['useThemeColours', 'Use website colours'],
                 ] as const
               )
-                .filter(([key]) => cfg.mode !== 'palm' || key === 'autoRotate')
+                .filter(([key]) => !['palm', 'gochar'].includes(cfg.mode) || key === 'autoRotate')
                 .map(([key, title]) => (
                   <label className="appearance-toggle" key={key}>
                     <input
@@ -119,7 +128,7 @@ export function AppearanceEditor({
                   ['tilt', 'Model tilt', -30, 30, 1],
                 ] as const
               )
-                .filter(([key]) => cfg.mode !== 'palm' || key !== 'tilt')
+                .filter(([key]) => !['palm', 'gochar'].includes(cfg.mode) || key !== 'tilt')
                 .map(([key, title, min, max, step]) => (
                   <label key={key}>
                     {title}: {cfg[key]}
@@ -134,7 +143,7 @@ export function AppearanceEditor({
                     />
                   </label>
                 ))}
-              {cfg.mode !== 'palm' &&
+              {!['palm', 'gochar'].includes(cfg.mode) &&
                 !cfg.useThemeColours &&
                 (['accent', 'highlight'] as const).map((key) => (
                   <label key={key}>
@@ -147,7 +156,7 @@ export function AppearanceEditor({
                     />
                   </label>
                 ))}
-              {cfg.mode !== 'palm' && (
+              {!['palm', 'gochar'].includes(cfg.mode) && (
                 <label>
                   Chakra surface colour
                   <input
@@ -201,6 +210,10 @@ export function AppearanceEditor({
               src={hero?.image || data.brand.logo}
               alt={hero?.imageAlt || 'Hero preview'}
             />
+          ) : cfg.mode === 'gochar' ? (
+            <Suspense fallback={<p role="status">Placing the planets…</p>}>
+              <GocharWheel settings={cfg} link={false} />
+            </Suspense>
           ) : (
             <Chakra
               settings={cfg}

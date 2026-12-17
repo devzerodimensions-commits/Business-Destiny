@@ -106,7 +106,7 @@ export function PagesEditor({
             <button
               className="button outline small"
               disabled={
-                data.navigation.length >= 10 ||
+                data.navigation.length >= 14 ||
                 data.navigation.some((n) => n.target === '/pages/' + page.slug)
               }
               onClick={() =>

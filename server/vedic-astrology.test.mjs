@@ -6,10 +6,10 @@ import {
   cities,
   indiaDate,
   tithiName,
-} from '../lib/gujarati-astrology.mjs';
+} from '../lib/vedic-astrology.mjs';
 test('Ahmedabad 7 October 2026 agrees with published Drik Panchang to within one minute', () => {
   const p = calculatePanchang('2026-10-07', 'ahmedabad');
-  assert.equal(tithiName(p.tithi[0].index), 'બારસ');
+  assert.equal(tithiName(p.tithi[0].index), 'Dwadashi');
   assert.equal(p.tithi[0].paksha, 'krishna');
   assert.equal(p.nakshatra[0].index, 9);
   for (const [actual, expected] of [

@@ -19,8 +19,6 @@ import {
   ChartNoAxesCombined,
   Handshake,
   ShieldCheck,
-  Menu,
-  X,
   Check,
   Plus,
 } from 'lucide-react';
@@ -29,7 +27,12 @@ import Chakra from './chakra';
 import { SiteImage } from './site-image';
 import { BlogCards, ContentRoute, SiteFooter } from './cms-public';
 import { BusinessMilestones, ConsultationPreparation } from './home-extras';
-const GujaratiAstrology = lazy(() => import('./gujarati-astrology'));
+import { SiteHeader } from './site-header';
+import { isMenuRoute, menuTitle } from '@/lib/site-menus.mjs';
+// These load the astronomy engine, so each arrives only with the page that needs it.
+const PanchangTools = lazy(() => import('./panchang-tools'));
+const ExplorePages = lazy(() => import('./explore-pages'));
+const GocharWheel = lazy(() => import('./gochar-wheel'));
 
 export type Item = {
   pageId?: string;
@@ -121,7 +124,6 @@ const icons = [
 ];
 export default function Home({initialPath = ''}: {initialPath?: string}) {
   const [c, setC] = useState<Content>(initial as Content);
-  const [menu, setMenu] = useState(false);
   const [selectedService, setSelectedService] = useState('');
   const [route, setRoute] = useState(initialPath);
   const [preview, setPreview] = useState(false);
@@ -136,7 +138,8 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
     document.title =
       (route === '/services'
         ? 'Our Services'
-        : route === '/panchang-janmakshar' ? 'પંચાંગ અને જન્માક્ષર'
+        : route === '/panchang-janmakshar' ? 'Panchang & Janmakshar'
+        : isMenuRoute(route) ? menuTitle(route)
         : page?.title || 'Business Astrology & Vastu') +
       ' | ' +
       c.brand.name;
@@ -195,61 +198,7 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
           <i />
         </span>
       </div>
-      <header className="header wrap">
-        <a href="/" className="brand">
-          <SiteImage src={c.brand.logo} alt="Business Destiny logo" loading="eager" sizes="200px" />
-          <span>
-            {c.brand.name}
-            <small>{c.brand.descriptor}</small>
-          </span>
-        </a>
-        <nav className={menu ? 'nav open' : 'nav'} aria-label="Main navigation">
-          {c.navigation
-            .filter(
-              (n) =>
-                c.sections.some((s) => s.id === n.target && s.visible) ||
-                n.target === '/blog' ||
-                n.target === '/services' ||
-                n.target === '/panchang-janmakshar' ||
-                c.pages.some(
-                  (p) => '/pages/' + p.slug === n.target && p.published,
-                ),
-            )
-            .map((n) => (
-              <a
-                key={n.target}
-                aria-current={
-                  (n.target === 'services' && route === '/services') ||
-                  n.target === route
-                    ? 'page'
-                    : undefined
-                }
-                href={
-                  n.target === 'services'
-                    ? '/services'
-                    : n.target.startsWith('/')
-                      ? n.target
-                      : '/#' + n.target
-                }
-                onClick={() => setMenu(false)}
-              >
-                {n.label}
-              </a>
-            ))}
-        </nav>
-        <a className="button small header-cta" href="/#contact">
-          {c.labels.book}
-          <ArrowUpRight size={16} />
-        </a>
-        <button
-          className="menu iconbutton"
-          aria-label={menu ? 'Close navigation' : 'Open navigation'}
-          aria-expanded={menu}
-          onClick={() => setMenu(!menu)}
-        >
-          {menu ? <X /> : <Menu />}
-        </button>
-      </header>
+      <SiteHeader c={c} route={route} />
       <main id="main" className={!route ? 'alternating-home' : undefined}>
         {route === '/thank-you' ? (
           <section className="thank-you wrap">
@@ -265,7 +214,9 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
             </a>
           </section>
         ) : route === '/panchang-janmakshar' ? (
-          <Suspense fallback={<p className="wrap" role="status" lang="gu">પંચાંગ અને જન્માક્ષર તૈયાર થઈ રહ્યાં છે…</p>}><GujaratiAstrology /></Suspense>
+          <Suspense fallback={<p className="wrap page-loading" role="status">Preparing your Panchang…</p>}><PanchangTools /></Suspense>
+        ) : isMenuRoute(route) ? (
+          <Suspense fallback={<p className="wrap page-loading" role="status">Reading the planets…</p>}><ExplorePages path={route} /></Suspense>
         ) : route ? (
           <ContentRoute c={c} path={route} preview={preview} />
         ) : (
@@ -320,6 +271,10 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
                               src={s.image || c.brand.logo}
                               alt={s.imageAlt || c.brand.name}
                             />
+                          ) : c.chakra.mode === 'gochar' ? (
+                            <Suspense fallback={<div className="gochar gochar-loading" role="status">Placing the planets…</div>}>
+                              <GocharWheel settings={c.chakra} />
+                            </Suspense>
                           ) : (
                             <Chakra
                               accent={
@@ -336,7 +291,7 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
                               settings={c.chakra}
                             />
                           )}
-                          <div className="art-caption">{c.artTag.caption}</div>
+                          {c.chakra.mode !== 'gochar' && <div className="art-caption">{c.artTag.caption}</div>}
                         </div>
                       )}
                     </div>
@@ -348,7 +303,7 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
                   ) : s.id === 'testimonials' ? (
                     <div className="wrap"><Heading s={s} /><div className="testimonial-grid">{s.items.map((item, i) => <figure key={i}><span className="eyebrow">SAMPLE TESTIMONIAL</span><blockquote>{item.description}</blockquote><figcaption>{item.title}</figcaption></figure>)}</div></div>
                   ) : s.id === 'janmakshar-panchang' ? (
-                    <div className="wrap gu-promo" lang="gu"><Heading s={s} /><div className="traditional-grid">{s.items.map((item, i) => <article key={i}><span className="eyebrow">{i === 0 ? 'વ્યક્તિગત જન્મ કુંડળી' : 'ગુજરાતનું દૈનિક પંચાંગ'}</span><h3>{item.title}</h3><p>{item.description}</p><a className="button" href={'/panchang-janmakshar#' + (i === 0 ? 'janmakshar' : 'panchang')}>{i === 0 ? 'જન્માક્ષર બનાવો' : 'પંચાંગ જુઓ'} <ArrowUpRight size={17} /></a></article>)}</div></div>
+                    <div className="wrap gu-promo"><Heading s={s} /><div className="traditional-grid">{s.items.map((item, i) => <article key={i}><span className="eyebrow">{i === 0 ? 'YOUR BIRTH CHART' : 'DAILY PANCHANG'}</span><h3>{item.title}</h3><p>{item.description}</p><a className="button" href={'/panchang-janmakshar#' + (i === 0 ? 'janmakshar' : 'panchang')}>{i === 0 ? 'Create your Janmakshar' : 'View today’s Panchang'} <ArrowUpRight size={17} /></a></article>)}</div></div>
                   ) : s.id === 'industrial-questions' ||
                     s.id === 'industrial-scenarios' ? (
                     <div className="wrap industrial-editorial">
@@ -512,10 +467,12 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
                             )}
                             <span className="eyebrow">{i.subtitle}</span>
                             <h3>{i.title}</h3>
-                            <div className="price">
-                              {i.price}
-                              <small>{i.duration}</small>
-                            </div>
+                            {i.price && (
+                              <div className="price">
+                                {i.price}
+                                <small>{i.duration}</small>
+                              </div>
+                            )}
                             <p>{i.description}</p>
                             <ul>
                               {i.features?.split('\n').map((f) => (

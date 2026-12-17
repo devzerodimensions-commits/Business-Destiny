@@ -34,7 +34,7 @@ The Node server binds to 127.0.0.1. Use an HTTPS reverse proxy for public hostin
 5. Use **Add custom section** for another content block. Hide a custom block to remove it from the live page.
 6. **Save draft**, then **Preview saved draft**. **Publish changes** updates the live homepage.
 
-Theme settings include black background, sky blue, orange, corner roundness and standard/compact section spacing. This is a focused homepage CMS, not a full WordPress installation or an unrestricted visual page builder.
+Theme settings include background, accent and highlight colours, ready-made palettes, corner roundness and standard/compact section spacing. This is a focused homepage CMS, not a full WordPress installation or an unrestricted visual page builder.
 
 Consultation enquiries appear under **Consultation enquiries**. No email notification, confirmed calendar booking, or online payment is configured. Add the real email, telephone and WhatsApp number under Contact settings to display those contact options.
 
@@ -42,14 +42,30 @@ Consultation enquiries appear under **Consultation enquiries**. No email notific
 
 The supplied Business_Destiny_HD_Logo.pdf is the current brand reference; its embedded HD logo is preserved in public/media/business-destiny-hd.png.
 
-Content is adapted from the supplied Industrial Astrology PDF. The latest logo update sets the local site palette to navy, gold and white. The homepage structure and indicative package starting points were informed by https://sohinisastri.com and https://vaselvedic.com. Competitor credentials, testimonials and claims were not copied. The ₹1,100 and ₹11,000 prices are draft examples for owner confirmation, explicitly labelled indicative on the page.
+Content is adapted from the supplied Industrial Astrology PDF. The latest logo update sets the local site palette to navy, gold and white. The homepage structure and indicative package starting points were informed by https://sohinisastri.com and https://vaselvedic.com. Competitor credentials, testimonials and claims were not copied. Consultation cards show no prices. To show one again, fill in **Price** for that item in the Consultation pricing section.
 
-The hero now uses a live Three.js astrology chakra with gold zodiac rings, a central Sun, eight planetary markers, drag-to-rotate controls and a pause option. It respects reduced-motion preferences and falls back to the supplied logo if WebGL is unavailable.
+The hero shows a **Round Gochar**: a zodiac wheel with all nine grahas at their current sidereal degrees. Visitors can tap a planet or pause the rotation, and it starts paused for people who prefer reduced motion. The earlier palm and 3D visuals remain available under **Website design → Visual style**.
+
+The palette is royal navy (`#06294a`), logo gold (`#d19a3a`, `#f4d27a`) and ice (`#f3f7fb`).
+
+## Transit, Horoscope and Free Calculators
+
+- `/transit` and `/transit/<planet>`: live positions, the year's sign changes and retrogrades, and effects for each Moon sign.
+- `/horoscope`: daily, weekly, monthly, yearly, love, Sun sign, Lal Kitab, numerology, tarot and Chinese.
+- `/calculators`: 26 calculators that run in the visitor's browser. Birth details are not sent to the server or saved.
+
+Dates and positions are calculated with `@grahan/core` and `@grahan/vedic` (Lahiri ayanamsa), so they stay current without editing. Wording lives in `lib/transit-texts.mjs`, `lib/numerology.mjs`, `lib/birth-data.mjs` and `lib/yearly-traditions.mjs`. Menu names live in `lib/site-menus.mjs`. The method was informed by the menus on astroarunpandit.org; no text was copied.
+
+The three menus are ordinary **Header menu** items, so they can be renamed, reordered or removed in the admin.
+
+## One-time upgrade of a saved website
+
+`applyClientChanges` in `server/cms.mjs` brings an existing database up to this design the first time it loads: navy palette, Round Gochar, new menus, English labels and no prices. It sets `clientChangesRevision`, after which the owner's own edits are kept.
 
 ## Verification
 
 ```sh
-node --test server/api.test.mjs
+node --test server/*.test.mjs
 npx tsc --noEmit
 npm run build:node
 npm run build
@@ -60,8 +76,6 @@ The shared API is tested for authentication, CSRF rejection, draft isolation, pu
 ## Sites build
 
 `npm run build` creates the hosted Worker build. The schema is defined in `db/schema.ts`; Drizzle migrations are stored in `drizzle`. Node applies these migrations on startup; Sites applies them at deployment. The generated runtime configuration uses `DB` and `MEDIA` bindings. Set `ADMIN_USERNAME`, `ADMIN_SALT`, and `ADMIN_PASSWORD_HASH` as private runtime secrets before deploying. The hosted site is private to its owner until access is explicitly changed.
-
-Only the homepage and admin are implemented in this phase. Additional public pages can be added after homepage review.
 
 
 The app lint overrides allow native links/images for the shared standalone React and hosted frontend, dynamic JSON types inside the schema-validated editor, and ARIA live-region status elements.

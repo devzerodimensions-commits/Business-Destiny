@@ -1,6 +1,7 @@
 import { sendEnquiryMail } from './enquiry-mail.mjs';
 import defaults from '../content/default.json' with { type: 'json' };
 import { upgradeContent, publicContent, validateCMS } from './cms.mjs';
+import { menuTargets } from '../lib/site-menus.mjs';
 const encoder = new TextEncoder();
 export async function hash(value) {
   return Array.from(
@@ -222,7 +223,7 @@ function validContent(c) {
     fail('Corner roundness must be between 0 and 40.');
   if (
     !Array.isArray(c.navigation) ||
-    c.navigation.length > 10 ||
+    c.navigation.length > 14 ||
     c.navigation.some(
       (n) =>
         typeof n.label !== 'string' ||
@@ -232,6 +233,7 @@ function validContent(c) {
           n.target === '/blog' ||
           n.target === '/services' ||
           n.target === '/panchang-janmakshar' ||
+          menuTargets.includes(n.target) ||
           c.pages.some((p) => '/pages/' + p.slug === n.target)
         ),
     )

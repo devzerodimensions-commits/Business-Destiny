@@ -1,5 +1,88 @@
 import defaults from '../content/default.json' with { type: 'json' };
+import { menuTargets } from '../lib/site-menus.mjs';
 import originalServicePages from '../content/service-pages-original.json' with { type: 'json' };
+const gujarati = /[\u0A80-\u0AFF]/;
+const recolour = {
+  '#061426': '#06294a',
+  '#faf7ef': '#f3f7fb',
+  '#10263e': '#0b2a4a',
+};
+/** The round Gochar, navy palette, new menus, English text and hidden prices.
+ *  Runs once per saved website; later edits by the owner are kept. */
+function applyClientChanges(c) {
+  if (c.clientChangesRevision) return c;
+  const starter = (id) => defaults.sections.find((s) => s.id === id);
+  const navigation = c.navigation.map((n) =>
+    gujarati.test(n.label)
+      ? { ...n, label: defaults.navigation.find((d) => d.target === n.target)?.label ?? n.label }
+      : n,
+  );
+  const added = defaults.navigation.filter(
+    (d) => menuTargets.includes(d.target) && !navigation.some((n) => n.target === d.target),
+  );
+  const before = navigation.findIndex((n) => ['/panchang-janmakshar', 'contact'].includes(n.target));
+  navigation.splice(before < 0 ? navigation.length : before, 0, ...structuredClone(added));
+  const tools = defaults.footer.columns[1];
+  const columns = c.footer.columns.map((column) => ({
+    ...column,
+    // The Panchang link moves into the new tools column.
+    links: column.links.filter((l) => !gujarati.test(l.label)),
+  }));
+  if (columns.length < 4 && !columns.some((column) => column.title === tools.title))
+    columns.splice(1, 0, structuredClone(tools));
+  return {
+    ...c,
+    clientChangesRevision: 1,
+    theme: {
+      ...c.theme,
+      background: defaults.theme.background,
+      accent: defaults.theme.accent,
+      sky: defaults.theme.sky,
+    },
+    chakra: {
+      ...c.chakra,
+      mode: 'gochar',
+      accent: defaults.chakra.accent,
+      highlight: defaults.chakra.highlight,
+      surface: defaults.chakra.surface,
+    },
+    navigation: navigation.slice(0, 14),
+    footer: { ...c.footer, columns },
+    sections: c.sections.map((s) => {
+      if (s.id === 'janmakshar-panchang' && gujarati.test(JSON.stringify(s)))
+        return { ...structuredClone(starter(s.id)), visible: s.visible, image: s.image, imageAlt: s.imageAlt };
+      if (s.id !== 'pricing') return s;
+      return {
+        ...s,
+        body: s.body.startsWith('Indicative packages for this website preview') ? starter(s.id).body : s.body,
+        items: s.items.map((item) => ({
+          ...item,
+          price: '',
+          duration: '',
+          features: item.features?.replace(
+            /^One-to-one consultation$/m,
+            '40-minute one-to-one consultation',
+          ),
+        })),
+      };
+    }),
+    pages: c.pages.map((page) => ({
+      ...page,
+      sections: page.sections.map((s) =>
+        s.design
+          ? {
+              ...s,
+              design: {
+                ...s.design,
+                background: recolour[s.design.background?.toLowerCase()] ?? s.design.background,
+                text: recolour[s.design.text?.toLowerCase()] ?? s.design.text,
+              },
+            }
+          : s,
+      ),
+    })),
+  };
+}
 // Extend older saved websites without overwriting their existing content.
 export function upgradeContent(content) {
   let sections = content.sections;
@@ -220,12 +303,12 @@ export function upgradeContent(content) {
     sections = sections.map((s) => s.id === 'janmakshar-panchang' ? {...structuredClone(defaults.sections.find((d) => d.id === s.id)), visible: s.visible} : s);
     const index = navigation.findIndex((n) => n.target === 'janmakshar-panchang');
     if (!navigation.some((n) => n.target === '/panchang-janmakshar')) {
-      const link = {label: 'પંચાંગ / જન્માક્ષર', target: '/panchang-janmakshar'};
+      const link = {label: 'Panchang / Janmakshar', target: '/panchang-janmakshar'};
       if (index >= 0) navigation[index] = link;
       else navigation.push(link);
     }
   }
-  return {
+  return applyClientChanges({
     ...updated,
     requestedChangesRevision: 1,
     gujaratiToolsRevision: 1,
@@ -266,7 +349,7 @@ export function upgradeContent(content) {
           }
         : {}),
     },
-  };
+  });
 }
 export function publicContent(content) {
   const c = upgradeContent(content);
@@ -301,7 +384,7 @@ export function validateCMS(c, fail) {
   const chakra = c.chakra;
   if (
     !chakra ||
-    !['palm', 'zodiac', 'orrery', 'image', 'none'].includes(chakra.mode) ||
+    !['gochar', 'palm', 'zodiac', 'orrery', 'image', 'none'].includes(chakra.mode) ||
     !['clockwise', 'counterclockwise'].includes(chakra.direction)
   )
     fail('Choose a valid hero visual.');

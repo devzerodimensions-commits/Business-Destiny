@@ -130,7 +130,7 @@ test('Existing content upgrades without overwriting edits; public API excludes d
   const c = upgradeContent(old);
   assert.equal(c.footer.tagline, 'Owner custom footer');
   assert.equal(c.posts.length, 3);
-  assert.equal(c.footer.columns.length, 2);
+  assert.deepEqual(c.footer.columns, defaults.footer.columns);
   c.pages = [
     {
       id: 'one',
@@ -282,10 +282,53 @@ test('Requested homepage changes migrate saved content once and preserve subsequ
   validateCMS(again, fail);
 });
 
-test('Gujarati tools migrate promotional content and navigation once',()=>{
+test('Panchang tools migrate promotional content and navigation once',()=>{
  const old=structuredClone(defaults);delete old.gujaratiToolsRevision;
  old.navigation=old.navigation.map(n=>n.target==='/panchang-janmakshar'?{label:'Janmakshar & Panchang',target:'janmakshar-panchang'}:n);
  old.sections.find(s=>s.id==='janmakshar-panchang').title='Old promotional copy';
- const next=upgradeContent(old);assert.equal(next.navigation.filter(n=>n.target==='/panchang-janmakshar').length,1);assert.equal(next.sections.find(s=>s.id==='janmakshar-panchang').title,'પંચાંગ અને જન્માક્ષર');
+ const next=upgradeContent(old);assert.equal(next.navigation.filter(n=>n.target==='/panchang-janmakshar').length,1);assert.equal(next.sections.find(s=>s.id==='janmakshar-panchang').title,'Panchang & Janmakshar.');
  next.sections.find(s=>s.id==='janmakshar-panchang').title='Owner edit';assert.equal(upgradeContent(next).sections.find(s=>s.id==='janmakshar-panchang').title,'Owner edit');
+});
+
+test('Navy redesign upgrades a saved Gujarati website once and keeps later owner edits', () => {
+  const old = structuredClone(defaults);
+  delete old.clientChangesRevision;
+  old.theme = { ...old.theme, background: '#061426', accent: '#d6a442', sky: '#f1d58e', roundness: 20 };
+  old.chakra.mode = 'palm';
+  old.navigation = old.navigation
+    .filter((n) => !['/horoscope', '/calculators', '/transit'].includes(n.target))
+    .map((n) => (n.target === '/panchang-janmakshar' ? { ...n, label: 'પંચાંગ / જન્માક્ષર' } : n));
+  old.footer.columns = [
+    { title: 'Quick links', links: [{ label: 'Home', href: '/#hero' }, { label: 'પંચાંગ / જન્માક્ષર', href: '/panchang-janmakshar' }] },
+    { title: 'Owner column', links: [{ label: 'Office', href: '/#contact' }] },
+  ];
+  old.sections.find((s) => s.id === 'janmakshar-panchang').title = 'પંચાંગ અને જન્માક્ષર';
+  const price = old.sections.find((s) => s.id === 'pricing');
+  price.items[0].price = '₹1,100';
+  price.items[1].duration = '/ 40 minutes';
+  price.items[0].title = 'Owner package name';
+  old.pages[0].sections[0].design = { ...old.pages[0].sections[0].design, background: '#061426', text: '#ff0000' };
+  const next = upgradeContent(old);
+  validateCMS(next, fail);
+  assert.doesNotMatch(JSON.stringify(next), /[઀-૿]/);
+  assert.equal(next.theme.background, defaults.theme.background);
+  assert.equal(next.theme.roundness, 20);
+  assert.equal(next.chakra.mode, 'gochar');
+  assert.deepEqual(next.navigation.map((n) => n.target), defaults.navigation.map((n) => n.target));
+  assert.deepEqual(next.footer.columns.map((c) => c.title), ['Quick links', 'Free astrology tools', 'Owner column']);
+  const items = next.sections.find((s) => s.id === 'pricing').items;
+  assert.ok(items.every((i) => i.price === '' && i.duration === ''));
+  assert.equal(items[0].title, 'Owner package name');
+  assert.equal(next.pages[0].sections[0].design.background, '#06294a');
+  assert.equal(next.pages[0].sections[0].design.text, '#ff0000');
+  // A second load must respect whatever the owner changed afterwards.
+  items[0].price = '₹2,500';
+  next.theme.background = '#101010';
+  next.chakra.mode = 'zodiac';
+  next.navigation = next.navigation.filter((n) => n.target !== '/transit');
+  const again = upgradeContent(next);
+  assert.equal(again.sections.find((s) => s.id === 'pricing').items[0].price, '₹2,500');
+  assert.equal(again.theme.background, '#101010');
+  assert.equal(again.chakra.mode, 'zodiac');
+  assert.ok(!again.navigation.some((n) => n.target === '/transit'));
 });

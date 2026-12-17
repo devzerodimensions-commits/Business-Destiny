@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateBirthChart } from '../lib/gujarati-astrology.mjs';
+import { calculateBirthChart } from '../lib/vedic-astrology.mjs';
 import {
   personalReading,
   signLords,

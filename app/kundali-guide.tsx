@@ -1,10 +1,7 @@
 import type { Kundali } from '@grahan/vedic';
-import { rashis, nakshatras, grahas } from '@/lib/gujarati-astrology.mjs';
-const guNumber = (value: number) =>
-  new Intl.NumberFormat('gu-IN', {
-    numberingSystem: 'gujr',
-    maximumFractionDigits: 2,
-  }).format(value);
+import { rashis, nakshatras, grahas } from '@/lib/vedic-astrology.mjs';
+const formatNumber = (value: number) =>
+  new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(value);
 export function KundaliGuide({
   chart,
   selected,
@@ -19,30 +16,31 @@ export function KundaliGuide({
   const occupants = chart.grahas.filter((g) => g.bhava === selected);
   return (
     <div className="kundali-guide">
-      <h4>તમારી કુંડળી કેવી રીતે વાંચવી?</h4>
+      <h4>How to read your Kundali</h4>
       <p>
-        ઉપરનો મધ્યનો ખાનો પ્રથમ ભાવ (લગ્ન) છે. ત્યાર પછી ભાવો ઘડિયાળની વિરુદ્ધ દિશામાં
-        ગણાય છે. ખાને લખેલો આંકડો રાશિનો ક્રમાંક છે, ભાવનો ક્રમાંક નહીં.
+        The top centre box is the first house (Lagna, or ascendant). The houses then run
+        anti-clockwise. The number written in each box is the number of the sign, not the
+        number of the house.
       </p>
       <div className="kundali-personal">
         <p>
-          <strong>તમારું લગ્ન:</strong> {rashis[chart.lagna.rashi]},{' '}
-          {guNumber(chart.lagna.degreeInRashi)}°. જન્મ સમયે પૂર્વ ક્ષિતિજ પર ઉદિત
-          રાશિ.
+          <strong>Your ascendant (Lagna):</strong> {rashis[chart.lagna.rashi]},{' '}
+          {formatNumber(chart.lagna.degreeInRashi)}°. This is the sign that was
+          rising on the eastern horizon when you were born.
         </p>
         <p>
-          <strong>તમારી ચંદ્ર રાશિ:</strong> {rashis[moon.rashi]}. જન્મ સમયે ચંદ્ર{' '}
-          {guNumber(moon.bhava)}મા ભાવમાં, {nakshatras[moon.nakshatra.index]}{' '}
-          નક્ષત્રના ચરણ {guNumber(moon.nakshatra.pada)}માં હતો.
+          <strong>Your Moon sign (Rashi):</strong> {rashis[moon.rashi]}. At birth the Moon was
+          in house {moon.bhava}, in {nakshatras[moon.nakshatra.index]} Nakshatra, pada{' '}
+          {moon.nakshatra.pada}.
         </p>
       </div>
       <p className="kundali-select-label">
-        ચિત્રનો ખાનો અથવા નીચેનો ભાવ પસંદ કરો:
+        Choose a box in the chart or a house below:
       </p>
       <div
         className="kundali-house-buttons"
         role="group"
-        aria-label="ભાવ પસંદ કરો"
+        aria-label="Choose a house"
       >
         {chart.bhavas.map((h) => (
           <button
@@ -51,39 +49,39 @@ export function KundaliGuide({
             aria-pressed={selected === h.bhava}
             onClick={() => onSelect(h.bhava)}
           >
-            ભાવ {guNumber(h.bhava)}
+            House {h.bhava}
           </button>
         ))}
       </div>
       <div className="kundali-house-detail" aria-live="polite">
         <h4>
-          ભાવ {guNumber(selected)} · {rashis[house.rashi]}
+          House {selected} · {rashis[house.rashi]}
         </h4>
-        <p>ચિત્રમાં આ રાશિનો ક્રમાંક {guNumber(house.rashi + 1)} છે.</p>
+        <p>In the chart this sign is number {house.rashi + 1}.</p>
         {occupants.length ? (
           occupants.map((g) => (
             <div className="kundali-planet-detail" key={g.graha}>
               <strong>
                 {grahas[g.graha]}
-                {g.retrograde ? ' · વક્રી' : ''}
+                {g.retrograde ? ' · Retrograde' : ''}
               </strong>
               <p>
-                {rashis[g.rashi]} રાશિમાં {guNumber(g.degreeInRashi)}° ·{' '}
-                {nakshatras[g.nakshatra.index]} · ચરણ{' '}
-                {guNumber(g.nakshatra.pada)}
+                {formatNumber(g.degreeInRashi)}° in {rashis[g.rashi]} ·{' '}
+                {nakshatras[g.nakshatra.index]} · Pada{' '}
+                {formatNumber(g.nakshatra.pada)}
               </p>
-              <p>નવાંશ (D9) રાશિ: {rashis[g.navamsaRashi]}</p>
+              <p>Navamsa (D9) sign: {rashis[g.navamsaRashi]}</p>
             </div>
           ))
         ) : (
           <p>
-            આ ગણતરીમાં દર્શાવેલા નવ ગ્રહોમાંથી કોઈ ગ્રહ આ ભાવમાં નથી. ખાલી ભાવથી કોઈ શુભ
-            કે અશુભ પરિણામ નક્કી થતું નથી.
+            None of the nine planets shown in this calculation is in this house. An empty
+            house does not by itself mean a good or bad result.
           </p>
         )}
       </div>
       <details className="kundali-sign-key">
-        <summary>રાશિના આંકડા ઓળખો</summary>
+        <summary>Key to the sign numbers</summary>
         <ol>
           {rashis.map((r) => (
             <li key={r}>{r}</li>
@@ -96,71 +94,70 @@ export function KundaliGuide({
 export function KundaliAccuracy({ chart }: { chart: Kundali }) {
   return (
     <section className="kundali-accuracy">
-      <h2>ગણતરી અને સમજણનો આધાર</h2>
+      <h2>How this is calculated and explained</h2>
       <div className="kundali-explanation-grid">
         <div>
-          <h3>અહીં શું ગણવામાં આવે છે?</h3>
+          <h3>What is calculated here?</h3>
           <dl>
-            <dt>રાશિ અને અંશ</dt>
-            <dd>દરેક રાશિ ૩૦°નો વિભાગ છે. અંશ ગ્રહ તે રાશિમાં ક્યાં છે તે બતાવે છે.</dd>
-            <dt>નક્ષત્ર અને ચરણ</dt>
-            <dd>નિરયણ રાશિચક્રના ૨૭ નક્ષત્રો છે. દરેક નક્ષત્રના ચાર ચરણ હોય છે.</dd>
-            <dt>ભાવ</dt>
+            <dt>Sign and degree</dt>
+            <dd>Each sign is a 30° division. The degree shows where a planet is within it.</dd>
+            <dt>Nakshatra and pada</dt>
+            <dd>The sidereal zodiac has 27 Nakshatras. Each Nakshatra has four padas.</dd>
+            <dt>House (Bhava)</dt>
             <dd>
-              અહીં પૂર્ણ રાશિ ભાવ પદ્ધતિ વપરાય છે: લગ્નની આખી રાશિ પ્રથમ ભાવ, પછીની
-              રાશિ બીજો ભાવ.
+              The whole-sign house system is used: the entire ascendant sign is the first
+              house, the next sign is the second house, and so on.
             </dd>
-            <dt>વક્રી</dt>
+            <dt>Retrograde (Vakri)</dt>
             <dd>
-              પૃથ્વી પરથી ગ્રહની દેખાતી પાછળની ગતિ. તે ગ્રહ ખરેખર પોતાની કક્ષામાં ઊલટો
-              ચાલે છે એવો અર્થ નથી.
+              The apparent backward motion of a planet as seen from Earth. It does not mean
+              that the planet really reverses in its orbit.
             </dd>
-            <dt>રાહુ અને કેતુ</dt>
+            <dt>Rahu and Ketu</dt>
             <dd>
-              ચંદ્રની કક્ષા અને સૂર્યના દેખાતા માર્ગના છેદબિંદુઓ છે; ભૌતિક ગ્રહો નથી. અહીં
-              સરેરાશ ચંદ્ર ગાંઠો વપરાય છે.
+              These are the points where the Moon’s orbit crosses the Sun’s apparent path;
+              they are not physical planets. The mean lunar nodes are used here.
             </dd>
-            <dt>નવાંશ (D9)</dt>
-            <dd>દરેક રાશિને નવ ભાગમાં વહેંચીને મેળવેલું પરંપરાગત વિભાગીય સ્થાન.</dd>
+            <dt>Navamsa (D9)</dt>
+            <dd>A traditional divisional position found by dividing each sign into nine parts.</dd>
           </dl>
         </div>
         <div>
-          <h3>ચોકસાઈ શેના પર આધારિત છે?</h3>
+          <h3>What does the accuracy depend on?</h3>
           <p>
-            આ પરિણામ તમારી આપેલી જન્મ તારીખ, સમય અને પસંદ કરેલા શહેર પર આધારિત છે. સમય
-            ખોટો હોય તો લગ્ન, ભાવ અને અન્ય વિગતો બદલાઈ શકે છે.
+            The result depends on the date of birth, time and city you provide. If the time is
+            wrong, the ascendant, houses and other details can change.
           </p>
           <p>
-            સ્થળ માટે શહેરના કેન્દ્રનાં અક્ષાંશ-રેખાંશ લેવાય છે. ચોક્કસ જન્મસ્થળ અને જન્મસમય સાથે
-            નિષ્ણાત દ્વારા ચકાસણી કરાવવાથી વધુ યોગ્ય સરખામણી થઈ શકે છે.
+            The latitude and longitude of the city centre are used. For a closer comparison, ask
+            an expert to check the chart with your exact birthplace and birth time.
           </p>
           <p>
-            લાહિરી અયનાંશ: {guNumber(chart.ayanamsa)}°. જન્મ સમય ભારતના
-            Asia/Kolkata સમયક્ષેત્ર અનુસાર રૂપાંતરિત થાય છે. જૂની તારીખો માટે તે સમયના
-            નોંધાયેલા સમયક્ષેત્રનો ઉપયોગ થાય છે.
+            Lahiri ayanamsa: {formatNumber(chart.ayanamsa)}°. The birth time is converted using
+            the timezone of the selected city. For older dates, the timezone rules recorded
+            for that period are used.
           </p>
           <p>
-            ગણતરી આધાર:{' '}
+            Calculation source:{' '}
             <a
               href="https://github.com/svarbhanu/grahan"
               target="_blank"
               rel="noreferrer"
             >
-              Grahanનું જાહેર ગણતરી એન્જિન અને પદ્ધતિ
+              Grahan’s open calculation engine and method
             </a>
-            . પરીક્ષણોમાં પ્રકાશિત Swiss Ephemeris સંદર્ભ સાથે ગ્રહસ્થિતિ અને લગ્નની
-            સરખામણી કરવામાં આવે છે. અન્ય અયનાંશ અથવા ભાવ પદ્ધતિ ધરાવતી કુંડળીમાં ફરક હોઈ
-            શકે છે.
+            . Tests compare the planetary positions and ascendant with published Swiss Ephemeris
+            references. Charts that use another ayanamsa or house system may differ.
           </p>
           <div className="kundali-honesty">
-            <strong>ગણતરી અને ભવિષ્યકથન અલગ છે</strong>
+            <strong>Calculation and prediction are different</strong>
             <p>
-              અહીં જન્મ સમયની ગણતરી આધારિત ગ્રહસ્થિતિ સમજાવવામાં આવે છે. જ્યોતિષીય
-              અર્થઘટન પરંપરાગત માન્યતાઓ પર આધારિત છે; વ્યક્તિનું ભવિષ્ય વિશ્વસનીય રીતે નક્કી
-              કરે છે તે વૈજ્ઞાનિક રીતે સાબિત નથી. અહીં સફળતા, લગ્ન, રોગ, આયુષ્ય કે સંપત્તિ અંગે
-              નિશ્ચિત દાવા કરવામાં આવતા નથી.
+              This section explains the calculated planetary positions at birth. Astrological
+              interpretation is based on traditional beliefs; it has not been scientifically
+              proven to determine a person’s future reliably. No definite claims are made here
+              about success, marriage, illness, lifespan or wealth.
             </p>
-            <p><a href="https://spaceplace.nasa.gov/constellations/en/" target="_blank" rel="noreferrer">ખગોળશાસ્ત્ર અને જ્યોતિષ વચ્ચેનો ફરક — NASA</a></p>
+            <p><a href="https://spaceplace.nasa.gov/constellations/en/" target="_blank" rel="noreferrer">The difference between astronomy and astrology — NASA</a></p>
           </div>
         </div>
       </div>
