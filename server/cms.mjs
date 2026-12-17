@@ -3,14 +3,34 @@ import { menuTargets } from '../lib/site-menus.mjs';
 import originalServicePages from '../content/service-pages-original.json' with { type: 'json' };
 const gujarati = /[\u0A80-\u0AFF]/;
 const recolour = {
-  '#061426': '#06294a',
-  '#faf7ef': '#f3f7fb',
-  '#10263e': '#0b2a4a',
+  '#061426': '#0b2341',
+  '#faf7ef': '#faf7f0',
+  '#10263e': '#14273f',
 };
+// Revision 1 colours and the natural navy, gold and ivory that replaced them.
+const natural = {
+  '#06294a': '#0b2341',
+  '#d19a3a': '#c39a4f',
+  '#f4d27a': '#e6ca8c',
+  '#f4f6f8': '#f7f3ea',
+  '#f3f7fb': '#faf7f0',
+  '#0b2a4a': '#14273f',
+  '#0c3a64': '#17365a',
+};
+/** Only exact palette values change, so colours chosen by the owner are kept. */
+const repaint = (value) =>
+  typeof value === 'string'
+    ? (natural[value.toLowerCase()] ?? value)
+    : Array.isArray(value)
+      ? value.map(repaint)
+      : value && typeof value === 'object'
+        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, repaint(v)]))
+        : value;
 /** The round Gochar, navy palette, new menus, English text and hidden prices.
  *  Runs once per saved website; later edits by the owner are kept. */
 function applyClientChanges(c) {
-  if (c.clientChangesRevision) return c;
+  if (c.clientChangesRevision >= 2) return c;
+  if (c.clientChangesRevision === 1) return { ...repaint(c), clientChangesRevision: 2 };
   const starter = (id) => defaults.sections.find((s) => s.id === id);
   const navigation = c.navigation.map((n) =>
     gujarati.test(n.label)
@@ -32,7 +52,7 @@ function applyClientChanges(c) {
     columns.splice(1, 0, structuredClone(tools));
   return {
     ...c,
-    clientChangesRevision: 1,
+    clientChangesRevision: 2,
     theme: {
       ...c.theme,
       background: defaults.theme.background,

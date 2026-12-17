@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { calculators, isManglik } from '../lib/calculators.mjs';
 import { calculatorMenu, horoscopeMenu, menuTitle, transitMenu } from '../lib/site-menus.mjs';
 import { currentStay, planets, signChanges, stations, yearEvents } from '../lib/gochar.mjs';
-import { horoscope, loveWeek, weekOf } from '../lib/horoscope.mjs';
+import { areaYear, defaultPeriod, horoscope, periodChoices, periodRange, weekOf } from '../lib/horoscope.mjs';
+import { areas } from '../lib/horoscope-texts.mjs';
 import { chineseYearOf, lunarNewYear } from '../lib/yearly-traditions.mjs';
 import { effects } from '../lib/transit-texts.mjs';
 import { flames, kuaNumber, nameTotal, destinyNumber } from '../lib/numerology.mjs';
@@ -76,15 +77,25 @@ test('A current stay begins and ends exactly where the planet changes sign', () 
 test('Every sign has a reading for every period, with twelve effects per planet', () => {
   for (const planet of planets) assert.equal(effects[planet].filter(Boolean).length, 12, planet);
   for (let sign = 0; sign < 12; sign++)
-    for (const period of ['daily', 'weekly', 'monthly']) {
-      const reading = horoscope(period, sign, '2026-12-17');
-      assert.ok(reading.score >= 1 && reading.score <= 5);
-      assert.ok(reading.sections.every((s) => s.text && s.house >= 1 && s.house <= 12));
+    for (const slug of ['daily', 'weekly', 'monthly', 'half-yearly', 'yearly', 'love', 'sun-sign', 'lal-kitab']) {
+      const sections = horoscope(slug, sign, defaultPeriod(slug, '2026-12-17'));
+      assert.ok(sections.length >= 4, slug);
+      assert.equal(new Set(sections.map((s) => s.title)).size, sections.length);
+      for (const s of sections) {
+        assert.ok(s.paragraphs?.length || s.items?.length || s.dates?.length, slug + ' ' + s.title);
+        assert.doesNotMatch(JSON.stringify(s), /undefined|null|NaN/);
+      }
     }
-  assert.ok(horoscope('yearly', 4, '2027-01-01').journey.length >= 7);
-  assert.equal(horoscope('monthly', 0, '2026-12-01').end.toISOString(), '2026-12-31T18:30:00.000Z');
+  for (const area of Object.values(areas)) assert.equal(area.houses.filter(Boolean).length, 12);
+  for (const area of ['career', 'finance', 'health', 'education'])
+    assert.ok(areaYear(area, 3, '2027-01-01').paragraphs.length);
+  assert.deepEqual(
+    horoscope('daily', 4, '2026-12-17').map((s) => s.title),
+    ['Overview', 'Finances', 'Career', 'Health', 'Love Life', 'Remedy', 'Tip of the Day'],
+  );
+  assert.equal(periodRange('monthly', '2026-12-01')[1].toISOString(), '2026-12-31T18:30:00.000Z');
   assert.deepEqual(weekOf('2026-12-17'), ['2026-12-13', '2026-12-19']);
-  assert.ok(loveWeek(0, '2026-12-17').best);
+  assert.equal(periodChoices('daily', '2026-12-17')[2][0], '2026-12-18');
 });
 test('Lunar New Year uses the true new moon, including the near-midnight 2027 case', () => {
   for (const day of ['1985-02-20', '2000-02-05', '2026-02-17', '2027-02-06', '2028-01-26'])

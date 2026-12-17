@@ -1,7 +1,7 @@
 /* Transit, Horoscope and Calculator pages. Navy and ice sections alternate. */
 .ex-hero {
-  background: radial-gradient(ellipse at 85% 30%, #10477a 0%, transparent 60%), #06294a;
-  color: #f3f7fb;
+  background: radial-gradient(ellipse at 85% 30%, #1a3d68 0%, transparent 60%), #0b2341;
+  color: #faf7f0;
   padding: 34px 0 60px;
 }
 .ex-hero.with-aside > .wrap {
@@ -22,12 +22,12 @@
   text-wrap: balance;
 }
 .ex-hero p {
-  color: #d5dfe9;
+  color: #e9e2d5;
   font-size: 18px;
   max-width: 62ch;
 }
 .ex-hero .ex-pace {
-  color: #f4d27a;
+  color: #e6ca8c;
   font-size: 16px;
   font-weight: 600;
 }
@@ -41,27 +41,27 @@
   gap: 6px 22px;
   margin-bottom: 30px;
   font-size: 14px;
-  color: #b9c9d8;
+  color: #d3ccbe;
 }
 .ex-crumbs a:hover {
-  color: #f4d27a;
+  color: #e6ca8c;
 }
 .ex-crumbs a + a::before {
   content: '/';
   margin-left: -13px;
   margin-right: 8px;
-  color: #6f8ba5;
+  color: #79889b;
 }
 .ex-section {
   padding: 72px 0;
-  color: #f3f7fb;
+  color: #faf7f0;
 }
 .ex-section.slim {
   padding: 48px 0;
 }
 .ex-section.light {
-  background: #f3f7fb;
-  color: #0b2a4a;
+  background: #faf7f0;
+  color: #14273f;
   color-scheme: light;
 }
 .ex-section h2 {
@@ -70,13 +70,13 @@
   margin-bottom: 26px;
 }
 .ex-section.light h2 em {
-  color: #886122;
+  color: #815f29;
 }
 .ex-section p {
-  color: #c3d0dc;
+  color: #d9d2c6;
 }
 .ex-section.light p {
-  color: #46596c;
+  color: #4d5865;
 }
 .ex-section p a {
   text-decoration: underline;
@@ -84,17 +84,16 @@
   font-weight: 600;
 }
 .ex-section p a {
-  color: #f4d27a;
+  color: #e6ca8c;
 }
 .ex-section.light p a {
-  color: #7d5819;
+  color: #765620;
 }
 .ex-lead {
   font-size: 17px;
   margin-top: -8px;
 }
-.ex-grid + .ex-lead,
-.sign-grid + .ex-lead {
+.ex-grid + .ex-lead {
   margin: 32px 0 0;
 }
 .ex-subhead {
@@ -135,7 +134,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .ex-card {
-  background: #0c3861;
+  background: #143052;
   border: 1px solid #ffffff2b;
   border-radius: var(--radius);
   padding: 24px;
@@ -144,14 +143,14 @@
 }
 .light .ex-card {
   background: #fff;
-  border-color: #cddbe8;
+  border-color: #e6decf;
 }
 .ex-card.wide {
   grid-column: 1 / -1;
 }
 .ex-card.chosen {
-  border-color: #b68a3d;
-  box-shadow: 0 0 0 2px #b68a3d;
+  border-color: #ae8845;
+  box-shadow: 0 0 0 2px #ae8845;
 }
 .ex-card h3 {
   font-size: 20px;
@@ -162,7 +161,7 @@
   display: block;
   font: 500 14px/1.5 'DM Sans', sans-serif;
   letter-spacing: 0;
-  color: #596b7d;
+  color: #606a76;
 }
 .ex-card p {
   margin: 12px 0;
@@ -179,22 +178,22 @@
 }
 .ex-house {
   font-size: 13.5px;
-  color: #5b6c7d;
+  color: #616b77;
   margin-top: auto;
 }
 .ex-link {
   transition: border-color 0.2s, transform 0.2s;
 }
 .ex-link:hover {
-  border-color: #d19a3a;
+  border-color: #c39a4f;
   transform: translateY(-3px);
 }
 .ex-link > svg {
-  color: #f4d27a;
+  color: #e6ca8c;
   margin-bottom: 18px;
 }
 .light .ex-link > svg {
-  color: #96691d;
+  color: #8e6725;
 }
 .ex-link > p {
   flex: 1;
@@ -206,10 +205,10 @@
   align-items: center;
   font-weight: 700;
   font-size: 15px;
-  color: #f4d27a;
+  color: #e6ca8c;
 }
 .light .ex-link > span {
-  color: #7d5819;
+  color: #765620;
 }
 .transit-card {
   flex-direction: row;
@@ -217,16 +216,15 @@
   gap: 20px;
 }
 .transit-card:hover {
-  border-color: #b68a3d;
+  border-color: #ae8845;
 }
 .transit-card > div {
   flex: 1;
 }
-.transit-card span,
-.ex-small-title {
+.transit-card span {
   font-size: 14px;
   font-weight: 700;
-  color: #7d5819;
+  color: #765620;
 }
 .transit-card p {
   margin: 6px 0 0;
@@ -234,7 +232,7 @@
 }
 .transit-card > svg {
   align-self: start;
-  color: #96691d;
+  color: #8e6725;
 }
 .planet-image {
   flex-shrink: 0;
@@ -253,8 +251,8 @@
   color: #1d5a39;
 }
 .ex-verdict.care {
-  background: #faecd2;
-  color: #76500f;
+  background: #f6ebd6;
+  color: #6f4e16;
 }
 .ex-tag {
   display: inline-flex;
@@ -266,16 +264,16 @@
   line-height: 1.5;
   padding: 1px 9px;
   border-radius: 12px;
-  background: #0b2a4a;
+  background: #14273f;
   color: #fff;
 }
 .ex-section:not(.light) .ex-tag {
-  background: #f4d27a;
-  color: #06294a;
+  background: #e6ca8c;
+  color: #0b2341;
 }
 .ex-tag.gold {
-  background: #f6dc98;
-  color: #52380b;
+  background: #eed5a0;
+  color: #4d3710;
 }
 .ex-tabs {
   display: inline-flex;
@@ -294,22 +292,22 @@
   border-radius: 7px;
   padding: 7px 20px;
   background: transparent;
-  color: #f3f7fb;
+  color: #faf7f0;
   font-size: 15px;
   font-weight: 700;
 }
 .ex-tabs button[aria-pressed='true'] {
-  background: #f4d27a;
-  color: #06294a;
+  background: #e6ca8c;
+  color: #0b2341;
 }
 .light .ex-tabs {
-  background: #dbe6f0;
+  background: #f0e9db;
 }
 .light .ex-tabs button {
-  color: #0b2a4a;
+  color: #14273f;
 }
 .light .ex-tabs button[aria-pressed='true'] {
-  background: #0b2a4a;
+  background: #14273f;
   color: #fff;
 }
 .ex-table {
@@ -325,11 +323,11 @@
   font-size: 14px;
   font-weight: 700;
   padding: 12px 14px;
-  color: #f4d27a;
-  border-bottom: 2px solid #d19a3a;
+  color: #e6ca8c;
+  border-bottom: 2px solid #c39a4f;
 }
 .light .ex-table th {
-  color: #7d5819;
+  color: #765620;
 }
 .ex-table td {
   padding: 12px 14px;
@@ -337,18 +335,18 @@
   font-variant-numeric: tabular-nums;
 }
 .light .ex-table td {
-  border-color: #d8e3ed;
+  border-color: #eee6d7;
 }
 .ex-table td small {
   display: block;
   font-size: 13.5px;
-  color: #b3c2d0;
+  color: #cec5b5;
 }
 .ex-table tr.past {
-  color: #a5b7c7;
+  color: #c5baa7;
 }
 .ex-table tr.next td {
-  background: #f4d27a1f;
+  background: #e6ca8c1f;
   font-weight: 700;
 }
 .ex-planet {
@@ -366,7 +364,7 @@
   margin-bottom: 18px;
 }
 .ex-panel {
-  background: #0c3861;
+  background: #143052;
   border: 1px solid #ffffff2b;
   border-radius: var(--radius);
   padding: 30px;
@@ -379,7 +377,7 @@
   font-size: 16px;
 }
 .ex-panel strong {
-  color: #f4d27a;
+  color: #e6ca8c;
 }
 .planet-now {
   display: flex;
@@ -399,7 +397,7 @@
   font-size: 16px;
 }
 .planet-now dt {
-  color: #b9c9d8;
+  color: #d3ccbe;
 }
 .planet-now dd {
   margin: 0;
@@ -417,104 +415,51 @@
   gap: 10px;
   min-height: 52px;
   padding: 8px 14px;
-  border: 1px solid #b9cadb;
+  border: 1px solid #d5cdbf;
   border-radius: 8px;
   background: #fff;
-  color: #0b2a4a;
+  color: #14273f;
   font-size: 15.5px;
   font-weight: 600;
 }
 .sign-picker button svg {
-  color: #96691d;
+  color: #8e6725;
 }
 .sign-picker button:hover {
-  border-color: #96691d;
+  border-color: #8e6725;
 }
 .sign-picker button[aria-pressed='true'] {
-  background: #0b2a4a;
-  border-color: #0b2a4a;
+  background: #14273f;
+  border-color: #14273f;
   color: #fff;
 }
 .sign-picker button[aria-pressed='true'] svg {
-  color: #f4d27a;
+  color: #e6ca8c;
 }
 .sign-effect {
   display: flex;
   gap: 26px;
   margin-top: 22px;
   padding: 30px;
-  background: #0b2a4a;
+  background: #14273f;
   border-radius: var(--radius);
   color: #fff;
 }
 .sign-effect > svg {
-  color: #f4d27a;
+  color: #e6ca8c;
 }
 .sign-effect > div {
   flex: 1;
 }
 .ex-section.light .sign-effect p {
-  color: #dbe5ee;
+  color: #efe8da;
   font-size: 18px;
   margin: 14px 0;
 }
 .sign-effect .textlink {
-  color: #f4d27a;
+  color: #e6ca8c;
   font-size: 15.5px;
   font-weight: 600;
-}
-.sign-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 14px;
-}
-.sign-grid a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 26px 10px 22px;
-  border-radius: var(--radius);
-  background: #0c3861;
-  border: 1px solid #ffffff2b;
-  transition: border-color 0.2s, transform 0.2s;
-}
-.light .sign-grid a {
-  background: #fff;
-  border-color: #cddbe8;
-}
-.sign-grid a:hover {
-  border-color: #d19a3a;
-  transform: translateY(-3px);
-}
-.sign-grid svg {
-  color: #f4d27a;
-  margin-bottom: 14px;
-}
-.light .sign-grid svg {
-  color: #96691d;
-}
-.sign-grid strong {
-  font-size: 17px;
-}
-.sign-grid small {
-  font-size: 14px;
-  color: #b9c9d8;
-}
-.light .sign-grid small {
-  color: #596b7d;
-}
-.sign-emblem {
-  width: 270px;
-  height: 270px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  margin: auto;
-  color: #f4d27a;
-  background: radial-gradient(#10477a, #04203d);
-  border: 3px solid #c78d34;
-  box-shadow: 0 0 0 10px #ffffff0d;
 }
 .planet-links {
   display: flex;
@@ -537,156 +482,41 @@
 }
 .light .planet-links a {
   background: #fff;
-  border-color: #b9cadb;
+  border-color: #d5cdbf;
 }
 .planet-links a:hover {
-  border-color: #d19a3a;
+  border-color: #c39a4f;
 }
 .planet-links a[aria-current] {
-  background: #f4d27a;
-  color: #06294a;
+  background: #e6ca8c;
+  color: #0b2341;
 }
 .planet-links .planet-image {
   width: 30px;
   height: 30px;
-}
-.ex-rating span {
-  display: flex;
-  gap: 4px;
-}
-.ex-rating svg {
-  color: #a9bccd;
-}
-.ex-rating svg.on {
-  color: #b27b1f;
-  fill: #d19a3a;
-}
-.ex-rating strong {
-  display: block;
-  margin-top: 4px;
-  font-size: 16px;
-}
-.ex-timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.ex-timeline li {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 24px;
-  padding: 20px 0;
-  border-top: 1px solid #cddbe8;
-}
-.ex-timeline li > strong {
-  font-size: 16px;
-}
-.ex-timeline span {
-  font-weight: 700;
-  font-size: 15.5px;
-  color: #1d5a39;
-}
-.ex-timeline .care span {
-  color: #76500f;
-}
-.ex-timeline p {
-  margin: 6px 0 0;
-  max-width: 72ch;
-}
-.year-planet {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 32px;
-  padding: 10px 0 24px;
-}
-.year-planet-head {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  align-self: start;
-  padding-top: 18px;
-}
-.year-planet-head h3 {
-  font-size: 19px;
-  font-weight: 700;
-}
-.year-planet-head a {
-  font-size: 14.5px;
-  color: #7d5819;
-  text-decoration: underline;
-}
-.ex-dates {
-  list-style: none;
-  padding: 0;
-  margin: 16px 0 0;
-}
-.ex-dates li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  font-size: 16px;
-  line-height: 1.45;
-}
-.ex-dates li > svg {
-  color: #96691d;
-}
-.ex-dates strong {
-  margin-right: 6px;
 }
 .ex-list {
   list-style: disc;
   margin: 10px 0 16px;
   padding-left: 22px;
   font-size: 16px;
-  color: #46596c;
+  color: #4d5865;
 }
 .ex-list li {
   margin-bottom: 8px;
 }
 .ex-list li::marker {
-  color: #b68a3d;
-}
-.ex-inline-field {
-  display: inline-block;
-  color: #f3f7fb;
-  font-size: 15px;
-  font-weight: 600;
-  margin-top: 6px;
-}
-.ex-inline-field input {
-  display: block;
-  margin-top: 8px;
-  min-width: 220px;
-  min-height: 48px;
-  padding: 8px 14px;
-  border: 1px solid #7f9cb6;
-  border-radius: 7px;
-  background: #fff;
-  color: #0b2a4a;
-  color-scheme: light;
-}
-.ex-hero .ex-answer {
-  margin: 20px 0 0;
-  padding: 18px 22px;
-  border-left: 4px solid #d19a3a;
-  background: #ffffff14;
-  color: #fff;
-  font-weight: 600;
-}
-.big-number {
-  font: 700 46px/1 'Manrope', sans-serif;
-  color: #96691d;
+  color: #ae8845;
 }
 .tarot-card {
   flex-shrink: 0;
   width: 104px;
   height: 160px;
   border-radius: 10px;
-  background: linear-gradient(160deg, #10477a, #04203d);
-  border: 2px solid #c78d34;
-  box-shadow: inset 0 0 0 4px #06294a, inset 0 0 0 5px #c78d3480;
-  color: #f4d27a;
+  background: linear-gradient(160deg, #1a3d68, #0a1c33);
+  border: 2px solid #bd8b3e;
+  box-shadow: inset 0 0 0 4px #0b2341, inset 0 0 0 5px #bd8b3e80;
+  color: #e6ca8c;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -701,14 +531,6 @@
   font-size: 24px;
   padding: 20px;
 }
-.tarot-row {
-  flex-direction: row;
-  gap: 24px;
-  align-items: center;
-}
-.tarot-row strong {
-  font-size: 15.5px;
-}
 .ex-hero .ex-tabs {
   margin-top: 8px;
 }
@@ -722,14 +544,14 @@
 }
 .ex-note p {
   margin: 0;
-  color: #d5dfe9;
+  color: #e9e2d5;
   max-width: 75ch;
 }
 .ex-note .button {
   white-space: nowrap;
 }
 :is(.ex-hero, .ex-section, .ex-note) :is(a, button, input, select):focus-visible {
-  outline: 3px solid #d19a3a;
+  outline: 3px solid #c39a4f;
   outline-offset: 3px;
 }
 
@@ -745,11 +567,11 @@
 }
 .calc-form {
   background: #fff;
-  border: 1px solid #cddbe8;
-  border-top: 4px solid #d19a3a;
+  border: 1px solid #e6decf;
+  border-top: 4px solid #c39a4f;
   border-radius: var(--radius);
   padding: 28px;
-  box-shadow: 0 14px 36px #0b2a4a14;
+  box-shadow: 0 14px 36px #14273f14;
 }
 .calc-form-head {
   display: flex;
@@ -758,7 +580,7 @@
   margin-bottom: 20px;
 }
 .calc-form-head svg {
-  color: #96691d;
+  color: #8e6725;
 }
 .ex-section .calc-form-head h2 {
   font-size: 23px;
@@ -774,7 +596,7 @@
 }
 .calc-form label {
   display: block;
-  color: #0b2a4a;
+  color: #14273f;
   margin-bottom: 18px;
   font-size: 15px;
   font-weight: 600;
@@ -782,7 +604,7 @@
 .calc-form label small {
   font-size: 14px;
   font-weight: 400;
-  color: #596b7d;
+  color: #606a76;
 }
 .calc-form :is(input, select) {
   display: block;
@@ -790,18 +612,18 @@
   min-height: 50px;
   margin-top: 7px;
   padding: 9px 14px;
-  border: 1px solid #9db4ca;
+  border: 1px solid #c3b8a4;
   border-radius: 7px;
   background: #fff;
-  color: #0b2a4a;
+  color: #14273f;
   font-size: 16px;
 }
 .calc-form .button {
   width: 100%;
   margin-top: 6px;
   font-size: 16px;
-  background: #0b2a4a;
-  border-color: #0b2a4a;
+  background: #14273f;
+  border-color: #14273f;
   color: #fff;
 }
 .ex-section .calc-error {
@@ -822,11 +644,11 @@
 }
 .calc-about {
   padding: 40px;
-  border: 1px dashed #a9bfd4;
+  border: 1px dashed #cbc2b2;
   border-radius: var(--radius);
 }
 .calc-about > svg {
-  color: #b68a3d;
+  color: #ae8845;
   margin-bottom: 22px;
 }
 .ex-section .calc-about h2 {
@@ -844,11 +666,11 @@
 .calc-answer {
   padding: 32px;
   border-radius: var(--radius);
-  background: radial-gradient(ellipse at 90% 0, #14508a, transparent 65%), #0b2a4a;
+  background: radial-gradient(ellipse at 90% 0, #1f4676, transparent 65%), #14273f;
   color: #fff;
 }
 .calc-answer > span {
-  color: #f4d27a;
+  color: #e6ca8c;
   font-weight: 700;
   font-size: 16px;
 }
@@ -861,14 +683,14 @@
   overflow-wrap: anywhere;
 }
 .ex-section .calc-answer p {
-  color: #dbe5ee;
+  color: #efe8da;
   font-size: 17.5px;
   margin: 0;
   max-width: 65ch;
 }
 .calc-block {
   background: #fff;
-  border: 1px solid #cddbe8;
+  border: 1px solid #e6decf;
   border-radius: var(--radius);
   padding: 26px 28px;
 }
@@ -885,7 +707,7 @@
   display: block;
   margin-top: 14px;
   font-size: 14px;
-  color: #596b7d;
+  color: #606a76;
 }
 .calc-facts {
   display: grid;
@@ -895,7 +717,7 @@
 }
 .calc-facts dt {
   font-size: 14.5px;
-  color: #596b7d;
+  color: #606a76;
 }
 .calc-facts dd {
   margin: 2px 0 0;
@@ -913,14 +735,14 @@
 .calc-meter {
   height: 16px;
   border-radius: 10px;
-  background: #d3e0ec;
+  background: #eae3d5;
   overflow: hidden;
 }
 .calc-meter span {
   display: block;
   height: 100%;
   border-radius: 10px;
-  background: linear-gradient(90deg, #b27b1f, #f4d27a);
+  background: linear-gradient(90deg, #a87829, #e6ca8c);
 }
 .calc-colours,
 .calc-letters,
@@ -942,7 +764,7 @@
   height: 84px;
   margin-bottom: 8px;
   border-radius: 10px;
-  border: 1px solid #0b2a4a33;
+  border: 1px solid #14273f33;
 }
 .calc-letters {
   gap: 8px;
@@ -951,7 +773,7 @@
   width: 48px;
   padding: 7px 0;
   border-radius: 7px;
-  background: #e9f0f7;
+  background: #f6f2ea;
   text-align: center;
   font-weight: 700;
   font-size: 19px;
@@ -960,7 +782,7 @@
 .calc-letters small {
   display: block;
   font-size: 13px;
-  color: #7d5819;
+  color: #765620;
 }
 .calc-days {
   display: grid;
@@ -972,12 +794,12 @@
 .calc-days > small {
   font-weight: 700;
   font-size: 13.5px;
-  color: #596b7d;
+  color: #606a76;
 }
 .calc-days > span {
   padding: 8px 0;
   border-radius: 8px;
-  background: #f0f5f9;
+  background: #faf6ef;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -985,7 +807,7 @@
   display: block;
   font-size: 12.5px;
   font-weight: 500;
-  color: #596b7d;
+  color: #606a76;
 }
 .calc-days .favourable {
   background: #1e6943;
@@ -1002,7 +824,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   width: min(330px, 100%);
-  border: 2px solid #b68a3d;
+  border: 2px solid #ae8845;
   border-radius: 10px;
   overflow: hidden;
 }
@@ -1010,14 +832,14 @@
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  border: 1px solid #d8c18f;
+  border: 1px solid #d1be96;
   font-size: 26px;
-  color: #5a6e82;
-  background: #f3f7fb;
+  color: #626d7a;
+  background: #faf7f0;
 }
 .calc-grid .on {
-  background: #0b2a4a;
-  color: #f4d27a;
+  background: #14273f;
+  color: #e6ca8c;
   font-weight: 700;
 }
 .calc-periods {
@@ -1027,15 +849,15 @@
 }
 .calc-periods li {
   padding: 14px 0 14px 20px;
-  border-left: 4px solid #d3e0ec;
+  border-left: 4px solid #eae3d5;
   margin-bottom: 4px;
 }
 .calc-periods li.bright {
-  border-color: #d19a3a;
+  border-color: #c39a4f;
 }
 .calc-periods li.active {
-  border-color: #0b2a4a;
-  background: #eef4f9;
+  border-color: #14273f;
+  background: #f9f5ee;
 }
 .calc-periods li > strong {
   font-size: 17px;
@@ -1049,7 +871,7 @@
   padding: 9px 16px;
   border-radius: 8px;
   background: #fff;
-  border: 1px solid #cddbe8;
+  border: 1px solid #e6decf;
   font-weight: 700;
   line-height: 1.35;
 }
@@ -1057,7 +879,7 @@
   display: block;
   font-size: 13px;
   font-weight: 500;
-  color: #596b7d;
+  color: #606a76;
   text-transform: capitalize;
 }
 .calc-actions {
@@ -1066,8 +888,8 @@
   gap: 12px;
 }
 .calc-actions .button.outline {
-  color: #0b2a4a;
-  border-color: #0b2a4a;
+  color: #14273f;
+  border-color: #14273f;
 }
 .calc-method {
   margin: 32px 0 0;
@@ -1082,9 +904,6 @@
   .sign-picker {
     grid-template-columns: repeat(4, 1fr);
   }
-  .sign-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
   .planet-now {
     flex-direction: column;
     align-items: stretch;
@@ -1096,21 +915,9 @@
 @media (max-width: 860px) {
   .ex-hero.with-aside > .wrap,
   .ex-columns,
-  .calc-layout,
-  .year-planet {
+  .calc-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 34px;
-  }
-  .year-planet {
-    gap: 14px;
-  }
-  .sign-emblem {
-    width: 170px;
-    height: 170px;
-  }
-  .sign-emblem svg {
-    width: 90px;
-    height: 90px;
   }
   .ex-note {
     flex-direction: column;
@@ -1135,35 +942,15 @@
   .sign-picker {
     grid-template-columns: 1fr 1fr;
   }
-  .sign-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
-  .sign-grid a {
-    padding: 18px 4px;
-  }
-  .sign-grid strong {
-    font-size: 15px;
-  }
-  .sign-grid small {
-    font-size: 13px;
-  }
   .sign-effect {
     flex-direction: column;
     padding: 22px;
-  }
-  .ex-timeline li {
-    grid-template-columns: 1fr;
-    gap: 6px;
   }
   .ex-card-head {
     flex-wrap: wrap;
   }
   .ex-card-head > h3 {
     flex: 1 1 55%;
-  }
-  .tarot-row {
-    align-items: flex-start;
   }
   .ex-table td,
   .ex-table th {
@@ -1192,10 +979,10 @@
   }
   .calc-answer {
     background: none;
-    color: #0b2a4a;
+    color: #14273f;
     padding: 0;
   }
   .ex-section .calc-answer :is(p, span) {
-    color: #0b2a4a;
+    color: #14273f;
   }
 }

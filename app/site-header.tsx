@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import type { Content } from './page';
 import { SiteImage } from './site-image';
+import { HoroscopeIcon } from './horoscope-icons';
 import {
   calculatorCategories,
   calculatorMenu,
@@ -11,7 +12,15 @@ import {
   transitMenu,
 } from '@/lib/site-menus.mjs';
 
-type Link = { href: string; label: string; note?: string; image?: string };
+type Link = { href: string; label: string; note?: string; image?: string; icon?: string; badge?: string };
+const horoscopeLinks: Link[] = horoscopeMenu
+  .slice(0, 11)
+  .map((h) => ({ href: '/horoscope/' + h.slug, label: h.title, icon: h.slug, badge: h.badge }));
+horoscopeLinks.splice(4, 0, {
+  href: '/panchang-janmakshar#panchang',
+  label: 'Today’s Panchang',
+  icon: 'panchang',
+});
 type MenuGroup = { title?: string; links: Link[] };
 const menus: Record<string, { all: string; groups: MenuGroup[] }> = {
   '/transit': {
@@ -28,13 +37,8 @@ const menus: Record<string, { all: string; groups: MenuGroup[] }> = {
     ],
   },
   '/horoscope': {
-    all: 'See all horoscopes',
-    groups: ['By date', 'By theme'].map((title) => ({
-      title,
-      links: horoscopeMenu
-        .filter((h) => h.group === title)
-        .map((h) => ({ href: '/horoscope/' + h.slug, label: h.title })),
-    })),
+    all: 'View all Horoscopes',
+    groups: [{ title: 'Horoscope', links: horoscopeLinks }],
   },
   '/calculators': {
     all: 'See all free calculators',
@@ -49,11 +53,6 @@ const menus: Record<string, { all: string; groups: MenuGroup[] }> = {
     })),
   },
 };
-menus['/horoscope'].groups[0].links.push({
-  href: '/panchang-janmakshar#panchang',
-  label: 'Today’s Panchang',
-});
-
 export function SiteHeader({ c, route }: { c: Content; route: string }) {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState('');
@@ -83,7 +82,7 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
   }, []);
   // Hover opens menus for a mouse only; touch and keyboard use the button.
   const hover = (target: string) => (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse' || !matchMedia('(min-width: 1001px)').matches) return;
+    if (e.pointerType !== 'mouse' || !matchMedia('(min-width: 1121px)').matches) return;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setMenu(target), target ? 90 : 220);
   };
@@ -108,14 +107,6 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
             <small>{c.brand.descriptor}</small>
           </span>
         </a>
-        <p className="header-note">
-          <strong>{c.founder.name}</strong>
-          {c.founder.role}
-        </p>
-        <a className="button small header-cta" href="/#contact">
-          {c.labels.book}
-          <ArrowUpRight size={16} />
-        </a>
         <button
           type="button"
           className="menu iconbutton"
@@ -126,7 +117,6 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
         >
           {open ? <X /> : <Menu />}
         </button>
-      </div>
       <nav id="site-nav" className={open ? 'nav open' : 'nav'} aria-label="Main navigation">
         <div className="nav-inner">
           {links.map((n) => {
@@ -159,7 +149,7 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
                     clearTimeout(timer.current);
                     // A mouse has already opened it by hovering, so keep it open.
                     const mouse =
-                      e.detail > 0 && matchMedia('(hover: hover) and (min-width: 1001px)').matches;
+                      e.detail > 0 && matchMedia('(hover: hover) and (min-width: 1121px)').matches;
                     setMenu(shown && !mouse ? '' : n.target);
                   }}
                 >
@@ -182,8 +172,10 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
                                 {link.image && (
                                   <img src={link.image} width="34" height="34" alt="" loading="lazy" />
                                 )}
+                                {link.icon && <HoroscopeIcon slug={link.icon} />}
                                 <span>
                                   {link.label}
+                                  {link.badge && <em>{link.badge}</em>}
                                   {link.note && <small>{link.note}</small>}
                                 </span>
                               </a>
@@ -207,6 +199,7 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
           </a>
         </div>
       </nav>
+      </div>
     </header>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { fontsUrl } from '@/lib/fonts.mjs';
 import './globals.css';
 export const metadata: Metadata = {
   title: 'Business Destiny | Business Astrology & Vastu',
@@ -12,6 +13,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="stylesheet" href={fontsUrl} />
+      </head>
       <body>{children}</body>
     </html>
   );

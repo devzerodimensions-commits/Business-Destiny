@@ -328,7 +328,7 @@ export function PagesEditor({
                   className="block-live-preview"
                   style={{
                     background: data.theme.background,
-                    color: '#e8f3ff',
+                    color: '#f9f5ee',
                   }}
                 >
                   <span className="block-preview-label">

@@ -319,7 +319,7 @@ test('Navy redesign upgrades a saved Gujarati website once and keeps later owner
   const items = next.sections.find((s) => s.id === 'pricing').items;
   assert.ok(items.every((i) => i.price === '' && i.duration === ''));
   assert.equal(items[0].title, 'Owner package name');
-  assert.equal(next.pages[0].sections[0].design.background, '#06294a');
+  assert.equal(next.pages[0].sections[0].design.background, '#0b2341');
   assert.equal(next.pages[0].sections[0].design.text, '#ff0000');
   // A second load must respect whatever the owner changed afterwards.
   items[0].price = '₹2,500';
@@ -331,4 +331,21 @@ test('Navy redesign upgrades a saved Gujarati website once and keeps later owner
   assert.equal(again.theme.background, '#101010');
   assert.equal(again.chakra.mode, 'zodiac');
   assert.ok(!again.navigation.some((n) => n.target === '/transit'));
+});
+
+test('A website saved with the first navy palette gets the natural one and keeps owner colours', () => {
+  const old = structuredClone(defaults);
+  old.clientChangesRevision = 1;
+  old.theme = { ...old.theme, background: '#06294a', accent: '#8a1538', sky: '#f4d27a' };
+  old.pages[0].sections[0].design = { ...old.pages[0].sections[0].design, background: '#06294A', text: '#ff0000' };
+  const next = upgradeContent(old);
+  validateCMS(next, fail);
+  assert.equal(next.theme.background, defaults.theme.background);
+  assert.equal(next.theme.sky, defaults.theme.sky);
+  assert.equal(next.theme.accent, '#8a1538');
+  assert.equal(next.pages[0].sections[0].design.background, '#0b2341');
+  assert.equal(next.pages[0].sections[0].design.text, '#ff0000');
+  // Choosing the older navy again later is respected.
+  next.theme.background = '#06294a';
+  assert.equal(upgradeContent(next).theme.background, '#06294a');
 });

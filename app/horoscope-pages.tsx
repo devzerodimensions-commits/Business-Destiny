@@ -1,230 +1,126 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, LockKeyhole, Plus } from 'lucide-react';
+import { birthInstant, indiaDate, places, rashis, rashiSanskrit } from '@/lib/vedic-astrology.mjs';
 import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  CalendarDays,
-  CalendarRange,
-  Hash,
-  Heart,
-  Orbit,
-  PawPrint,
-  Sparkles,
-  Star,
-  Sun,
-  WandSparkles,
-} from 'lucide-react';
-import { rashis, rashiSanskrit, indiaDate } from '@/lib/vedic-astrology.mjs';
-import { horoscope, loveWeek, shiftDay, weekOf, featuredYear } from '@/lib/horoscope.mjs';
-import { houseFrom } from '@/lib/gochar.mjs';
-import { houseThemes, isFavourable } from '@/lib/transit-texts.mjs';
+  areaYear,
+  defaultPeriod,
+  featuredYear,
+  horoscope,
+  periodChoices,
+  periodOf,
+} from '@/lib/horoscope.mjs';
+import { planetAt } from '@/lib/gochar.mjs';
+import { faqs, intros, numberMonths, signCards } from '@/lib/horoscope-texts.mjs';
 import { horoscopeMenu } from '@/lib/site-menus.mjs';
-import { signTraits, lalKitab } from '@/lib/birth-data.mjs';
+import { signTraits } from '@/lib/birth-data.mjs';
 import { signLords } from '@/lib/personal-reading.mjs';
-import { numbers, reduce, digitSum, dayNumber, personalYear } from '@/lib/numerology.mjs';
+import { dayNumber, digitSum, numbers, reduce } from '@/lib/numerology.mjs';
 import {
   animals,
   chineseOutlook,
   chineseYear,
   chineseYearOf,
   lunarNewYear,
-  signCards,
+  signCards as tarotCards,
   yearCard,
 } from '@/lib/yearly-traditions.mjs';
-import { GuidanceNote, PageIntro, useCalculated, Verdict } from './transit-pages';
-import { india, planetName, PlanetImage, shortDate, signFromSlug, signSlug, ZodiacGlyph } from './zodiac';
+import { CityOptions } from './city-options';
+import { HoroscopeIcon } from './horoscope-icons';
+import { GuidanceNote, useCalculated } from './transit-pages';
+import { india, planetName, shortDate, signFromSlug, signSlug } from './zodiac';
+import './horoscope.css';
 
-type Area = {
+type Section = {
   title: string;
-  planet: string;
-  house: number;
-  rashi: number;
-  retrograde: boolean;
-  favourable: boolean;
-  text: string;
+  paragraphs?: { when: string; text: string }[];
+  items?: string[];
+  dates?: { when: string; label: string; text: string }[];
+  note?: string;
 };
-type Reading = Omit<ReturnType<typeof horoscope>, 'sections'> & { sections: Area[] };
-const icons: Record<string, typeof Sun> = {
-  daily: Sun,
-  weekly: CalendarRange,
-  monthly: CalendarDays,
-  yearly: Orbit,
-  love: Heart,
-  'sun-sign': Star,
-  'lal-kitab': BookOpen,
-  numerology: Hash,
-  tarot: WandSparkles,
-  chinese: PawPrint,
+const areaPages = ['career', 'finance', 'health', 'education'];
+const bySign = horoscopeMenu.filter(
+  (h) => !areaPages.includes(h.slug) && !['tarot', 'numerology', 'chinese'].includes(h.slug),
+);
+const titleOf = (slug: string) => horoscopeMenu.find((h) => h.slug === slug)!.title;
+/** "Yearly Horoscope 2027" without the year, for pages where the reader picks it. */
+const plainTitle = (slug: string) => titleOf(slug).replace(/ \d{4}$/, '');
+const yearOptions = (): [string, string][] => {
+  const now = Number(indiaDate().slice(0, 4));
+  return [now, now + 1].map((y) => [String(y), String(y)]);
 };
-// Approximate dates the Sun spends in each sidereal sign.
-const sunDates = [
-  '14 Apr – 14 May',
-  '15 May – 14 Jun',
-  '15 Jun – 15 Jul',
-  '16 Jul – 16 Aug',
-  '17 Aug – 16 Sep',
-  '17 Sep – 16 Oct',
-  '17 Oct – 15 Nov',
-  '16 Nov – 15 Dec',
-  '16 Dec – 13 Jan',
-  '14 Jan – 12 Feb',
-  '13 Feb – 13 Mar',
-  '14 Mar – 13 Apr',
-];
-const noon = (iso: string) => new Date(iso + 'T12:00:00+05:30');
-const longDate = (iso: string) =>
-  india(noon(iso), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const monthName = (iso: string) => india(noon(iso), { month: 'long', year: 'numeric' });
-const nextMonth = (iso: string) => {
-  const [y, m] = iso.split('-').map(Number);
-  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
-};
-const title = (slug: string) => horoscopeMenu.find((h) => h.slug === slug)!;
 
 export function HoroscopePages({ path }: { path: string }) {
   const [, , slug, detail] = path.split('/');
-  if (!slug) return <Directory />;
-  const sign = signFromSlug(detail);
   if (slug === 'tarot') return <Tarot />;
   if (slug === 'chinese') return <Chinese />;
   if (slug === 'numerology') return <Numerology />;
-  if (!icons[slug])
-    return (
-      <PageIntro parent={['/horoscope', 'Horoscope']} eyebrow="HOROSCOPE" title="Horoscope not found.">
-        <a className="button" href="/horoscope">
-          See all horoscopes
-          <ArrowRight size={17} />
-        </a>
-      </PageIntro>
-    );
-  return sign < 0 ? <ChooseSign slug={slug} /> : <SignReading slug={slug} sign={sign} key={slug + sign} />;
+  if (areaPages.includes(slug)) return <AreaPage slug={slug} key={slug} />;
+  if (!bySign.some((h) => h.slug === slug)) return <Directory />;
+  const sign = signFromSlug(detail);
+  return sign < 0 ? (
+    <AllSigns slug={slug} key={slug} />
+  ) : (
+    <SignReading slug={slug} sign={sign} key={slug + sign} />
+  );
 }
-function Directory() {
+
+/* Shared parts */
+export function SignImage({ sign }: { sign: number }) {
   return (
-    <>
-      <PageIntro eyebrow="RASHIFAL" title="Horoscopes from" accent="today’s real sky.">
-        <p>
-          Each reading is worked out from where the planets are, counted from your sign. Daily pages
-          change every day, without anyone having to update them.
-        </p>
-      </PageIntro>
-      <section className="ex-section light">
-        <div className="wrap">
-          {['By date', 'By theme'].map((group) => (
-            <div key={group}>
-              <h2>{group === 'By date' ? 'Daily to yearly' : 'More ways to read your year'}</h2>
-              <div className={'ex-grid ' + (group === 'By date' ? 'four' : 'three')}>
-                {horoscopeMenu
-                  .filter((h) => h.group === group)
-                  .map((h) => {
-                    const Icon = icons[h.slug];
-                    return (
-                      <a className="ex-card ex-link" key={h.slug} href={'/horoscope/' + h.slug}>
-                        <Icon size={30} strokeWidth={1.4} />
-                        <h3>{h.title}</h3>
-                        <p>{h.short}</p>
-                        <span>
-                          Read now
-                          <ArrowUpRight size={16} />
-                        </span>
-                      </a>
-                    );
-                  })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="ex-section">
-        <div className="wrap">
-          <h2>
-            Today’s horoscope <em>by Moon sign</em>
-          </h2>
-          <SignGrid slug="daily" />
-          <p className="ex-lead">
-            Don’t know your Moon sign? <a href="/calculators/moon-sign">Find it free</a>, or check{' '}
-            <a href="/panchang-janmakshar#panchang">today’s Panchang</a>.
+    <img src={`/media/zodiac/${signSlug(sign)}.webp`} width="150" height="150" alt="" decoding="async" />
+  );
+}
+type Circle = { label: string; href: string; art: ReactNode; active?: boolean };
+/** The banner at the top of each page: title and date plate, with a circle for every sign. */
+function Banner({
+  title,
+  plate,
+  circles,
+  choices,
+}: {
+  title: string;
+  plate: string;
+  circles: Circle[];
+  choices?: ReactNode;
+}) {
+  return (
+    <header className="rs-banner">
+      <div className="wrap">
+        <div>
+          <h1>{title}</h1>
+          <p className="rs-plate">
+            <span>{plate}</span>
           </p>
         </div>
-      </section>
-      <GuidanceNote />
-    </>
-  );
-}
-function SignGrid({ slug }: { slug: string }) {
-  return (
-    <div className="sign-grid">
-      {rashis.map((name, i) => (
-        <a key={name} href={`/horoscope/${slug}/${signSlug(i)}`}>
-          <ZodiacGlyph sign={i} size={44} />
-          <strong>{name}</strong>
-          <small>{slug === 'sun-sign' ? sunDates[i] : rashiSanskrit[i]}</small>
-        </a>
-      ))}
-    </div>
-  );
-}
-const intros: Record<string, string> = {
-  daily: 'The Moon changes sign about every 2¼ days and sets the mood. Choose your Moon sign to read yesterday, today or tomorrow.',
-  weekly: 'See which days support work, money and relationships as the Moon moves through your week.',
-  monthly: 'Career, business, relationships and energy, with the dates when the month shifts.',
-  yearly: 'Jupiter, Saturn and Rahu shape the year. See which houses they cross, and when.',
-  love: 'Venus, Mars and the Moon, read for affection, patience and honest conversation.',
-  'sun-sign': 'These use the Vedic (sidereal) Sun sign, so it may be one sign earlier than the Western one you know.',
-  'lal-kitab': 'The slow planets read in Lal Kitab style, with simple acts of care for each.',
-};
-function ChooseSign({ slug }: { slug: string }) {
-  const item = title(slug);
-  return (
-    <>
-      <PageIntro
-        parent={['/horoscope', 'Horoscope']}
-        eyebrow={slug === 'sun-sign' ? 'CHOOSE YOUR SUN SIGN' : 'CHOOSE YOUR MOON SIGN'}
-        title={item.title}
-      >
-        <p>{intros[slug]}</p>
-      </PageIntro>
-      <section className="ex-section light">
-        <div className="wrap">
-          <SignGrid slug={slug} />
-          {slug !== 'sun-sign' && (
-            <p className="ex-lead">
-              Don’t know your Moon sign? <a href="/calculators/moon-sign">Find it free</a>.
-            </p>
-          )}
+        <div className="rs-signs">
+          <nav aria-label="Choose a sign">
+            {circles.map((c) => (
+              <a key={c.label} href={c.href} aria-current={c.active ? 'page' : undefined}>
+                <span className="rs-medal">{c.art}</span>
+                {c.label}
+              </a>
+            ))}
+          </nav>
+          {choices}
         </div>
-      </section>
-      <GuidanceNote />
-    </>
+      </div>
+    </header>
   );
 }
-const ratings = ['', 'Go gently', 'Keep it simple', 'Balanced', 'Good flow', 'Strong support'];
-export function Rating({ score }: { score: number }) {
-  return (
-    <div className="ex-rating" role="img" aria-label={`${ratings[score]}, ${score} out of 5`}>
-      <span>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <Star key={n} size={20} className={n <= score ? 'on' : ''} />
-        ))}
-      </span>
-      <strong>{ratings[score]}</strong>
-    </div>
-  );
-}
+const signCircles = (href: (sign: number) => string, active = -1): Circle[] =>
+  rashis.map((label, i) => ({ label, href: href(i), art: <SignImage sign={i} />, active: i === active }));
 function Choices({
   value,
   options,
   onChange,
-  label,
 }: {
   value: string;
-  options: [string, string][];
+  options: string[][];
   onChange: (v: string) => void;
-  label: string;
 }) {
   return (
-    <div className="ex-tabs" role="group" aria-label={label}>
+    <div className="rs-choices" role="group" aria-label="Period">
       {options.map(([key, text]) => (
         <button type="button" key={key} aria-pressed={key === value} onClick={() => onChange(key)}>
           {text}
@@ -233,517 +129,537 @@ function Choices({
     </div>
   );
 }
-function SignReading({ slug, sign }: { slug: string; sign: number }) {
-  const today = indiaDate();
-  const period = slug === 'love' ? 'weekly' : ['sun-sign', 'lal-kitab'].includes(slug) ? 'yearly' : slug;
-  const thisYear = Number(today.slice(0, 4));
-  const options: [string, string][] =
-    period === 'daily'
-      ? [
-          [shiftDay(today, -1), 'Yesterday'],
-          [today, 'Today'],
-          [shiftDay(today, 1), 'Tomorrow'],
-        ]
-      : period === 'weekly'
-        ? [
-            [weekOf(today)[0], 'This week'],
-            [shiftDay(weekOf(today)[0], 7), 'Next week'],
-          ]
-        : period === 'monthly'
-          ? [
-              [today.slice(0, 7) + '-01', monthName(today)],
-              [nextMonth(today), monthName(nextMonth(today))],
-            ]
-          : [
-              [thisYear + '-01-01', String(thisYear)],
-              [thisYear + 1 + '-01-01', String(thisYear + 1)],
-            ];
-  const [value, setValue] = useState(
-    () => ({ daily: today, yearly: featuredYear(today) + '-01-01' })[period] ?? options[0][0],
-  );
-  const reading = useCalculated<Reading & { best?: Reading['journey']; careful?: Reading['journey'] }>(
-    () => (slug === 'love' ? loveWeek(sign, value) : horoscope(period, sign, value)),
-    [slug, sign, value],
-  );
-  const item = title(slug);
-  const heading =
-    period === 'daily'
-      ? longDate(value)
-      : period === 'weekly'
-        ? `${shortDate(noon(value))} – ${shortDate(noon(shiftDay(value, 6)))}`
-        : period === 'monthly'
-          ? monthName(value)
-          : `Year ${value.slice(0, 4)}`;
+const kinds = {
+  moon: 'Know Your Moon Sign',
+  sun: 'Know Your Sun Sign',
+  animal: 'Know Your Animal Sign',
+  number: 'Know Your Birth Number',
+};
+type Found = { text: string; art: ReactNode; link: [string, string] };
+/** Finds the reader's sign on their own device. */
+function KnowYourSign({ kind, slug }: { kind: keyof typeof kinds; slug: string }) {
+  const [v, setV] = useState({ name: '', date: '', time: '', place: 'ahmedabad' });
+  const [found, setFound] = useState<Found | null>(null);
+  const [error, setError] = useState('');
+  const set = (key: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [key]: e.target.value });
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+    try {
+      setFound(find());
+    } catch (e) {
+      setFound(null);
+      setError((e as Error).message);
+    }
+  }
+  function find(): Found {
+    const name = v.name.trim() ? v.name.trim() + ', your' : 'Your';
+    if (kind === 'number') {
+      const n = dayNumber(v.date);
+      return { text: `${name} birth number is ${n}`, art: <b>{n}</b>, link: ['#number-' + n, 'See number ' + n] };
+    }
+    if (kind === 'animal') {
+      const { animal, element } = chineseYear(chineseYearOf(v.date));
+      const label = animals[animal].name;
+      return {
+        text: `${name} sign is the ${element} ${label}`,
+        art: <b lang="zh">{characters[animal]}</b>,
+        link: ['#' + label.toLowerCase(), 'Read about the ' + label],
+      };
+    }
+    const sign =
+      kind === 'sun'
+        ? planetAt('sun', new Date(v.date + 'T12:00:00+05:30')).rashi
+        : planetAt('moon', birthInstant(v.date, v.time, v.place)).rashi;
+    const inPage = areaPages.includes(slug) || slug === 'tarot';
+    return {
+      text: `${name} ${kind === 'sun' ? 'Sun' : 'Moon'} sign is ${rashis[sign]} (${rashiSanskrit[sign]})`,
+      art: <SignImage sign={sign} />,
+      link: [inPage ? '#' + signSlug(sign) : `/horoscope/${slug}/${signSlug(sign)}`, `Read ${rashis[sign]}`],
+    };
+  }
+  const birth = kind === 'moon';
   return (
-    <>
-      <PageIntro
-        parent={['/horoscope/' + slug, item.title]}
-        eyebrow={item.title.toUpperCase()}
-        title={rashis[sign]}
-        accent={`(${rashiSanskrit[sign]})`}
-        aside={
-          <div className="sign-emblem">
-            <ZodiacGlyph sign={sign} size={150} />
-          </div>
-        }
-      >
-        <p>{signTraits[sign][1]}</p>
-        <p className="ex-pace">
-          {signTraits[sign][0]} sign · Ruled by {planetName(signLords[sign])}
-          {slug === 'sun-sign' && ` · Sun in this sign ${sunDates[sign]}`}
-        </p>
-      </PageIntro>
-      <section className="ex-section light">
-        <div className="wrap">
-          <div className="ex-heading">
-            <div>
-              <Choices value={value} options={options} onChange={setValue} label="Period" />
-              <h2>{heading}</h2>
-            </div>
-            {reading && <Rating score={reading.score} />}
-          </div>
-          {!reading ? (
-            <p role="status">Reading the sky…</p>
-          ) : slug === 'love' ? (
-            <Love reading={reading} />
-          ) : slug === 'lal-kitab' ? (
-            <LalKitab reading={reading} sign={sign} />
-          ) : period === 'yearly' ? (
-            <Yearly reading={reading} sign={sign} solar={slug === 'sun-sign'} />
-          ) : (
-            <>
-              <Areas reading={reading} />
-              {period === 'weekly' && <WeekPath items={reading.journey} />}
-              {period === 'monthly' && <MonthShifts reading={reading} />}
-            </>
+    <section className="rs-know">
+      <form onSubmit={submit}>
+        <h2>{kinds[kind]}</h2>
+        <div className="rs-fields">
+          <label>
+            Full name <small>(optional)</small>
+            <input value={v.name} onChange={set('name')} autoComplete="name" maxLength={60} />
+          </label>
+          <label>
+            Date of birth
+            <input type="date" value={v.date} onChange={set('date')} min="1901-01-01" max={indiaDate()} required />
+          </label>
+          {birth && (
+            <label>
+              Time of birth
+              <input type="time" value={v.time} onChange={set('time')} required />
+            </label>
+          )}
+          {birth && (
+            <label>
+              Place of birth
+              <select value={v.place} onChange={set('place')}>
+                <CityOptions places={places} />
+              </select>
+            </label>
           )}
         </div>
-      </section>
-      <section className="ex-section slim">
+        <button className="rs-button">Submit</button>
+        {error && (
+          <p role="alert" className="rs-error">
+            {error}
+          </p>
+        )}
+        {found && (
+          <div className="rs-found" role="status">
+            <span className="rs-medal">{found.art}</span>
+            <strong>{found.text}</strong>
+            <a className="rs-button" href={found.link[0]}>
+              {found.link[1]}
+              <ArrowRight size={16} />
+            </a>
+          </div>
+        )}
+        <p className="rs-private">
+          <LockKeyhole size={14} />
+          Worked out on your device. Nothing is sent or saved.
+        </p>
+      </form>
+    </section>
+  );
+}
+function Intro({ slug, children }: { slug: string; children?: ReactNode }) {
+  const [heading, text] = intros[slug as keyof typeof intros];
+  return (
+    <div className="rs-intro">
+      <h2>{heading}</h2>
+      <p>{text}</p>
+      {children}
+    </div>
+  );
+}
+/** Links to the other horoscopes, shown as a row of cards. */
+function Explore({ slug, sign }: { slug: string; sign: number }) {
+  const cards = ['daily', 'weekly', 'love', 'monthly', 'yearly', 'chinese'].filter((s) => s !== slug).slice(0, 5);
+  return (
+    <section className="rs-explore">
+      <div className="wrap">
+        <h2>
+          Explore <span>Horoscope Prediction</span>
+        </h2>
+        <div>
+          {cards.map((s) => (
+            <a key={s} href={`/horoscope/${s}${s === 'chinese' ? '' : '/' + signSlug(sign)}`}>
+              <HoroscopeIcon slug={s} size={56} />
+              <strong>{plainTitle(s).replace('Yearly Horoscope', s === 'chinese' ? 'Horoscope' : 'Yearly Horoscope')}</strong>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+function Paragraphs({ list }: { list: Section['paragraphs'] }) {
+  return list?.map((p) => (
+    <p key={p.when + p.text}>
+      {p.when && <b>{p.when}: </b>}
+      {p.text}
+    </p>
+  ));
+}
+function Sections({ list }: { list: Section[] }) {
+  return list.map((s) => (
+    <section key={s.title}>
+      <h3>{s.title}</h3>
+      <Paragraphs list={s.paragraphs} />
+      {s.items && s.items.length > 0 && (
+        <ul>
+          {s.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+      {s.dates?.map((d) => (
+        <p key={d.when + d.label}>
+          <b>{d.when}: </b>
+          {d.text} <small>({d.label})</small>
+        </p>
+      ))}
+      {s.note && <small>{s.note}</small>}
+    </section>
+  ));
+}
+function Faqs() {
+  return (
+    <section className="rs-faqs">
+      <div>
+        <h2>Frequently Asked Questions</h2>
+        {faqs.map(([question, answer]) => (
+          <details key={question}>
+            <summary>
+              {question}
+              <Plus size={22} aria-hidden="true" />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* Pages */
+function Directory() {
+  const [kind, setKind] = useState('daily');
+  const row = useRef<HTMLDivElement>(null);
+  const slide = (direction: number) =>
+    row.current?.scrollBy({ left: direction * row.current.clientWidth * 0.8, behavior: 'smooth' });
+  const year = featuredYear();
+  return (
+    <div className="rs">
+      <header className="rs-banner centred">
         <div className="wrap">
-          <h2>Read another sign</h2>
-          <div className="planet-links signs">
-            {rashis.map((name, i) => (
+          <h1>Understand your horoscope, know yourself</h1>
+          <p>See what today’s planets say about work, money, love and well-being for your sign.</p>
+          <div>
+            <a className="rs-button" href="#all-horoscopes">
+              Explore all horoscopes
+            </a>
+            <a className="rs-button ghost" href="/#contact">
+              Consult Tejas Parikh
+            </a>
+          </div>
+        </div>
+      </header>
+      <section className="rs-loved">
+        <h2>Choose Your Sign</h2>
+        <p>Clear, simple guidance for every Moon sign</p>
+        <div className="rs-tabs" role="group" aria-label="Kind of horoscope">
+          {[
+            ['daily', 'Daily'],
+            ['weekly', 'Weekly'],
+            ['monthly', 'Monthly'],
+            ['yearly', String(year)],
+          ].map(([key, label]) => (
+            <button type="button" key={key} aria-pressed={kind === key} onClick={() => setKind(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="rs-cards" ref={row}>
+          {signCards.map(([heading, text], i) => (
+            <a key={heading} href={`/horoscope/${kind}/${signSlug(i)}`}>
+              <span className="rs-art">
+                <SignImage sign={i} />
+              </span>
+              <span className="rs-card-text">
+                <small>
+                  {rashis[i]} · {rashiSanskrit[i]}
+                </small>
+                <strong>{heading}</strong>
+                <span>{text}</span>
+                <span className="rs-button">
+                  Read now
+                  <ArrowRight size={16} />
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+        <div className="rs-slide">
+          <button type="button" aria-label="Previous signs" onClick={() => slide(-1)}>
+            <ArrowLeft size={20} />
+          </button>
+          <button type="button" aria-label="More signs" onClick={() => slide(1)}>
+            <ArrowRight size={20} />
+          </button>
+        </div>
+      </section>
+      <section className="rs-explore all" id="all-horoscopes">
+        <div className="wrap">
+          <h2>
+            All <span>Horoscopes</span>
+          </h2>
+          <div>
+            {[...horoscopeMenu, { slug: 'panchang', title: 'Today’s Panchang', badge: '' }].map((h) => (
               <a
-                key={name}
-                href={`/horoscope/${slug}/${signSlug(i)}`}
-                aria-current={i === sign ? 'page' : undefined}
+                key={h.slug}
+                href={h.slug === 'panchang' ? '/panchang-janmakshar#panchang' : '/horoscope/' + h.slug}
               >
-                <ZodiacGlyph sign={i} size={24} />
-                {name}
+                <HoroscopeIcon slug={h.slug} size={52} />
+                <strong>{h.title}</strong>
               </a>
             ))}
           </div>
-          <div className="planet-links">
-            {horoscopeMenu
-              .filter((h) => h.slug !== slug && !['tarot', 'chinese', 'numerology'].includes(h.slug))
-              .map((h) => (
-                <a key={h.slug} href={`/horoscope/${h.slug}/${signSlug(sign)}`}>
-                  {h.title}
+        </div>
+      </section>
+      <KnowYourSign kind="moon" slug="daily" />
+      <Faqs />
+      <GuidanceNote />
+    </div>
+  );
+}
+function AllSigns({ slug }: { slug: string }) {
+  const today = indiaDate();
+  const plate = periodChoices(slug, today).find(([v]) => v === defaultPeriod(slug, today))![2];
+  const period = periodOf(slug);
+  const name = slug === 'daily' ? 'Today’s Horoscope' : plainTitle(slug);
+  const links = ['daily', 'weekly', 'monthly', 'yearly'];
+  if (!links.includes(slug)) links.unshift(slug);
+  return (
+    <div className="rs">
+      <Banner title={name} plate={plate} circles={signCircles((i) => `/horoscope/${slug}/${signSlug(i)}`)} />
+      <KnowYourSign kind={slug === 'sun-sign' ? 'sun' : 'moon'} slug={slug} />
+      <div className="rs-body wrap">
+        <Intro slug={slug} />
+        {rashis.map((sign, i) => (
+          <section key={sign} id={signSlug(i)}>
+            <h3>
+              {sign} {period === 'daily' ? 'Horoscope Today' : plainTitle(slug)}
+            </h3>
+            <p>
+              {signTraits[i][1]} {sign} is {/^[AEIOU]/.test(signTraits[i][0]) ? 'an' : 'a'}{' '}
+              {signTraits[i][0].toLowerCase()} sign ruled by {['sun', 'moon'].includes(signLords[i]) ? 'the ' : ''}
+              {planetName(signLords[i])}.
+            </p>
+            <div className="rs-links">
+              {links.map((s) => (
+                <a className="rs-button" key={s} href={`/horoscope/${s}/${signSlug(i)}`}>
+                  {sign} {titleOf(s).replace('Yearly Horoscope', s === 'yearly' ? 'Yearly Horoscope' : 'Yearly')}
                 </a>
               ))}
-          </div>
-        </div>
-      </section>
+            </div>
+          </section>
+        ))}
+      </div>
+      <Faqs />
       <GuidanceNote />
-    </>
-  );
-}
-const places = (planet: string, rashi: number, house: number, retrograde?: boolean) =>
-  `${planetName(planet)} in ${rashis[rashi]}, house ${house}${retrograde && !['rahu', 'ketu'].includes(planet) ? ', retrograde' : ''}`;
-function Areas({ reading }: { reading: Reading }) {
-  return (
-    <div className="ex-grid two">
-      {reading.sections.map((s: Area, i: number) => (
-        <article className={'ex-card area' + (i || reading.sections.length % 2 === 0 ? '' : ' wide')} key={s.title}>
-          <div className="ex-card-head">
-            <PlanetImage planet={s.planet} size={46} />
-            <h3>{s.title}</h3>
-            <Verdict good={s.favourable} />
-          </div>
-          <p>{s.text}</p>
-          <small className="ex-house">{places(s.planet, s.rashi, s.house, s.retrograde)}</small>
-        </article>
-      ))}
     </div>
   );
 }
-function dayRange(from: Date, to: Date) {
-  const day = (d: Date) => india(d, { weekday: 'short', day: 'numeric', month: 'short' });
-  const last = new Date(+to - 60000);
-  return day(from) === day(last) ? day(from) : `${day(from)} – ${day(last)}`;
-}
-function WeekPath({ items }: { items: Reading['journey'] }) {
+function SignReading({ slug, sign }: { slug: string; sign: number }) {
+  const today = indiaDate();
+  const options = periodChoices(slug, today);
+  const [value, setValue] = useState(() => defaultPeriod(slug, today));
+  const chosen = options.find(([v]) => v === value) ?? options[0];
+  const reading = useCalculated<Section[]>(() => horoscope(slug, sign, value), [slug, sign, value]);
+  const name = rashis[sign];
+  const title = slug === 'daily' ? `${name} Horoscope ${chosen[1]}` : `${name} ${plainTitle(slug)}`;
   return (
-    <>
-      <h3 className="ex-subhead">Day by day with the Moon</h3>
-      <ol className="ex-timeline">
-        {items.map((m) => (
-          <li key={+m.from} className={m.favourable ? 'good' : 'care'}>
-            <strong>{dayRange(m.from, m.to)}</strong>
-            <div>
-              <span>
-                Moon in {rashis[m.rashi]} · {houseThemes[m.house - 1]}
-              </span>
-              <p>{m.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </>
-  );
-}
-function Retrogrades({ reading }: { reading: Reading }) {
-  return reading.retrogrades.length ? (
-    <ul className="ex-dates">
-      {reading.retrogrades.map((r) => (
-        <li key={r.planet + +r.at}>
-          <PlanetImage planet={r.planet} size={28} />
-          <span>
-            <strong>{shortDate(r.at)}</strong> {planetName(r.planet)} turns {r.type} in{' '}
-            {rashis[r.rashi]}
-          </span>
-        </li>
-      ))}
-    </ul>
-  ) : null;
-}
-function MonthShifts({ reading }: { reading: Reading }) {
-  if (!reading.journey.length && !reading.retrogrades.length) return null;
-  return (
-    <>
-      <h3 className="ex-subhead">When the month shifts</h3>
-      <ol className="ex-timeline">
-        {reading.journey.map((m) => (
-          <li key={m.planet + +m.from} className={m.favourable ? 'good' : 'care'}>
-            <strong>{shortDate(m.from)}</strong>
-            <div>
-              <span>
-                {planetName(m.planet)} enters {rashis[m.rashi]} · {houseThemes[m.house - 1]}
-              </span>
-              <p>{m.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <Retrogrades reading={reading} />
-    </>
-  );
-}
-function Yearly({ reading, sign, solar }: { reading: Reading; sign: number; solar: boolean }) {
-  const year = reading.start.getUTCFullYear() + 1;
-  const names: Record<string, string> = {
-    jupiter: 'Growth & opportunity',
-    saturn: 'Work & responsibility',
-    rahu: 'Ambition & change',
-  };
-  // The Sun repeats its path each year, so these are the sign's best months.
-  const months = sunDates
-    .map((dates, i) => ({ dates, house: houseFrom(sign, i), order: (i + 3) % 12 }))
-    .filter((m) => isFavourable('sun', m.house))
-    .sort((a, b) => a.order - b.order);
-  return (
-    <>
-      {['jupiter', 'saturn', 'rahu'].map((planet) => (
-        <div className="year-planet" key={planet}>
-          <div className="year-planet-head">
-            <PlanetImage planet={planet} size={68} />
-            <div>
-              <h3>{names[planet]}</h3>
-              <a href={'/transit/' + planet}>{planetName(planet)} transit</a>
-            </div>
-          </div>
-          <ol className="ex-timeline">
-            {reading.journey
-              .filter((m) => m.planet === planet)
-              .map((m) => (
-                <li key={+m.from} className={m.favourable ? 'good' : 'care'}>
-                  <strong>{m.label}</strong>
-                  <div>
-                    <span>
-                      {rashis[m.rashi]} · {houseThemes[m.house - 1]}
-                    </span>
-                    <p>{m.text}</p>
-                  </div>
-                </li>
-              ))}
-          </ol>
-        </div>
-      ))}
-      <div className="ex-grid two">
-        <div className="ex-card">
-          <h3>{solar ? 'Your strongest months' : 'Months for visible work'}</h3>
-          <p>The Sun supports {rashis[sign]} in houses 3, 6, 10 and 11:</p>
-          <ul className="ex-dates">
-            {months.map((m) => (
-              <li key={m.house}>
-                <Sparkles size={18} />
-                <span>
-                  <strong>{m.dates}</strong> {houseThemes[m.house - 1]}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="ex-card">
-          <h3>Retrograde dates in {year}</h3>
-          <p>Review, renegotiate and finish old work around these dates.</p>
-          <Retrogrades reading={reading} />
-        </div>
+    <div className="rs">
+      <Banner
+        title={title}
+        plate={chosen[2]}
+        circles={signCircles((i) => `/horoscope/${slug}/${signSlug(i)}`, sign)}
+        choices={<Choices value={value} options={options} onChange={setValue} />}
+      />
+      <Explore slug={slug} sign={sign} />
+      <div className="rs-body wrap" aria-busy={!reading}>
+        <h2>
+          {name} <small>({rashiSanskrit[sign]})</small>
+        </h2>
+        {reading ? <Sections list={reading} /> : <p role="status">Reading the sky…</p>}
       </div>
-    </>
-  );
-}
-function Love({ reading }: { reading: Reading & { best?: Reading['journey']; careful?: Reading['journey'] } }) {
-  const days = (items: Reading['journey'] | undefined, empty: string): ReactNode =>
-    items?.length ? (
-      <ul className="ex-dates">
-        {items.map((m) => (
-          <li key={+m.from}>
-            <Heart size={18} />
-            <span>
-              <strong>{dayRange(m.from, m.to)}</strong> {houseThemes[m.house - 1]}
-            </span>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p>{empty}</p>
-    );
-  return (
-    <>
-      <div className="ex-grid two">
-        <div className="ex-card">
-          <h3>Days that bring you closer</h3>
-          {days(reading.best, 'No day stands out. Small, regular gestures work best this week.')}
-        </div>
-        <div className="ex-card">
-          <h3>Days to be patient</h3>
-          {days(reading.careful, 'No day asks for special care this week.')}
-        </div>
-      </div>
-      <Areas reading={reading} />
-    </>
-  );
-}
-function LalKitab({ reading, sign }: { reading: Reading; sign: number }) {
-  return (
-    <div className="ex-grid two">
-      {reading.sections.map((s: Area) => (
-        <article className="ex-card" key={s.planet}>
-          <div className="ex-card-head">
-            <PlanetImage planet={s.planet} size={46} />
-            <h3>{planetName(s.planet)}</h3>
-            <Verdict good={s.favourable} />
-          </div>
-          <p>{s.text}</p>
-          <strong className="ex-small-title">Simple remedies</strong>
-          <ul className="ex-list">
-            {lalKitab[s.planet as keyof typeof lalKitab].map((r: string) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-          <small className="ex-house">
-            Mid-year position: house {houseFrom(sign, s.rashi)}, {rashis[s.rashi]}
-          </small>
-        </article>
-      ))}
+      <Faqs />
+      <GuidanceNote />
     </div>
   );
 }
-function YearChoices({ year, onChange }: { year: number; onChange: (y: number) => void }) {
-  const now = Number(indiaDate().slice(0, 4));
-  return (
-    <Choices
-      label="Year"
-      value={String(year)}
-      options={[now, now + 1].map((y) => [String(y), String(y)])}
-      onChange={(y) => onChange(Number(y))}
-    />
+function AreaPage({ slug }: { slug: string }) {
+  const [year, setYear] = useState(() => String(featuredYear()));
+  const list = useCalculated<Section[]>(
+    () => rashis.map((_, i) => areaYear(slug, i, year + '-01-01')),
+    [slug, year],
   );
-}
-function Numerology() {
-  const [year, setYear] = useState(() => featuredYear());
-  const [date, setDate] = useState('');
-  const universal = reduce(digitSum(year)) as keyof typeof numbers;
-  const own = date ? dayNumber(date) : 0;
-  const personal = (date ? personalYear(date, year) : 1) as keyof typeof numbers;
   return (
-    <>
-      <PageIntro
-        parent={['/horoscope', 'Horoscope']}
-        eyebrow="NUMEROLOGY HOROSCOPE"
-        title={`${year} by your`}
-        accent="birth number."
-      >
-        <p>
-          {year} adds up to {universal}, the number of {numbers[universal].planet}. Find your birth
-          number below: born on the 15th, you are 1 + 5 = 6.
-        </p>
-        <label className="ex-inline-field">
-          Your date of birth
-          <input type="date" value={date} min="1900-01-01" max={indiaDate()} onChange={(e) => setDate(e.target.value)} />
-        </label>
-        {date && (
-          <p role="status" className="ex-answer">
-            Birth number {own}. Your personal year for {year} is {personal}:{' '}
-            {numbers[personal].year}
-          </p>
-        )}
-      </PageIntro>
-      <section className="ex-section light">
-        <div className="wrap">
-          <div className="ex-heading">
-            <h2>All nine birth numbers</h2>
-            <YearChoices year={year} onChange={setYear} />
-          </div>
-          <div className="ex-grid three">
-            {([1, 2, 3, 4, 5, 6, 7, 8, 9] as const).map((n) => {
-              const theme = reduce(n + universal) as keyof typeof numbers;
-              return (
-                <article className={'ex-card' + (n === own ? ' chosen' : '')} key={n}>
-                  <div className="ex-card-head">
-                    <span className="big-number">{n}</span>
-                    <h3>
-                      {numbers[n].title}
-                      <small>
-                        Born on{' '}
-                        {[n, n + 9, n + 18, n + 27].filter((d) => d < 32).join(', ')}
-                      </small>
-                    </h3>
-                  </div>
-                  <p>{numbers[theme].year}</p>
-                  <small className="ex-house">
-                    Year theme {theme} · Good day: {numbers[n].day}
-                  </small>
-                </article>
-              );
-            })}
-          </div>
-          <p className="ex-lead">
-            Want the full picture? Try the{' '}
-            <a href="/calculators/personal-year">Personal Year Calculator</a> or the{' '}
-            <a href="/calculators/numerology">Numerology Calculator</a>.
-          </p>
-        </div>
-      </section>
+    <div className="rs">
+      <Banner
+        title={titleOf(slug)}
+        plate={year + ' Horoscope'}
+        circles={signCircles((i) => '#' + signSlug(i))}
+        choices={<Choices value={year} options={yearOptions()} onChange={setYear} />}
+      />
+      <KnowYourSign kind="moon" slug={slug} />
+      <div className="rs-body wrap">
+        <Intro slug={slug} />
+        {rashis.map((name, i) => (
+          <section key={name} id={signSlug(i)}>
+            <h3>
+              {name}: {titleOf(slug)} {year}
+            </h3>
+            {list ? <Paragraphs list={list[i].paragraphs} /> : <p>Reading the sky…</p>}
+            {list && <small>{list[i].note}</small>}
+            <div className="rs-links">
+              <a className="rs-button" href={`/horoscope/yearly/${signSlug(i)}`}>
+                {name} Yearly Horoscope
+              </a>
+            </div>
+          </section>
+        ))}
+      </div>
+      <Faqs />
       <GuidanceNote />
-    </>
+    </div>
   );
 }
 function Tarot() {
-  const [year, setYear] = useState(() => featuredYear());
-  const card = yearCard(year);
+  const [year, setYear] = useState(() => String(featuredYear()));
+  const card = yearCard(Number(year));
   return (
-    <>
-      <PageIntro
-        parent={['/horoscope', 'Horoscope']}
-        eyebrow="TAROT HOROSCOPE"
-        title={`The ${year} card is`}
-        accent={card.name + '.'}
-        aside={
-          <div className="tarot-card large">
-            <span>{card.number}</span>
-            <Sparkles size={70} strokeWidth={1} />
-            <strong>{card.name}</strong>
-          </div>
-        }
-      >
-        <p>
-          The digits of {year} add to {digitSum(year)}. Tarot readers treat it as {card.text}.
-        </p>
-        <YearChoices year={year} onChange={setYear} />
-      </PageIntro>
-      <section className="ex-section light">
-        <div className="wrap">
-          <h2>The card linked to your sign</h2>
-          <p className="ex-lead">
-            Each sign has a traditional Major Arcana card. Read yours next to the year card.
+    <div className="rs">
+      <Banner
+        title={`Tarot ${year}: One Card for Every Zodiac Sign`}
+        plate={year + ' Tarot'}
+        circles={signCircles((i) => '#' + signSlug(i))}
+        choices={<Choices value={year} options={yearOptions()} onChange={setYear} />}
+      />
+      <KnowYourSign kind="moon" slug="tarot" />
+      <div className="rs-body wrap">
+        <Intro slug="tarot">
+          <p>
+            <b>
+              The card of {year} is {card.name} ({card.number}).
+            </b>{' '}
+            The digits of {year} add to {digitSum(year)}. Tarot readers treat it as {card.text}.
           </p>
-          <div className="ex-grid two">
-            {signCards.map((c, i) => (
-              <article className="ex-card tarot-row" key={c.name}>
-                <div className="tarot-card">
-                  <span>{c.number}</span>
-                  <ZodiacGlyph sign={i} size={42} />
-                </div>
-                <div>
-                  <span className="ex-small-title">{rashis[i]}</span>
-                  <h3>{c.name}</h3>
-                  <strong>{c.theme}</strong>
-                  <p>{c.text}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        </Intro>
+        {tarotCards.map((c, i) => (
+          <section key={c.name} id={signSlug(i)} className="rs-tarot">
+            <div className="rs-tarot-card">
+              <span>{c.number}</span>
+              <SignImage sign={i} />
+              <strong>{c.name}</strong>
+            </div>
+            <div>
+              <h3>
+                {rashis[i]} Tarot {year}
+              </h3>
+              <p>
+                <b>
+                  {c.name}: {c.theme}.
+                </b>{' '}
+                {c.text}
+              </p>
+              <p>Read next to {card.name}, the card of the year, it asks how this theme fits {card.text}.</p>
+              <div className="rs-links">
+                <a className="rs-button" href={`/horoscope/yearly/${signSlug(i)}`}>
+                  {rashis[i]} Yearly Horoscope
+                </a>
+              </div>
+            </div>
+          </section>
+        ))}
+      </div>
+      <Faqs />
       <GuidanceNote />
-    </>
+    </div>
   );
 }
-function Chinese() {
-  const [year, setYear] = useState(() => featuredYear());
-  const [date, setDate] = useState('');
-  const { animal, element } = chineseYear(year);
-  const born = date ? chineseYearOf(date) : 0;
-  const own = born ? chineseYear(born).animal : -1;
+const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+function Numerology() {
+  const today = indiaDate();
+  const month = india(new Date(today + 'T12:00:00+05:30'), { month: 'long' });
+  const [value, setValue] = useState(() => String(featuredYear()));
+  const monthly = value === 'month';
+  const year = monthly ? today.slice(0, 4) : value;
+  const universal = reduce(digitSum(year) + (monthly ? Number(today.slice(5, 7)) : 0)) as keyof typeof numbers;
   return (
-    <>
-      <PageIntro
-        parent={['/horoscope', 'Horoscope']}
-        eyebrow="CHINESE HOROSCOPE"
-        title={`${year} is the year of the`}
-        accent={`${element} ${animals[animal].name}.`}
-      >
-        <p>
-          It begins on {shortDate(noon(lunarNewYear(year)))}, at Lunar New Year. Enter your birth
-          date to find your animal sign.
-        </p>
-        <label className="ex-inline-field">
-          Your date of birth
-          <input type="date" value={date} min="1901-01-01" max={indiaDate()} onChange={(e) => setDate(e.target.value)} />
-        </label>
-        {own >= 0 && (
-          <p role="status" className="ex-answer">
-            You are a {chineseYear(born).element} {animals[own].name}. {chineseOutlook(own, year).text}
+    <div className="rs">
+      <Banner
+        title={monthly ? 'Numerology Monthly Horoscope for Numbers 1 to 9' : `Numerology ${year} for Numbers 1 to 9`}
+        plate={(monthly ? month : year) + ' Horoscope'}
+        circles={digits.map((n) => ({ label: 'Number ' + n, href: '#number-' + n, art: <b>{n}</b> }))}
+        choices={
+          <Choices value={value} options={[['month', month], ...yearOptions()]} onChange={setValue} />
+        }
+      />
+      <KnowYourSign kind="number" slug="numerology" />
+      <div className="rs-body wrap">
+        <Intro slug="numerology">
+          <p>
+            <b>
+              {monthly ? `${month} ${year}` : year} carries the number {universal}
+            </b>
+            , which belongs to {numbers[universal].planet}.
           </p>
-        )}
-      </PageIntro>
-      <section className="ex-section light">
-        <div className="wrap">
-          <div className="ex-heading">
-            <h2>All 12 animal signs</h2>
-            <YearChoices year={year} onChange={setYear} />
-          </div>
-          <div className="ex-grid three">
-            {animals.map((a, i) => {
-              const outlook = chineseOutlook(i, year);
-              const first = 1948 + i;
-              return (
-                <article className={'ex-card' + (i === own ? ' chosen' : '')} key={a.name}>
-                  <div className="ex-card-head">
-                    <h3>
-                      {a.name}
-                      <small>{[1, 2, 3, 4, 5].map((n) => first + n * 12).join(', ')}</small>
-                    </h3>
-                    <span className={'ex-verdict ' + (outlook.score > 3 ? 'good' : 'care')}>
-                      {outlook.title}
-                    </span>
-                  </div>
-                  <p>{a.nature}</p>
-                  <p>{outlook.text}</p>
-                </article>
-              );
-            })}
-          </div>
-          <p className="ex-lead">
-            Born in January or February? The animal year starts at Lunar New Year, so use the date
-            box above.
-          </p>
-        </div>
-      </section>
+        </Intro>
+        {digits.map((n) => {
+          const theme = reduce(n + universal) as keyof typeof numbers;
+          return (
+            <section key={n} id={'number-' + n}>
+              <h3>
+                Number {n}: {numbers[n].title}
+              </h3>
+              <p>
+                For people born on {[n, n + 9, n + 18, n + 27].filter((d) => d < 32).join(', ')}. {numbers[n].traits}
+              </p>
+              <p>
+                <b>{monthly ? month : year}: </b>
+                {monthly ? numberMonths[theme] : numbers[theme].year} {numbers[n].watch}
+              </p>
+              <small>
+                Theme {theme} · Good day: {numbers[n].day} · Colours:{' '}
+                {numbers[n].colours.map(([colour]) => colour.toLowerCase()).join(', ')}
+              </small>
+            </section>
+          );
+        })}
+      </div>
+      <Faqs />
       <GuidanceNote />
-    </>
+    </div>
+  );
+}
+const characters = [...'鼠牛虎兔龙蛇马羊猴鸡狗猪'];
+function Chinese() {
+  const [year, setYear] = useState(() => String(featuredYear()));
+  const { animal, element } = chineseYear(Number(year));
+  return (
+    <div className="rs">
+      <Banner
+        title={`Chinese Horoscope ${year}: Year of the ${element} ${animals[animal].name}`}
+        plate={year + ' Horoscope'}
+        circles={animals.map((a, i) => ({
+          label: a.name,
+          href: '#' + a.name.toLowerCase(),
+          art: <b lang="zh">{characters[i]}</b>,
+        }))}
+        choices={<Choices value={year} options={yearOptions()} onChange={setYear} />}
+      />
+      <KnowYourSign kind="animal" slug="chinese" />
+      <div className="rs-body wrap">
+        <Intro slug="chinese">
+          <p>
+            <b>
+              The year of the {element} {animals[animal].name} begins on{' '}
+              {shortDate(new Date(lunarNewYear(Number(year)) + 'T12:00:00+05:30'))}
+            </b>
+            , at Lunar New Year. If you were born in January or February, use the form above to find
+            your animal.
+          </p>
+        </Intro>
+        {animals.map((a, i) => {
+          const outlook = chineseOutlook(i, Number(year));
+          return (
+            <section key={a.name} id={a.name.toLowerCase()}>
+              <h3>
+                {a.name} Horoscope {year}
+              </h3>
+              <p>{a.nature}</p>
+              <p>
+                <b>{outlook.title}: </b>
+                {outlook.text}
+              </p>
+              <small>Birth years: {[1, 2, 3, 4, 5].map((n) => 1948 + i + n * 12).join(', ')}</small>
+            </section>
+          );
+        })}
+      </div>
+      <Faqs />
+      <GuidanceNote />
+    </div>
   );
 }

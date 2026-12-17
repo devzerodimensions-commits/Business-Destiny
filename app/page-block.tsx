@@ -127,7 +127,7 @@ export function SectionDesignEditor({
                 key === 'background' ? 'Section background' : 'Text colour'
               }
               type="color"
-              value={d[key] || (key === 'background' ? '#06294a' : '#e8f3ff')}
+              value={d[key] || (key === 'background' ? '#0b2341' : '#f9f5ee')}
               onChange={(e) =>
                 onChange({
                   ...section,

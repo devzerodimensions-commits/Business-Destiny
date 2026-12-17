@@ -46,12 +46,12 @@ Content is adapted from the supplied Industrial Astrology PDF. The latest logo u
 
 The hero shows a **Round Gochar**: a zodiac wheel with all nine grahas at their current sidereal degrees. Visitors can tap a planet or pause the rotation, and it starts paused for people who prefer reduced motion. The earlier palm and 3D visuals remain available under **Website design → Visual style**.
 
-The palette is royal navy (`#06294a`), logo gold (`#d19a3a`, `#f4d27a`) and ice (`#f3f7fb`).
+The palette is ink navy (`#0b2341`), antique gold (`#c39a4f`, `#e6ca8c`) and warm ivory (`#faf7f0`), taken from the logo and the zodiac artwork.
 
 ## Transit, Horoscope and Free Calculators
 
 - `/transit` and `/transit/<planet>`: live positions, the year's sign changes and retrogrades, and effects for each Moon sign.
-- `/horoscope`: daily, weekly, monthly, yearly, love, Sun sign, Lal Kitab, numerology, tarot and Chinese.
+- `/horoscope`: daily, weekly, monthly, yearly, half-yearly, love, Sun sign, Lal Kitab, career, finance, health, education, numerology, tarot and Chinese. The wording is in `lib/horoscope-texts.mjs` and the rules in `lib/horoscope.mjs`. The sign pictures in `public/media/zodiac` are cut from `service-astrology.png`.
 - `/calculators`: 26 calculators that run in the visitor's browser. Birth details are not sent to the server or saved.
 
 Dates and positions are calculated with `@grahan/core` and `@grahan/vedic` (Lahiri ayanamsa), so they stay current without editing. Wording lives in `lib/transit-texts.mjs`, `lib/numerology.mjs`, `lib/birth-data.mjs` and `lib/yearly-traditions.mjs`. Menu names live in `lib/site-menus.mjs`. The method was informed by the menus on astroarunpandit.org; no text was copied.
@@ -60,7 +60,7 @@ The three menus are ordinary **Header menu** items, so they can be renamed, reor
 
 ## One-time upgrade of a saved website
 
-`applyClientChanges` in `server/cms.mjs` brings an existing database up to this design the first time it loads: navy palette, Round Gochar, new menus, English labels and no prices. It sets `clientChangesRevision`, after which the owner's own edits are kept.
+`applyClientChanges` in `server/cms.mjs` brings an existing database up to this design the first time it loads: navy palette, Round Gochar, new menus, English labels and no prices. It sets `clientChangesRevision` to 2, after which the owner's own edits are kept. A site saved at revision 1 only gets the newer palette.
 
 ## Verification
 

@@ -30,7 +30,7 @@ export function AppearanceEditor({
         <>
           <div className="palette-presets">
             {[
-              ['Royal navy & gold', '#06294a', '#d19a3a', '#f4d27a'],
+              ['Royal navy & gold', '#0b2341', '#c39a4f', '#e6ca8c'],
               ['Midnight gold', '#061426', '#d6a442', '#f1d58e'],
               ['Sky & orange', '#071521', '#f97316', '#38bdf8'],
               ['Emerald gold', '#081c1a', '#d7ad50', '#7edac6'],

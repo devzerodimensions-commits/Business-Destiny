@@ -1,0 +1,689 @@
+/* Horoscope pages: navy banner with sign medallions, then ivory sections. */
+.rs {
+  --ink: #1b2a3d;
+  --text: #4b5563;
+  --gold: #c39a4f;
+  --bronze: #7a5a20;
+  --cream: #f8f1e3;
+  --edge: #e2cfa4;
+  background: #fffdf9;
+  color: var(--ink);
+  color-scheme: light;
+}
+.rs :is(h1, h2, h3) {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.rs [id] {
+  scroll-margin-top: 24px;
+}
+.rs :is(a, button, summary, input, select):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.rs-banner {
+  color: #fff;
+  background:
+    url('/media/night-sky.webp') center / cover,
+    linear-gradient(100deg, #1c4068, #0a1c35);
+}
+.rs-banner > .wrap {
+  min-height: 400px;
+  padding-block: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 590px);
+  gap: 48px;
+  align-items: center;
+}
+.rs-banner h1 {
+  font-size: clamp(32px, 3.3vw, 44px);
+  text-wrap: balance;
+}
+/* A ticket-shaped plate with a double line, for the date. */
+.rs-plate {
+  width: 244px;
+  max-width: 100%;
+  margin: 22px 0 0;
+  padding: 5px;
+  color: var(--ink);
+  background: var(--cream);
+  clip-path: polygon(0 0, 42% 0, 50% 7px, 58% 0, 100% 0, 100% 100%, 58% 100%, 50% calc(100% - 7px), 42% 100%, 0 100%);
+}
+.rs-plate span {
+  display: block;
+  padding: 17px 12px;
+  border: 2px solid #9b7634;
+  outline: 1px solid #9b763480;
+  outline-offset: -6px;
+  text-align: center;
+  font: 400 18px/1.4 'DM Serif Display', Georgia, serif;
+  font-variant-numeric: lining-nums;
+}
+.rs-signs nav {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 20px 12px;
+}
+.rs-signs nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #f6f0e3;
+  text-align: center;
+  line-height: 1.3;
+}
+.rs-medal {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 35%, #24507f, #0d2442 72%);
+  border: 2px solid var(--gold);
+  box-shadow:
+    inset 0 0 0 3px #0a1c35,
+    inset 0 0 0 4px #c39a4f70,
+    0 6px 16px #04101f80;
+  transition: background 0.2s, transform 0.2s;
+}
+.rs-medal img {
+  width: 88%;
+  height: 88%;
+}
+.rs-medal b {
+  font: 400 34px/1 'DM Serif Display', 'Noto Serif SC', 'SimSun', serif;
+  background: linear-gradient(170deg, #f7e7bd, #c39a4f 60%, #8f6a2c);
+  background-clip: text;
+  color: transparent;
+}
+.rs-signs a:hover .rs-medal {
+  transform: translateY(-3px);
+}
+.rs-signs a[aria-current] .rs-medal {
+  background: radial-gradient(circle at 42% 35%, #f3e3b8, #b98b3e 78%);
+  box-shadow: inset 0 0 0 3px #fff3, 0 0 0 4px #c39a4f55, 0 0 26px #d9b25f88;
+}
+.rs-signs a[aria-current] .rs-medal img {
+  filter: brightness(0.36) sepia(1) saturate(1.4);
+}
+.rs-signs a[aria-current] {
+  color: #f0d79b;
+  font-weight: 700;
+}
+.rs-choices {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 24px auto 0;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.rs-choices button {
+  min-height: 42px;
+  padding: 7px 20px;
+  border: 0;
+  background: transparent;
+  color: #f6f0e3;
+  font-size: 15px;
+  font-weight: 600;
+}
+.rs-choices button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--ink);
+}
+.rs-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 20px;
+  border: 1px solid #b08a42;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ecd39a, #cfa557 55%, #bd9143);
+  box-shadow: inset 0 1px 0 #fff6, 0 2px 5px #3a2a0c30;
+  color: #17263a;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+.rs-button:hover {
+  background: linear-gradient(180deg, #f3dfae, #d9b168 55%, #c79c4e);
+}
+.rs-button.ghost {
+  background: transparent;
+  border-color: #f6f0e3b0;
+  box-shadow: none;
+  color: #fff;
+}
+.rs-banner.centred > .wrap {
+  display: block;
+  text-align: center;
+  padding-block: 84px;
+  min-height: 0;
+}
+.rs-banner.centred h1 {
+  font-size: clamp(36px, 4.4vw, 60px);
+}
+.rs-banner.centred p {
+  margin: 14px auto 34px;
+  max-width: 46ch;
+  text-wrap: balance;
+  font-size: 20px;
+  color: #f1e9d9;
+}
+.rs-banner.centred .rs-button {
+  min-height: 52px;
+  padding-inline: 26px;
+  margin: 6px 10px;
+  font-size: 16px;
+}
+
+/* Find your sign */
+.rs-know {
+  position: relative;
+  overflow: hidden;
+  padding: 72px 20px 76px;
+  background: #fdf8ee;
+}
+.rs-know::before,
+.rs-know::after {
+  content: '';
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  background: url('/media/zodiac-line.svg') center / contain no-repeat;
+  opacity: 0.4;
+}
+.rs-know::before {
+  top: -120px;
+  left: -150px;
+}
+.rs-know::after {
+  bottom: -130px;
+  right: -150px;
+}
+.rs-know form {
+  position: relative;
+  z-index: 1;
+  width: min(880px, 100%);
+  margin: auto;
+  padding: 40px 64px 30px;
+  text-align: center;
+  filter: drop-shadow(0 0 1px #b98b3e) drop-shadow(0 10px 22px #6b4c1620);
+}
+/* Notched sides, like an old ticket. */
+.rs-know form::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cream);
+  clip-path: polygon(0 0, 100% 0, 100% calc(50% - 26px), calc(100% - 34px) 50%, 100% calc(50% + 26px), 100% 100%, 0 100%, 0 calc(50% + 26px), 34px 50%, 0 calc(50% - 26px));
+}
+.rs-know h2 {
+  font-size: 30px;
+}
+.rs-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 46px;
+  margin: 28px 0 30px;
+  text-align: left;
+}
+.rs-fields label {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.rs-fields small {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--text);
+}
+.rs-fields :is(input, select) {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 1px solid #9b7634;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+.rs-fields option {
+  background: #fff;
+}
+.rs-know form > .rs-button {
+  min-width: 150px;
+}
+.rs-error {
+  margin: 18px 0 0;
+  color: #9c2a1c;
+  font-weight: 600;
+}
+.rs-found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin-top: 26px;
+  padding-top: 24px;
+  border-top: 1px solid var(--edge);
+}
+.rs-found strong {
+  font: 400 22px/1.35 'DM Serif Display', Georgia, serif;
+}
+.rs-private {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 20px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* Cards that lead to the other horoscopes */
+.rs-explore {
+  padding: 42px 0 48px;
+  background: #f9f0de;
+}
+.rs-explore h2 {
+  text-align: center;
+  font-size: clamp(28px, 2.8vw, 36px);
+  margin-bottom: 30px;
+}
+.rs-explore h2 span {
+  color: #8f6820;
+}
+.rs-explore .wrap > div {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+.rs-explore.all .wrap > div {
+  grid-template-columns: repeat(4, 1fr);
+}
+.rs-explore a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #dcbf82;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.rs-explore a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px #6b4c1626;
+}
+.rs-explore strong {
+  font: 400 19px/1.3 'DM Serif Display', Georgia, serif;
+}
+
+/* Reading */
+.rs-body {
+  padding-block: 54px 64px;
+}
+.rs-intro {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.rs-body h2 {
+  font-size: clamp(29px, 2.9vw, 38px);
+  margin-bottom: 14px;
+}
+.rs-body h2 small {
+  font-size: 0.6em;
+  color: var(--bronze);
+}
+.rs-body section {
+  margin-top: 26px;
+}
+.rs-body > h2 + section {
+  margin-top: 18px;
+}
+.rs-body h3 {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+.rs-body p {
+  margin: 0 0 8px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.rs-intro p {
+  max-width: 92ch;
+  margin-inline: auto;
+}
+.rs-body b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.rs-body section > small,
+.rs-body p small {
+  font-size: 14.5px;
+  color: var(--bronze);
+}
+.rs-body ul {
+  list-style: disc;
+  margin: 4px 0 8px;
+  padding-left: 22px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--text);
+}
+.rs-body li::marker {
+  color: var(--gold);
+}
+.rs-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+.rs-tarot {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 30px;
+  align-items: center;
+}
+.rs-tarot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 232px;
+  padding: 14px 10px;
+  border-radius: 10px;
+  text-align: center;
+  color: #efd9a2;
+  background: radial-gradient(circle at 50% 42%, #24507f, #0a1c35 75%);
+  border: 2px solid var(--gold);
+  box-shadow: inset 0 0 0 4px #0a1c35, inset 0 0 0 5px #c39a4f80, 0 8px 20px #0a1c3533;
+  font: 400 17px/1.25 'DM Serif Display', Georgia, serif;
+}
+.rs-tarot-card img {
+  width: 116px;
+  height: 116px;
+}
+.rs-tarot-card strong {
+  font-weight: 400;
+}
+.rs-faqs {
+  padding: 56px 20px 64px;
+  background: #f9f0de;
+}
+.rs-faqs > div {
+  width: min(760px, 100%);
+  margin: auto;
+}
+.rs-faqs h2 {
+  text-align: center;
+  font-size: clamp(28px, 2.9vw, 38px);
+  margin-bottom: 26px;
+}
+.rs-faqs details {
+  border-bottom: 1px solid #dfcaa0;
+}
+.rs-faqs summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 4px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.rs-faqs summary::-webkit-details-marker {
+  display: none;
+}
+.rs-faqs summary svg {
+  flex-shrink: 0;
+  color: var(--bronze);
+  transition: transform 0.2s;
+}
+.rs-faqs details[open] summary svg {
+  transform: rotate(45deg);
+}
+.rs-faqs p {
+  margin: 0;
+  padding: 0 46px 24px 4px;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.rs > .ex-note {
+  border: 0;
+}
+.rs > .ex-note p {
+  color: var(--text);
+}
+
+/* Directory */
+.rs-loved {
+  padding: 56px 0 50px;
+  text-align: center;
+}
+.rs-loved h2 {
+  font-size: clamp(32px, 3.4vw, 44px);
+}
+.rs-loved > p {
+  margin: 8px 0 22px;
+  font-size: 18px;
+  color: var(--text);
+}
+.rs-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: min(760px, 100%);
+  margin: 0 auto 28px;
+  padding-inline: 16px;
+}
+.rs-tabs button {
+  flex: 1;
+  min-height: 46px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 500;
+}
+.rs-tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--gold);
+}
+.rs-cards {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: max(20px, calc((100vw - 1230px) / 2));
+  padding: 6px max(20px, calc((100vw - 1230px) / 2)) 20px;
+  scrollbar-width: none;
+}
+.rs-cards > a {
+  flex: 0 0 300px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--cream);
+  border: 1px solid #dcbf82;
+  box-shadow: 0 4px 14px #6b4c161c;
+}
+.rs-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 262px;
+  background: radial-gradient(circle at 50% 40%, #2a5787, #0b1f3a 68%);
+}
+.rs-art::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #8f6a2c, #ecd39a 50%, #8f6a2c);
+}
+.rs-art img {
+  width: 232px;
+  height: 232px;
+  transition: transform 0.35s;
+}
+.rs-cards > a:hover .rs-art img {
+  transform: scale(1.05);
+}
+.rs-card-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px 18px 18px;
+}
+.rs-card-text small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bronze);
+}
+.rs-card-text strong {
+  font: 400 23px/1.3 'DM Serif Display', Georgia, serif;
+}
+.rs-card-text > span:not(.rs-button) {
+  flex: 1;
+  margin: 6px 0 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.rs-slide {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.rs-slide button {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #b08a42;
+  background: #fff;
+  color: var(--ink);
+}
+.rs-slide button:hover {
+  background: var(--cream);
+}
+@media (max-width: 1050px) {
+  .rs-banner > .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-block: 36px;
+  }
+  .rs-signs {
+    width: min(640px, 100%);
+  }
+  .rs-explore .wrap > div {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .rs-explore.all .wrap > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .rs-signs nav {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px 6px;
+  }
+  .rs-signs nav a {
+    font-size: 13.5px;
+  }
+  .rs-medal {
+    width: 68px;
+    height: 68px;
+  }
+  .rs-choices button {
+    padding-inline: 14px;
+  }
+  .rs-banner.centred > .wrap {
+    padding-block: 56px;
+  }
+  .rs-know {
+    padding: 44px 16px;
+  }
+  .rs-know form {
+    padding: 30px 36px 24px;
+  }
+  .rs-know form::before {
+    clip-path: polygon(0 0, 100% 0, 100% calc(50% - 18px), calc(100% - 20px) 50%, 100% calc(50% + 18px), 100% 100%, 0 100%, 0 calc(50% + 18px), 20px 50%, 0 calc(50% - 18px));
+  }
+  .rs-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .rs-explore .wrap > div,
+  .rs-explore.all .wrap > div {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .rs-explore a {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 16px 8px;
+    gap: 10px;
+  }
+  .rs-explore:not(.all) a:last-child {
+    grid-column: 1 / -1;
+  }
+  .rs-explore strong {
+    font-size: 17px;
+  }
+  .rs-body {
+    padding-block: 38px 44px;
+  }
+  .rs-body h3 {
+    font-size: 22px;
+  }
+  .rs-links .rs-button {
+    flex: 1 1 100%;
+    min-height: 46px;
+  }
+  .rs-tarot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .rs-tarot-card {
+    width: 150px;
+  }
+  .rs-cards > a {
+    flex-basis: 270px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs * {
+    transition: none !important;
+  }
+}

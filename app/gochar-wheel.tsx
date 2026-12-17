@@ -5,7 +5,7 @@ import type { ChakraSettings } from './chakra';
 import defaults from '@/content/default.json';
 import { rashis } from '@/lib/vedic-astrology.mjs';
 import { skyAt } from '@/lib/gochar.mjs';
-import { dms, glyphPath, india, planetName } from './zodiac';
+import { dms, india, planetName, signSlug } from './zodiac';
 
 type Sky = ReturnType<typeof skyAt>;
 // Aries is centred at the top and the signs run clockwise.
@@ -20,10 +20,10 @@ const line = (longitude: number, from: number, to: number) => {
 };
 // Radius of each track, with the angle neighbours on it need to stay apart.
 const tracks = [
-  { radius: 168, gap: 19.5 },
-  { radius: 112, gap: 29 },
+  { radius: 164, gap: 23 },
+  { radius: 104, gap: 36 },
 ];
-const sizes: Record<string, number> = { sun: 52, saturn: 56, moon: 40 };
+const sizes: Record<string, number> = { sun: 56, saturn: 60, moon: 44 };
 /** Crowded planets are eased apart; each line still points to its true degree. */
 function arrange(sky: Sky) {
   const sorted = [...sky].sort((a, b) => a.longitude - b.longitude);
@@ -88,53 +88,38 @@ export default function GocharWheel({
       >
         <defs>
           <radialGradient id="gochar-sky">
-            <stop offset="0" stopColor="#0f4273" />
-            <stop offset=".62" stopColor="#07294b" />
-            <stop offset="1" stopColor="#031a33" />
+            <stop offset="0" stopColor="#214c79" />
+            <stop offset=".62" stopColor="#0f2b4e" />
+            <stop offset="1" stopColor="#081a32" />
           </radialGradient>
           <linearGradient id="gochar-gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f9dc8e" />
-            <stop offset=".5" stopColor="#c78d34" />
-            <stop offset="1" stopColor="#f4d27a" />
+            <stop offset="0" stopColor="#efd498" />
+            <stop offset=".5" stopColor="#bd8b3e" />
+            <stop offset="1" stopColor="#e6ca8c" />
           </linearGradient>
-          {rashis.map((_, i) => {
-            // Text on the lower half runs the other way, so it is never mirrored.
-            const [x1, y1] = point(i * 30, 262);
-            const [x2, y2] = point(i * 30 + 30, 262);
-            return <path key={i} id={`gochar-name-${i}`} d={`M${x1} ${y1}A262 262 0 0 1 ${x2} ${y2}`} />;
-          })}
         </defs>
-        <circle r="292" fill="url(#gochar-sky)" stroke="url(#gochar-gold)" strokeWidth="5" />
+        <circle r="296" fill="url(#gochar-sky)" stroke="url(#gochar-gold)" strokeWidth="5" />
         <g className="gochar-spin">
-          <g fill="none" stroke="#d9ad5a" strokeOpacity=".55">
-            <circle r="248" />
+          <g fill="none" stroke="#cea965" strokeOpacity=".55">
+            <circle r="289" />
             <circle r="202" strokeOpacity=".9" />
             <circle r="197" strokeOpacity=".4" />
             {rashis.map((_, i) => (
-              <path key={i} d={line(i * 30, 58, 286)} strokeOpacity=".32" />
+              <path key={i} d={line(i * 30, 58, 289)} strokeOpacity=".32" />
             ))}
             {Array.from({ length: 72 }, (_, i) => (
               <path key={i} d={line(i * 5, i % 6 ? 198 : 190, 202)} strokeOpacity=".7" />
             ))}
           </g>
           {rashis.map((name, i) => {
-            const [x, y] = point(i * 30 + 15, 225);
+            const [x, y] = point(i * 30 + 15, 244);
             return (
-              <g key={name}>
-                <text className="gochar-sign" dy="4">
-                  <textPath href={`#gochar-name-${i}`} startOffset="50%" textAnchor="middle">
+              <g key={name} transform={`translate(${x} ${y})`}>
+                <g className="gochar-upright">
+                  <image href={`/media/zodiac/${signSlug(i)}.webp`} x="-31" y="-41" width="62" height="62" />
+                  <text className="gochar-sign" y="33">
                     {name}
-                  </textPath>
-                </text>
-                <g transform={`translate(${x} ${y}) rotate(${i * 30}) scale(1.12) translate(-12 -12)`}>
-                  <path
-                    d={glyphPath(i)}
-                    fill="none"
-                    stroke="#f4d27a"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                  </text>
                 </g>
               </g>
             );
@@ -142,15 +127,15 @@ export default function GocharWheel({
           {sky.map((p) => {
             const [x, y] = point(p.shown, p.radius);
             const [tickX, tickY] = point(p.longitude, 199);
-            const size = sizes[p.planet] || 38;
+            const size = sizes[p.planet] || 42;
             const name = planetName(p.planet);
             return (
               <g key={p.planet}>
-                <path d={`M${x} ${y}L${tickX} ${tickY}`} stroke="#f4d27a" strokeOpacity=".75" />
-                <circle cx={tickX} cy={tickY} r="3.4" fill="#f9dc8e" />
+                <path d={`M${x} ${y}L${tickX} ${tickY}`} stroke="#e6ca8c" strokeOpacity=".75" />
+                <circle cx={tickX} cy={tickY} r="3.4" fill="#efd498" />
                 <g transform={`translate(${x} ${y})`}>
                   <g
-                    className={'gochar-planet' + (selected === p.planet ? ' selected' : '')}
+                    className={'gochar-planet gochar-upright' + (selected === p.planet ? ' selected' : '')}
                     role="button"
                     tabIndex={0}
                     aria-pressed={selected === p.planet}
@@ -163,7 +148,7 @@ export default function GocharWheel({
                       }
                     }}
                   >
-                    <circle className="gochar-halo" cy="-3" r="24" />
+                    <circle className="gochar-halo" cy="-3" r="27" />
                     <image
                       href={`/media/planets/${p.planet}.webp`}
                       x={-size / 2}
@@ -171,7 +156,7 @@ export default function GocharWheel({
                       width={size}
                       height={size}
                     />
-                    <text className="gochar-name" y="33">
+                    <text className="gochar-name" y="36">
                       {name}
                     </text>
                   </g>
@@ -181,7 +166,7 @@ export default function GocharWheel({
           })}
         </g>
         <g className="gochar-centre" aria-hidden="true">
-          <circle r="56" fill="#041f3b" stroke="url(#gochar-gold)" strokeWidth="2.5" />
+          <circle r="56" fill="#091c32" stroke="url(#gochar-gold)" strokeWidth="2.5" />
           <text y="-16" className="gochar-centre-small">
             {active ? planetName(active.planet).toUpperCase() : 'GOCHAR'}
           </text>
