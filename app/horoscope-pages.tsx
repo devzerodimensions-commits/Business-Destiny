@@ -1,6 +1,6 @@
 'use client';
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, LockKeyhole, Plus } from 'lucide-react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowRight, LockKeyhole } from 'lucide-react';
 import { birthInstant, indiaDate, places, rashis, rashiSanskrit } from '@/lib/vedic-astrology.mjs';
 import {
   areaYear,
@@ -27,9 +27,9 @@ import {
 } from '@/lib/yearly-traditions.mjs';
 import { CityOptions } from './city-options';
 import { HoroscopeIcon } from './horoscope-icons';
+import { CardRow, Faqs } from './reading-parts';
 import { GuidanceNote, useCalculated } from './transit-pages';
 import { india, planetName, shortDate, signFromSlug, signSlug } from './zodiac';
-import './horoscope.css';
 
 type Section = {
   title: string;
@@ -298,31 +298,9 @@ function Sections({ list }: { list: Section[] }) {
     </section>
   ));
 }
-function Faqs() {
-  return (
-    <section className="rs-faqs">
-      <div>
-        <h2>Frequently Asked Questions</h2>
-        {faqs.map(([question, answer]) => (
-          <details key={question}>
-            <summary>
-              {question}
-              <Plus size={22} aria-hidden="true" />
-            </summary>
-            <p>{answer}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /* Pages */
 function Directory() {
   const [kind, setKind] = useState('daily');
-  const row = useRef<HTMLDivElement>(null);
-  const slide = (direction: number) =>
-    row.current?.scrollBy({ left: direction * row.current.clientWidth * 0.8, behavior: 'smooth' });
   const year = featuredYear();
   return (
     <div className="rs">
@@ -355,7 +333,7 @@ function Directory() {
             </button>
           ))}
         </div>
-        <div className="rs-cards" ref={row}>
+        <CardRow label="signs">
           {signCards.map(([heading, text], i) => (
             <a key={heading} href={`/horoscope/${kind}/${signSlug(i)}`}>
               <span className="rs-art">
@@ -374,15 +352,7 @@ function Directory() {
               </span>
             </a>
           ))}
-        </div>
-        <div className="rs-slide">
-          <button type="button" aria-label="Previous signs" onClick={() => slide(-1)}>
-            <ArrowLeft size={20} />
-          </button>
-          <button type="button" aria-label="More signs" onClick={() => slide(1)}>
-            <ArrowRight size={20} />
-          </button>
-        </div>
+        </CardRow>
       </section>
       <section className="rs-explore all" id="all-horoscopes">
         <div className="wrap">
@@ -403,7 +373,7 @@ function Directory() {
         </div>
       </section>
       <KnowYourSign kind="moon" slug="daily" />
-      <Faqs />
+      <Faqs items={faqs} />
       <GuidanceNote />
     </div>
   );
@@ -441,7 +411,7 @@ function AllSigns({ slug }: { slug: string }) {
           </section>
         ))}
       </div>
-      <Faqs />
+      <Faqs items={faqs} />
       <GuidanceNote />
     </div>
   );
@@ -469,7 +439,7 @@ function SignReading({ slug, sign }: { slug: string; sign: number }) {
         </h2>
         {reading ? <Sections list={reading} /> : <p role="status">Reading the sky…</p>}
       </div>
-      <Faqs />
+      <Faqs items={faqs} />
       <GuidanceNote />
     </div>
   );
@@ -506,7 +476,7 @@ function AreaPage({ slug }: { slug: string }) {
           </section>
         ))}
       </div>
-      <Faqs />
+      <Faqs items={faqs} />
       <GuidanceNote />
     </div>
   );
@@ -559,7 +529,7 @@ function Tarot() {
           </section>
         ))}
       </div>
-      <Faqs />
+      <Faqs items={faqs} />
       <GuidanceNote />
     </div>
   );
@@ -614,7 +584,7 @@ function Numerology() {
           );
         })}
       </div>
-      <Faqs />
+      <Faqs items={faqs} />
       <GuidanceNote />
     </div>
   );
@@ -664,7 +634,7 @@ function Chinese() {
           );
         })}
       </div>
-      <Faqs />
+      <Faqs items={faqs} />
       <GuidanceNote />
     </div>
   );

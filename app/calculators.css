@@ -1,0 +1,420 @@
+/* Calculator pages. Shared parts of the reading pages are in horoscope.css. */
+.calc-banner > .wrap {
+  min-height: min(600px, calc(100svh - 39px - var(--header)));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
+  gap: 64px;
+}
+.calc-banner h1 {
+  font-size: clamp(38px, 4.4vw, 60px);
+}
+.calc-banner .wrap > div > p:not(.calc-crumb) {
+  margin: 18px 0 0;
+  max-width: 34em;
+  font-size: 18.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #f1e9d9;
+}
+.calc-crumb {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: #d8dfe8;
+}
+.calc-crumb a {
+  color: #f0d79b;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Three facts on one torn-ticket strip. */
+.calc-points {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 32px 0 0;
+  padding: 5px;
+  list-style: none;
+  background: var(--cream);
+}
+.calc-points li {
+  position: relative;
+  padding: 13px 24px;
+  border: solid #9b7634;
+  border-width: 2px 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.calc-points li:first-child {
+  border-left-width: 2px;
+}
+.calc-points li:last-child {
+  border-right-width: 2px;
+}
+.calc-points li + li {
+  border-left: 2px dashed #c39a4f;
+}
+.calc-points strong {
+  display: block;
+  font: 400 23px/1.25 'DM Serif Display', Georgia, serif;
+  color: var(--ink);
+}
+.calc-ticket {
+  position: relative;
+  padding: 34px 42px 24px;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 18px 44px #04101f66;
+}
+.calc-ticket::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 2px solid #9b7634;
+  outline: 1px solid #9b763480;
+  outline-offset: -6px;
+  pointer-events: none;
+}
+.calc-ticket h2 {
+  font-size: 30px;
+  text-wrap: balance;
+}
+.calc-ticket .rs-fields {
+  gap: 18px 34px;
+  margin: 20px 0 26px;
+}
+/* A single field, or a last odd one, takes the whole row. */
+.calc-ticket .rs-fields > label:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.calc-ticket .rs-fields > h3 {
+  grid-column: 1 / -1;
+  font-size: 21px;
+  color: var(--bronze);
+}
+.calc-ticket .rs-fields > h3 ~ label:last-child {
+  grid-column: auto;
+}
+.calc-ticket > .rs-button {
+  width: 100%;
+  min-height: 50px;
+  font-size: 17px;
+}
+.calc-ticket .rs-private {
+  margin-top: 14px;
+}
+.rs .calc-section {
+  padding-block: 60px;
+  background: #fdf8ee;
+}
+.calc-section .calc-result {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 940px;
+}
+.calc-section .calc-answer {
+  text-align: center;
+  background: radial-gradient(circle at 50% 0, #24507f, #0b1f3a 75%);
+  border: 2px solid var(--gold);
+  box-shadow: inset 0 0 0 5px #0b1f3a, inset 0 0 0 6px #c39a4f70;
+}
+.calc-section .calc-answer h2 {
+  font-size: clamp(34px, 4vw, 52px);
+}
+.calc-section .calc-answer h2:focus {
+  outline: 0;
+}
+.calc-section .calc-block {
+  background: #fff;
+  border: 1px solid #dcbf82;
+}
+.rs-button.plain {
+  background: #fff;
+  box-shadow: none;
+}
+.rs-button:disabled {
+  opacity: 0.75;
+}
+
+/* Hundreds of names scroll inside their own frame. */
+.calc-section .calc-names {
+  max-height: 620px;
+  overflow-y: auto;
+}
+
+/* A star between two fading lines. */
+.rs-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 190px;
+  margin: 14px auto 20px;
+}
+.rs-ornament::before {
+  content: '';
+  width: 100%;
+  height: 18px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23b98b3e' d='M12 0Q13.5 10.5 24 12 13.5 13.5 12 24 10.5 13.5 0 12 10.5 10.5 12 0Z'/%3E%3C/svg%3E") center / 18px 18px no-repeat,
+    linear-gradient(90deg, transparent, #b98b3e) left center / 43% 1px no-repeat,
+    linear-gradient(90deg, #b98b3e, transparent) right center / 43% 1px no-repeat;
+}
+
+/* What it is, how it works and what it is good for */
+.rs-story {
+  padding: 72px 0 64px;
+  background: #fdf8ee url('/media/zodiac-line.svg') calc(100% + 170px) -120px / 380px no-repeat;
+}
+.rs-story > .wrap:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 64px;
+  align-items: center;
+}
+.rs-story h2 {
+  font-size: clamp(29px, 3vw, 40px);
+  text-wrap: balance;
+}
+.rs-story h2 > span {
+  color: #8f6820;
+}
+.rs-story .rs-ornament,
+.about-story .rs-ornament,
+.about-principle .rs-ornament {
+  margin-inline: 0;
+}
+.rs-story p {
+  margin: 0 0 14px;
+  font-size: 17.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.rs-story p + h2 {
+  margin-top: 38px;
+}
+.rs-story > .wrap:first-child > img {
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  background: var(--cream);
+  border: 1px solid var(--gold);
+}
+.rs-consult {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42%;
+  overflow: hidden;
+  margin-block: 64px;
+  color: #fff;
+  background: linear-gradient(100deg, #1c4068, #0a1c35);
+  border: 2px solid var(--gold);
+}
+.rs-consult > div {
+  padding: 46px 24px 46px 52px;
+}
+.rs-consult h2 {
+  font-size: clamp(28px, 2.9vw, 38px);
+}
+.rs-consult p {
+  margin: 12px 0 24px;
+  max-width: 30em;
+  color: #f1e9d9;
+}
+.rs-consult img {
+  position: absolute;
+  right: 0;
+  width: 42%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 16%;
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+.rs-uses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.rs-uses > div {
+  position: relative;
+  padding: 30px 44px 26px;
+  text-align: center;
+  border-bottom: 1px solid #dcbf82;
+}
+.rs-uses > div:nth-child(odd) {
+  border-right: 1px solid #dcbf82;
+}
+.rs-uses > div:nth-child(n + 3) {
+  border-bottom: 0;
+}
+.rs-uses > div:first-child::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: -9px;
+  bottom: -9px;
+  width: 17px;
+  height: 17px;
+  rotate: 45deg;
+  background: #c39a4f;
+  box-shadow: 0 0 0 5px #fdf8ee;
+}
+.rs-uses h3 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.rs-uses p {
+  margin: 0;
+  font-size: 16.5px;
+}
+
+/* Photo cards and the full list */
+.rs-art.photo {
+  overflow: hidden;
+  height: 232px;
+}
+.rs-art.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rs-card-text .rs-button {
+  width: 100%;
+}
+.rs-loved > .rs-button {
+  margin-top: 26px;
+}
+.rs-group + .rs-group {
+  margin-top: 36px;
+}
+.rs-group h3 {
+  margin-bottom: 14px;
+  font-size: 24px;
+}
+.rs-explore.all .wrap > .rs-group {
+  display: block;
+}
+.rs-group > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.rs-group a {
+  padding: 0 14px 0 0;
+  overflow: hidden;
+}
+.rs-group .rs-thumb {
+  width: 104px;
+  height: 92px;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.rs-group strong {
+  font-size: 17.5px;
+}
+@media (max-width: 1050px) {
+  .calc-banner > .wrap {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    padding-block: 36px 48px;
+  }
+  .rs-group > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rs-story > .wrap:first-child {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+@media (max-width: 600px) {
+  .calc-points {
+    width: 100%;
+  }
+  .calc-points li {
+    flex: 1;
+    padding: 11px 6px;
+    font-size: 13.5px;
+  }
+  .calc-points strong {
+    font-size: 19px;
+  }
+  .calc-ticket {
+    padding: 32px 26px 22px;
+  }
+  .calc-ticket h2 {
+    font-size: 26px;
+  }
+  .calc-ticket .rs-fields > label {
+    grid-column: 1 / -1 !important;
+  }
+  .rs-story {
+    padding: 48px 0;
+    background-image: none;
+  }
+  .rs-consult {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: 44px;
+  }
+  .rs-consult > div {
+    padding: 30px 24px 4px;
+  }
+  .rs-consult img {
+    position: static;
+    width: 100%;
+    height: 280px;
+    mask-image: linear-gradient(transparent, #000 25%);
+  }
+  .rs-uses,
+  .rs-group > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs-uses > div,
+  .rs-uses > div:nth-child(odd) {
+    padding: 24px 6px;
+    border-right: 0;
+    border-bottom: 1px solid #dcbf82;
+  }
+  .rs-uses > div:last-child {
+    border-bottom: 0;
+  }
+  .rs-uses > div:first-child::after {
+    display: none;
+  }
+  .rs-explore .rs-group a {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 0 14px 0 0;
+  }
+  .rs-group a:last-child {
+    grid-column: auto !important;
+  }
+  .rs-tabs {
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  .rs-tabs button {
+    flex: 0 0 auto;
+    padding-inline: 12px;
+  }
+}
+/* Print only the answer. */
+@media print {
+  .calc-section .calc-names {
+    max-height: none;
+  }
+  .rs > :not(.calc-section),
+  .calc-actions {
+    display: none !important;
+  }
+  .rs .calc-section .calc-answer {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .rs .calc-section .calc-answer :is(h2, p, span) {
+    color: #14273f;
+  }
+}

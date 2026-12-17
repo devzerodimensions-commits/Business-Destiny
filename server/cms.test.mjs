@@ -349,3 +349,20 @@ test('A website saved with the first navy palette gets the natural one and keeps
   next.theme.background = '#06294a';
   assert.equal(upgradeContent(next).theme.background, '#06294a');
 });
+
+test('The About Us page is added once to saved websites and the owner can change or remove it', () => {
+  const old = structuredClone(defaults);
+  old.clientChangesRevision = 2;
+  old.pages = old.pages.filter((p) => p.id !== 'about-us');
+  old.navigation = old.navigation.map((n) =>
+    n.target === '/pages/about-us' ? { label: 'Our story', target: 'about' } : n,
+  );
+  old.footer.columns[0].links = [{ label: 'About Us', href: '/#about' }];
+  const next = upgradeContent(old);
+  validateCMS(next, fail);
+  assert.equal(next.pages.filter((p) => p.slug === 'about-us').length, 1);
+  assert.deepEqual(next.navigation.find((n) => n.label === 'Our story').target, '/pages/about-us');
+  assert.equal(next.footer.columns[0].links[0].href, '/pages/about-us');
+  next.pages = next.pages.filter((p) => p.id !== 'about-us');
+  assert.ok(!upgradeContent(next).pages.some((p) => p.id === 'about-us'));
+});

@@ -26,11 +26,35 @@ const repaint = (value) =>
       : value && typeof value === 'object'
         ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, repaint(v)]))
         : value;
+const soon = ' A fuller introduction from Tejas Parikh will be shared here soon.';
+/** Adds the About Us page and points the existing About links at it. */
+function addAboutPage(c) {
+  const exists = c.pages.some((p) => p.id === 'about-us' || p.slug === 'about-us');
+  if (!exists && c.pages.length >= 100) return { ...c, clientChangesRevision: 3 };
+  const page = defaults.pages.find((p) => p.id === 'about-us');
+  return {
+    ...c,
+    clientChangesRevision: 3,
+    pages: exists ? c.pages : [...c.pages, structuredClone(page)],
+    navigation: c.navigation.map((n) => (n.target === 'about' ? { ...n, target: '/pages/about-us' } : n)),
+    footer: {
+      ...c.footer,
+      columns: c.footer.columns.map((column) => ({
+        ...column,
+        links: column.links.map((l) => (l.href === '/#about' ? { ...l, href: '/pages/about-us' } : l)),
+      })),
+    },
+    sections: c.sections.map((s) =>
+      s.id === 'about' && s.body?.endsWith(soon) ? { ...s, body: s.body.slice(0, -soon.length) } : s,
+    ),
+  };
+}
 /** The round Gochar, navy palette, new menus, English text and hidden prices.
  *  Runs once per saved website; later edits by the owner are kept. */
 function applyClientChanges(c) {
-  if (c.clientChangesRevision >= 2) return c;
-  if (c.clientChangesRevision === 1) return { ...repaint(c), clientChangesRevision: 2 };
+  if (c.clientChangesRevision >= 3) return c;
+  if (c.clientChangesRevision === 2) return addAboutPage(c);
+  if (c.clientChangesRevision === 1) return addAboutPage(repaint(c));
   const starter = (id) => defaults.sections.find((s) => s.id === id);
   const navigation = c.navigation.map((n) =>
     gujarati.test(n.label)
@@ -50,9 +74,8 @@ function applyClientChanges(c) {
   }));
   if (columns.length < 4 && !columns.some((column) => column.title === tools.title))
     columns.splice(1, 0, structuredClone(tools));
-  return {
+  return addAboutPage({
     ...c,
-    clientChangesRevision: 2,
     theme: {
       ...c.theme,
       background: defaults.theme.background,
@@ -101,7 +124,7 @@ function applyClientChanges(c) {
           : s,
       ),
     })),
-  };
+  });
 }
 // Extend older saved websites without overwriting their existing content.
 export function upgradeContent(content) {

@@ -1,73 +1,22 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Baby,
-  BookOpen,
-  CalendarDays,
-  Car,
-  ChartPie,
-  CircleAlert,
-  Compass,
-  Flame,
-  Gem,
-  Grid3x3,
-  Hash,
-  Heart,
-  HeartHandshake,
-  History,
-  Languages,
-  Layers,
-  LockKeyhole,
-  Moon,
-  Mountain,
-  Orbit,
-  Palette,
-  Printer,
-  Sparkles,
-  Star,
-  Flower2,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, LockKeyhole, Printer, Star } from 'lucide-react';
 import { indiaDate, places, rashis } from '@/lib/vedic-astrology.mjs';
 import { calculators, findCalculator } from '@/lib/calculators.mjs';
 import { calculatorCategories } from '@/lib/site-menus.mjs';
 import { BirthChart, type ChartHouse } from './birth-chart';
 import { CityOptions } from './city-options';
-import { GuidanceNote, PageIntro } from './transit-pages';
+import { GuidanceNote } from './transit-pages';
+import { CardRow, ConsultBanner, Faqs, Ornament } from './reading-parts';
+import { calculatorTexts, sharedFaqs } from '@/lib/calculator-texts.mjs';
+import type { Content } from './page';
 import { shiftDay } from '@/lib/horoscope.mjs';
 
-const icons: Record<string, typeof Star> = {
-  chart: ChartPie,
-  rings: HeartHandshake,
-  moon: Moon,
-  star: Star,
-  layers: Layers,
-  ring: Orbit,
-  nodes: Sparkles,
-  book: BookOpen,
-  lamp: Flower2,
-  bead: Gem,
-  timeline: History,
-  peaks: Mountain,
-  numbers: Hash,
-  letters: Languages,
-  compass: Compass,
-  calendar: CalendarDays,
-  grid: Grid3x3,
-  alert: CircleAlert,
-  palette: Palette,
-  car: Car,
-  heart: Heart,
-  flame: Flame,
-  baby: Baby,
-};
 type Calculator = {
   slug: string;
   title: string;
   short: string;
   category: string;
-  icon: string;
   about: string;
   fields: (string | { key?: string; type?: string; label?: string; required?: boolean; heading?: string })[];
   run: (v: Record<string, string>) => Result;
@@ -82,51 +31,94 @@ type Result = {
 };
 const list = calculators as unknown as Calculator[];
 
-export function CalculatorPages({ path }: { path: string }) {
+const textOf = (slug: string) => calculatorTexts[slug as keyof typeof calculatorTexts];
+const imageOf = (slug: string) => `/media/calc/${slug === 'favourable-alphabets-numbers' ? 'letters' : slug}.webp`;
+
+export function CalculatorPages({ path, c }: { path: string; c: Content }) {
   const slug = path.split('/')[2];
   const calculator = slug && (findCalculator(slug) as unknown as Calculator | undefined);
-  if (calculator) return <CalculatorPage key={slug} calculator={calculator} />;
-  return (
-    <>
-      <PageIntro
-        eyebrow="FREE CALCULATORS"
-        title={slug ? 'Calculator not found.' : `${list.length} free calculators.`}
-        accent={slug ? '' : 'No sign-up.'}
-      >
-        <p>
-          Kundli, matching, numerology, lucky dates and more. No phone number or email needed, and
-          your birth details stay on your device.
-        </p>
-      </PageIntro>
-      {calculatorCategories.map((category, i) => (
-        <section className={'ex-section' + (i % 2 ? '' : ' light')} key={category}>
-          <div className="wrap">
-            <h2>{category}</h2>
-            <CalculatorCards items={list.filter((c) => c.category === category)} />
-          </div>
-        </section>
-      ))}
-      <GuidanceNote />
-    </>
+  return calculator ? (
+    <CalculatorPage key={slug} calculator={calculator} c={c} />
+  ) : (
+    <Catalogue missing={Boolean(slug)} />
   );
 }
-function CalculatorCards({ items }: { items: Calculator[] }) {
+function Card({ calculator: c }: { calculator: Calculator }) {
   return (
-    <div className="ex-grid four">
-      {items.map((c) => {
-        const Icon = icons[c.icon];
-        return (
-          <a className="ex-card ex-link" key={c.slug} href={'/calculators/' + c.slug}>
-            <Icon size={30} strokeWidth={1.4} />
-            <h3>{c.title}</h3>
-            <p>{c.short}</p>
-            <span>
-              Calculate
-              <ArrowUpRight size={16} />
-            </span>
-          </a>
-        );
-      })}
+    <a href={'/calculators/' + c.slug}>
+      <span className="rs-art photo">
+        <img src={imageOf(c.slug)} width="720" height="560" alt="" loading="lazy" decoding="async" />
+      </span>
+      <span className="rs-card-text">
+        <small>{c.title}</small>
+        <strong>{textOf(c.slug).hook}</strong>
+        <span>{c.short}</span>
+        <span className="rs-button">
+          Try now for free
+          <ArrowRight size={16} />
+        </span>
+      </span>
+    </a>
+  );
+}
+function Catalogue({ missing }: { missing: boolean }) {
+  const [category, setCategory] = useState('All');
+  const shown = list.filter((c) => category === 'All' || c.category === category);
+  return (
+    <div className="rs">
+      <header className="rs-banner centred">
+        <div className="wrap">
+          <h1>{missing ? 'Calculator not found' : 'Understand your chart, know yourself'}</h1>
+          <p>See what your planets and numbers say about love, work and purpose. {list.length} free calculators.</p>
+          <div>
+            <a className="rs-button" href="#all-calculators">
+              Explore all calculators
+            </a>
+            <a className="rs-button ghost" href="/#contact">
+              Consult Tejas Parikh
+            </a>
+          </div>
+        </div>
+      </header>
+      <section className="rs-loved" id="all-calculators">
+        <h2>Choose a Calculator</h2>
+        <p>No sign-up, no phone number and no email</p>
+        <div className="rs-tabs" role="group" aria-label="Kind of calculator">
+          {['All', ...calculatorCategories].map((name) => (
+            <button type="button" key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <CardRow label="calculators" key={category}>
+          {shown.map((c) => (
+            <Card key={c.slug} calculator={c} />
+          ))}
+        </CardRow>
+      </section>
+      <section className="rs-explore all">
+        <div className="wrap">
+          <h2>
+            All <span>Calculators</span>
+          </h2>
+          {calculatorCategories.map((name) => (
+            <div className="rs-group" key={name}>
+              <h3>{name}</h3>
+              <div>
+                {list
+                  .filter((c) => c.category === name)
+                  .map((c) => (
+                    <a key={c.slug} href={'/calculators/' + c.slug}>
+                      <img className="rs-thumb" src={imageOf(c.slug)} width="720" height="560" alt="" loading="lazy" decoding="async" />
+                      <strong>{c.title}</strong>
+                    </a>
+                  ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <GuidanceNote />
     </div>
   );
 }
@@ -221,7 +213,7 @@ function Field({
     </label>
   );
 }
-function CalculatorPage({ calculator }: { calculator: Calculator }) {
+function CalculatorPage({ calculator, c }: { calculator: Calculator; c: Content }) {
   const fields = calculator.fields.map((f) => (typeof f === 'string' ? { key: f, type: f } : f));
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
@@ -257,116 +249,146 @@ function CalculatorPage({ calculator }: { calculator: Calculator }) {
       setBusy(false);
     }, 30);
   }
-  const Icon = icons[calculator.icon];
+  const copy = textOf(calculator.slug);
   const birth = fields.some((f) => f.type === 'time');
-  const related = list
-    .filter((c) => c.category === calculator.category && c.slug !== calculator.slug)
-    .slice(0, 4);
+  const name = calculator.title.replace(/^Free /, '');
+  const related = [
+    ...list.filter((x) => x.category === calculator.category),
+    ...list.filter((x) => x.category !== calculator.category),
+  ]
+    .filter((x) => x.slug !== calculator.slug)
+    .slice(0, 8);
+  const system = birth ? ['Lahiri', 'Indian standard'] : calculator.category === 'Love & family' ? ['For fun', 'No real verdict'] : ['1 to 9', 'Chaldean method'];
+  if (calculator.slug === 'baby-names') system.splice(0, 2, 'By Rashi', 'Traditional letters');
   return (
-    <>
-      <PageIntro
-        parent={['/calculators', 'Free Calculators']}
-        eyebrow={calculator.category.toUpperCase()}
-        title={calculator.title}
-      >
-        <p>{calculator.short}</p>
-      </PageIntro>
-      <section className="ex-section light calc-section">
-        <div className="wrap calc-layout">
-          <form className="calc-form" onSubmit={submit}>
-            <div className="calc-form-head">
-              <Icon size={28} strokeWidth={1.4} />
-              <h2>Enter details</h2>
+    <div className="rs">
+      <header className="rs-banner calc-banner">
+        <div className="wrap">
+          <div>
+            <p className="calc-crumb">
+              <a href="/calculators">Free Calculators</a> / {calculator.category}
+            </p>
+            <h1>{calculator.title}</h1>
+            <p>{copy.line}</p>
+            <ul className="calc-points">
+              {[['Free', 'No sign-up'], ['Private', 'Stays with you'], system].map(([big, small]) => (
+                <li key={big}>
+                  <strong>{big}</strong>
+                  {small}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <form className="calc-ticket" onSubmit={submit}>
+            <h2>{name}</h2>
+            <div className="rs-fields">
+              {fields.map((f, i) =>
+                f.key ? (
+                  <Field
+                    key={f.key}
+                    field={f as { key: string; type: string }}
+                    value={values[f.key]}
+                    onChange={(v) => setValues({ ...values, [f.key!]: v })}
+                  />
+                ) : (
+                  <h3 key={i}>{'heading' in f ? f.heading : ''}</h3>
+                ),
+              )}
             </div>
-            {fields.map((f, i) =>
-              f.key ? (
-                <Field
-                  key={f.key}
-                  field={f as { key: string; type: string }}
-                  value={values[f.key]}
-                  onChange={(v) => setValues({ ...values, [f.key!]: v })}
-                />
-              ) : (
-                <h3 key={i}>{'heading' in f ? f.heading : ''}</h3>
-              ),
-            )}
-            <button className="button" disabled={busy}>
-              {busy ? 'Calculating…' : 'Calculate'}
-              <ArrowRight size={17} />
+            <button className="rs-button" disabled={busy}>
+              {busy ? 'Calculating…' : copy.cta}
             </button>
             {error && (
-              <p role="alert" className="calc-error">
+              <p role="alert" className="rs-error">
                 {error}
               </p>
             )}
-            <p className="calc-privacy">
-              <LockKeyhole size={16} />
-              Worked out on your device. Nothing you type here is sent or saved.
+            <p className="rs-private">
+              <LockKeyhole size={14} />
+              Worked out on your device. Nothing is sent or saved.
             </p>
           </form>
-          <div className="calc-result">
-            {result ? (
-              <>
-                <div className="calc-answer">
-                  <span>{result.label}</span>
-                  <h2 ref={heading} tabIndex={-1}>
-                    {result.headline}
-                  </h2>
-                  <p>{result.summary}</p>
-                </div>
-                {result.blocks.map((b, i) => (
-                  <BlockView key={i} block={b} />
-                ))}
-                <div className="calc-actions">
-                  {result.link && (
-                    <a className="button" href={result.link[0]}>
-                      {result.link[1]}
-                      <ArrowUpRight size={17} />
-                    </a>
-                  )}
-                  <button type="button" className="button outline" onClick={() => window.print()}>
-                    <Printer size={17} />
-                    Print
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="calc-about">
-                <Icon size={76} strokeWidth={0.9} />
-                <h2>How it works</h2>
-                <p>{calculator.about}</p>
-                {birth && (
-                  <p>
-                    Use the time on the birth certificate if you can. A few minutes can change the
-                    ascendant. Choose the nearest city if yours is not listed.
-                  </p>
-                )}
-              </div>
+        </div>
+      </header>
+      {result && (
+        <section className="ex-section light calc-section">
+          <div className="wrap calc-result">
+            <div className="calc-answer">
+              <span>{result.label}</span>
+              <h2 ref={heading} tabIndex={-1}>
+                {result.headline}
+              </h2>
+              <p>{result.summary}</p>
+            </div>
+            {result.blocks.map((b, i) => (
+              <BlockView key={i} block={b} />
+            ))}
+            <div className="calc-actions">
+              {result.link && (
+                <a className="rs-button" href={result.link[0]}>
+                  {result.link[1]}
+                  <ArrowUpRight size={17} />
+                </a>
+              )}
+              <button type="button" className="rs-button plain" onClick={() => window.print()}>
+                <Printer size={17} />
+                Print
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+      <section className="rs-story">
+        <div className="wrap">
+          <div>
+            <h2>
+              What is the <span>{name}?</span>
+            </h2>
+            <Ornament />
+            <p>{copy.what}</p>
+            <h2>
+              How does <span>it work?</span>
+            </h2>
+            <Ornament />
+            <p>{copy.how}</p>
+            {birth && (
+              <p>Use the time on the birth certificate if you can, and choose the nearest city if yours is not listed.</p>
             )}
           </div>
+          <img src={imageOf(calculator.slug)} width="720" height="560" alt="" loading="lazy" decoding="async" />
         </div>
-        {result && (
-          <div className="wrap">
-            <p className="calc-method">
-              <strong>How it works:</strong> {calculator.about}
-            </p>
-          </div>
-        )}
-      </section>
-      <section className="ex-section">
         <div className="wrap">
-          <div className="ex-heading">
-            <h2>Related calculators</h2>
-            <a className="textlink" href="/calculators">
-              All {list.length} calculators
-              <ArrowRight size={16} />
-            </a>
-          </div>
-          <CalculatorCards items={related} />
+          <ConsultBanner
+            c={c}
+            title="Is there a bigger question behind this?"
+            text="Discuss your full birth chart and your plans in a personal consultation."
+          />
         </div>
+        <div className="wrap rs-uses">
+          {copy.uses.map(([heading, text]) => (
+            <div key={heading}>
+              <h3>{heading}</h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <Faqs items={[...copy.faqs, ...sharedFaqs]} />
+      <section className="rs-loved">
+        <h2>More Free Calculators</h2>
+        <Ornament />
+        <CardRow label="calculators">
+          {related.map((x) => (
+            <Card key={x.slug} calculator={x} />
+          ))}
+        </CardRow>
+        <a className="rs-button" href="/calculators">
+          View all {list.length} calculators
+          <ArrowRight size={16} />
+        </a>
       </section>
       <GuidanceNote />
-    </>
+    </div>
   );
 }
 function BlockView({ block: b }: { block: Block }) {

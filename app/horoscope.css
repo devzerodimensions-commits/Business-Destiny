@@ -520,8 +520,9 @@
   gap: 24px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  scroll-padding-inline: max(20px, calc((100vw - 1230px) / 2));
-  padding: 6px max(20px, calc((100vw - 1230px) / 2)) 20px;
+  --side: max(var(--gutter, 56px), calc((100% - 1290px) / 2));
+  scroll-padding-inline: var(--side);
+  padding: 6px var(--side) 20px;
   scrollbar-width: none;
 }
 .rs-cards > a {
@@ -595,6 +596,11 @@
 }
 .rs-slide button:hover {
   background: var(--cream);
+}
+@media (max-width: 1100px) {
+  .rs-cards {
+    --gutter: 32px;
+  }
 }
 @media (max-width: 1050px) {
   .rs-banner > .wrap {
@@ -677,6 +683,9 @@
   }
   .rs-tarot-card {
     width: 150px;
+  }
+  .rs-cards {
+    --gutter: 20px;
   }
   .rs-cards > a {
     flex-basis: 270px;

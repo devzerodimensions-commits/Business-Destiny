@@ -32,6 +32,8 @@ import { isMenuRoute, menuTitle } from '@/lib/site-menus.mjs';
 // These load the astronomy engine, so each arrives only with the page that needs it.
 const PanchangTools = lazy(() => import('./panchang-tools'));
 const ExplorePages = lazy(() => import('./explore-pages'));
+const AboutPage = lazy(() => import('./about-page'));
+const aboutPaths = ['/about-us', '/pages/about-us'];
 const GocharWheel = lazy(() => import('./gochar-wheel'));
 
 export type Item = {
@@ -128,10 +130,13 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
   const [route, setRoute] = useState(initialPath);
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState('');
+  const aboutPage = c.pages.find(
+    (p) => p.slug === 'about-us' && !p.trashedAt && (preview || p.published),
+  );
   useEffect(() => {
     const page = c.pages.find(
       (p) =>
-        '/pages/' + p.slug === route &&
+        '/pages/' + p.slug === (route === '/about-us' ? '/pages/about-us' : route) &&
         !p.trashedAt &&
         (preview || p.published),
     );
@@ -216,7 +221,9 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
         ) : route === '/panchang-janmakshar' ? (
           <Suspense fallback={<p className="wrap page-loading" role="status">Preparing your Panchang…</p>}><PanchangTools /></Suspense>
         ) : isMenuRoute(route) ? (
-          <Suspense fallback={<p className="wrap page-loading" role="status">Reading the planets…</p>}><ExplorePages path={route} /></Suspense>
+          <Suspense fallback={<p className="wrap page-loading" role="status">Reading the planets…</p>}><ExplorePages path={route} c={c} /></Suspense>
+        ) : aboutPaths.includes(route) && aboutPage ? (
+          <Suspense fallback={<p className="wrap page-loading" role="status">Loading…</p>}><AboutPage c={c} page={aboutPage} /></Suspense>
         ) : route ? (
           <ContentRoute c={c} path={route} preview={preview} />
         ) : (
@@ -434,6 +441,12 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
                           {c.labels.meet}
                           <ArrowUpRight size={18} />
                         </a>
+                        {aboutPage && (
+                          <a href="/pages/about-us" className="textlink about-more">
+                            More about us
+                            <ArrowRight size={18} />
+                          </a>
+                        )}
                       </div>
                     </div>
                   ) : s.id === 'process' ? (

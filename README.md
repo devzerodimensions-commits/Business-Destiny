@@ -52,7 +52,8 @@ The palette is ink navy (`#0b2341`), antique gold (`#c39a4f`, `#e6ca8c`) and war
 
 - `/transit` and `/transit/<planet>`: live positions, the year's sign changes and retrogrades, and effects for each Moon sign.
 - `/horoscope`: daily, weekly, monthly, yearly, half-yearly, love, Sun sign, Lal Kitab, career, finance, health, education, numerology, tarot and Chinese. The wording is in `lib/horoscope-texts.mjs` and the rules in `lib/horoscope.mjs`. The sign pictures in `public/media/zodiac` are cut from `service-astrology.png`.
-- `/calculators`: 26 calculators that run in the visitor's browser. Birth details are not sent to the server or saved.
+- `/calculators`: 26 calculators that run in the visitor's browser. Birth details are not sent to the server or saved. The explanations are in `lib/calculator-texts.mjs` and the pictures in `public/media/calc`.
+- `/pages/about-us` (also `/about-us`): a normal page in the admin with its own design in `app/about-page.tsx`. Edit the text and photos of its sections there. The discipline cards and consultation steps come from the homepage sections.
 
 Dates and positions are calculated with `@grahan/core` and `@grahan/vedic` (Lahiri ayanamsa), so they stay current without editing. Wording lives in `lib/transit-texts.mjs`, `lib/numerology.mjs`, `lib/birth-data.mjs` and `lib/yearly-traditions.mjs`. Menu names live in `lib/site-menus.mjs`. The method was informed by the menus on astroarunpandit.org; no text was copied.
 

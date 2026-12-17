@@ -113,3 +113,17 @@ test('Every menu page has its own title', () => {
   assert.equal(menuTitle('/horoscope/daily/aries'), 'Aries Daily Horoscope');
   assert.equal(typeof isManglik, 'function');
 });
+
+test('Every calculator page has its own explanation, questions and picture', async () => {
+  const { calculatorTexts } = await import('../lib/calculator-texts.mjs');
+  const { calculatorMenu } = await import('../lib/site-menus.mjs');
+  const { existsSync } = await import('node:fs');
+  assert.deepEqual(Object.keys(calculatorTexts).sort(), calculatorMenu.map((c) => c.slug).sort());
+  for (const [slug, t] of Object.entries(calculatorTexts)) {
+    for (const key of ['hook', 'line', 'cta', 'what', 'how']) assert.ok(t[key], slug + ' ' + key);
+    assert.equal(t.uses.length, 4, slug);
+    assert.ok(t.faqs.length >= 2, slug);
+    const file = slug === 'favourable-alphabets-numbers' ? 'letters' : slug;
+    assert.ok(existsSync(new URL(`../public/media/calc/${file}.webp`, import.meta.url)), slug);
+  }
+});

@@ -20,7 +20,7 @@
     },
     {
       "label": "About Us",
-      "target": "about"
+      "target": "/pages/about-us"
     },
     {
       "label": "Services",
@@ -94,7 +94,7 @@
           },
           {
             "label": "About Us",
-            "href": "/#about"
+            "href": "/pages/about-us"
           },
           {
             "label": "Services",
@@ -500,7 +500,7 @@
     },
     {
       "visible": true,
-      "body": "Business Destiny is a space to explore business and personal questions through traditional astrology, Vastu and numerology. A fuller introduction from Tejas Parikh will be shared here soon.",
+      "body": "Business Destiny is a space to explore business and personal questions through traditional astrology, Vastu and numerology.",
       "image": "/media/tejas-parikh-portrait.png",
       "imageAlt": "Tejas Parikh, Business Destiny founder and astrology consultant",
       "items": [
@@ -4076,6 +4076,103 @@
           }
         }
       ]
+    },
+    {
+      "id": "about-us",
+      "slug": "about-us",
+      "title": "About Us",
+      "published": true,
+      "sections": [
+        {
+          "id": "about-hero",
+          "type": "hero",
+          "visible": true,
+          "title": "Every business has a story.\nWe begin by listening to yours.",
+          "description": "Business Destiny brings Vedic astrology, KP astrology, Vastu and numerology to the questions that founders, families and industrial leaders face.",
+          "body": "",
+          "image": "/media/tejas-parikh-portrait.png",
+          "imageAlt": "Tejas Parikh, founder of Business Destiny",
+          "buttonLabel": "Book a consultation",
+          "buttonUrl": "/#contact",
+          "items": []
+        },
+        {
+          "id": "about-philosophy",
+          "type": "text",
+          "visible": true,
+          "title": "The philosophy\nthat guides our practice",
+          "description": "",
+          "body": "Astrology is most useful when it is clear, honest and close to real life. We explain what a chart traditionally suggests, say where its limits are and leave the decision with you. No fear, no pressure and no guaranteed results.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "about-purpose",
+          "type": "cards",
+          "visible": true,
+          "title": "Vision and mission",
+          "description": "",
+          "body": "",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": [
+            {
+              "icon": "compass",
+              "title": "Vision",
+              "description": "To make traditional wisdom a calm and respected part of how people think about business and life."
+            },
+            {
+              "icon": "target",
+              "title": "Mission",
+              "description": "To give clear, practical and ethical guidance that fits the facts of your business, your family and your plans."
+            }
+          ]
+        },
+        {
+          "id": "about-tradition",
+          "type": "text",
+          "visible": true,
+          "title": "An old science of time,\nread with care",
+          "description": "",
+          "body": "Jyotish grew beside astronomy and mathematics. For centuries people in India have used it to choose a time, understand a season of life and begin work with respect.\n\nWe use calculated planetary positions and the traditional methods of Vedic and KP astrology. The language stays simple, so you can ask questions and follow the reasoning.",
+          "image": "/media/consultation-table.png",
+          "imageAlt": "A brass zodiac instrument, a compass and a hand-drawn birth chart on a wooden desk",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "about-business",
+          "type": "text",
+          "visible": true,
+          "title": "Why we focus on\nbusiness and industry",
+          "description": "",
+          "body": "A factory, a partnership or a new machine is a serious commitment. Owners often want one more perspective on timing, place and people before they decide.\n\nBusiness Destiny was created for that conversation. Your numbers, approvals and expert advice come first, and astrology and Vastu are discussed beside them.",
+          "image": "/media/business-journey-realistic.png",
+          "imageAlt": "A business owner looks at a growth plan drawn on a glass wall",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "about-principle",
+          "type": "cta",
+          "visible": true,
+          "title": "Good guidance should leave you calmer, better prepared and free to choose.",
+          "description": "",
+          "body": "The Business Destiny approach",
+          "image": "/media/industrial-factory.png",
+          "imageAlt": "A modern factory floor",
+          "buttonLabel": "Start a conversation",
+          "buttonUrl": "/#contact",
+          "items": []
+        }
+      ]
     }
   ],
   "media": [
@@ -4229,5 +4326,5 @@
   "businessServicePagesRevision": 1,
   "requestedChangesRevision": 1,
   "gujaratiToolsRevision": 1,
-  "clientChangesRevision": 2
+  "clientChangesRevision": 3
 }
