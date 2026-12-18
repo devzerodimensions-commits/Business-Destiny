@@ -7,7 +7,7 @@
 export function WhatsAppButton({ number, label }: { number: string; label: string }) {
   const digits = (number || '').replace(/\D/g, '');
   if (digits.length < 8) return null;
-  const text = 'Hello Tejas Parekh, I would like to know about your services. Kindly connect to me!';
+  const text = 'Hello Tejas Parikh, I would like to know about your services. Kindly connect to me!';
   return (
     <a
       className="whatsapp-float"
