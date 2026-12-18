@@ -61,8 +61,8 @@ The three menus are ordinary **Header menu** items, so they can be renamed, reor
 
 ## Languages: English, Gujarati and Hindi
 
-English is the site's own language. The English · ગુજરાતી · हिंदी switcher in the top strip
-(`app/language-switcher.tsx`) remembers the choice in the `googtrans` cookie and reloads the page.
+English is the site's own language. The language dropdown at the right end of the menu bar
+(next to the ☰ button on phones; `app/language-switcher.tsx`) remembers the choice in the `googtrans` cookie and reloads the page.
 Gujarati and Hindi are machine translated by Google Translate in the visitor's browser, so every
 page, calculator result and admin edit is covered without extra typing. Google's script is loaded
 only after a visitor picks Gujarati or Hindi.
@@ -71,6 +71,25 @@ Google gets some astrology words wrong (for example Cancer as the disease, Trans
 `lib/translation-glossary.mjs` holds our own Gujarati and Hindi for those words: `glossary` for
 a label that is exactly the English word, `fixes` for wrong words inside Google's sentences.
 Add to it when a word reads wrongly. Text that must stay in English gets `translate="no"`.
+
+## WhatsApp button
+
+A round WhatsApp button floats at the bottom-right of every public page
+(`app/whatsapp-button.tsx`). It appears once a number is saved in the admin under
+Contact → WhatsApp, with the country code (for example +91 …). It opens a chat with a short
+greeting already typed.
+
+## Panchang and Muhurat
+
+`/panchang-janmakshar` has three tabs. **Panchang** shows the day in plain words: good times to
+start work, times to avoid, the five limbs with what they mean, Choghadiya, Hora, Udaya Lagna,
+Sun and Moon details, the Hindu calendar and a personal Chandrabalam/Tarabalam check. **Muhurat**
+(`#muhurat`) lists the dates and times in a month for a business opening, property or vehicle
+purchase or griha pravesh. **Janmakshar** creates a birth chart.
+
+The calculations are in `lib/panchang-details.mjs` and run in the browser. The test
+`server/panchang-details.test.mjs` compares a week of timings for Ahmedabad with a published
+Panchang; they agree within a minute.
 
 ## One-time upgrade of a saved website
 

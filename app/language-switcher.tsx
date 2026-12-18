@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { Languages } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown, Languages } from 'lucide-react';
 import { fixes, glossary } from '@/lib/translation-glossary.mjs';
 
 /**
@@ -50,11 +50,26 @@ export function startTranslation() {
   holder.hidden = true;
   document.body.appendChild(holder);
   const w = window as any;
-  w.bdTranslateInit = () =>
+  w.bdTranslateInit = () => {
     new w.google.translate.TranslateElement(
       { pageLanguage: 'en', includedLanguages: 'en,gu,hi', autoDisplay: false },
       'google_translate_element',
     );
+    // On its own Google waits for every image to load and then fetches the page
+    // again before translating, which can take many seconds. Choosing the
+    // language in its hidden picker starts the translation at once.
+    const started = Date.now();
+    const pick = () => {
+      const box = document.querySelector('.goog-te-combo') as unknown as HTMLSelectElement | null;
+      if (box && [...box.options].some((o) => o.value === lang)) {
+        if (document.documentElement.lang !== lang) {
+          box.value = lang;
+          box.dispatchEvent(new Event('change'));
+        }
+      } else if (Date.now() - started < 10000) setTimeout(pick, 100);
+    };
+    pick();
+  };
   const script = document.createElement('script');
   script.src = 'https://translate.google.com/translate_a/element.js?cb=bdTranslateInit';
   script.async = true;
@@ -108,6 +123,9 @@ function keepReactWorking(lang: 'gu' | 'hi') {
   };
   const fixWords = (t: Text) => {
     let text = t.nodeValue ?? '';
+    // Google sometimes leaves a glossary word in English.
+    const word = words[text.trim()];
+    if (word) text = text.replace(text.trim(), word[lang === 'gu' ? 0 : 1]);
     for (const [bad, good] of wrong) text = text.split(bad).join(good);
     if (text !== t.nodeValue) t.nodeValue = text;
   };
@@ -174,26 +192,67 @@ function keepReactWorking(lang: 'gu' | 'hi') {
   });
 }
 
+/** A small dropdown in the menu bar: the current language, and the others to choose from. */
 export function LanguageSwitcher() {
   const [current, setCurrent] = useState<Code>('en');
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => setCurrent(savedLanguage()), []);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      box.current?.querySelector<HTMLElement>('button')?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+  const shown = languages.find((l) => l.code === current) ?? languages[0];
   return (
-    <div className="language-switcher notranslate" translate="no" role="group" aria-label="Language">
-      <Languages size={14} aria-hidden="true" />
-      {languages.map((l) => (
-        <button
-          key={l.code}
-          type="button"
-          lang={l.code}
-          aria-pressed={current === l.code}
-          onClick={() => {
-            setCurrent(l.code);
-            chooseLanguage(l.code);
-          }}
-        >
-          {l.label}
-        </button>
-      ))}
+    <div className="language-menu notranslate" translate="no" ref={box}>
+      <button
+        type="button"
+        className="language-current"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls="language-list"
+        aria-label={'Language: ' + shown.label}
+        onClick={() => setOpen(!open)}
+      >
+        <Languages size={17} aria-hidden="true" />
+        <span lang={shown.code}>{shown.label}</span>
+        <ChevronDown size={15} aria-hidden="true" />
+      </button>
+      <ul id="language-list" className="language-list" hidden={!open}>
+        {languages.map((l) => (
+          <li key={l.code}>
+            <button
+              type="button"
+              lang={l.code}
+              aria-pressed={current === l.code}
+              onClick={() => {
+                setOpen(false);
+                if (l.code === current) return;
+                setCurrent(l.code);
+                chooseLanguage(l.code);
+              }}
+            >
+              {l.label}
+              {current === l.code && <Check size={16} aria-hidden="true" />}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

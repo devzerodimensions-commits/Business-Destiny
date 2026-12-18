@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { LanguageSwitcher } from './language-switcher';
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import type { Content } from './page';
 import { SiteImage } from './site-image';
@@ -19,6 +20,10 @@ const horoscopeLinks: Link[] = horoscopeMenu
 horoscopeLinks.splice(4, 0, {
   href: '/panchang-janmakshar#panchang',
   label: 'Today’s Panchang',
+  icon: 'panchang',
+}, {
+  href: '/panchang-janmakshar#muhurat',
+  label: 'Muhurat Finder',
   icon: 'panchang',
 });
 type MenuGroup = { title?: string; links: Link[] };
@@ -117,6 +122,7 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
         >
           {open ? <X /> : <Menu />}
         </button>
+        <LanguageSwitcher />
       <nav id="site-nav" className={open ? 'nav open' : 'nav'} aria-label="Main navigation">
         <div className="nav-inner">
           {links.map((n) => {

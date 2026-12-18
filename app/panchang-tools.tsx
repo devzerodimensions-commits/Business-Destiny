@@ -1,14 +1,14 @@
 'use client';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { Kundali } from '@grahan/vedic';
 import { KundaliGuide, KundaliAccuracy } from './kundali-guide';
 import PersonalReading from './personal-reading';
 import { BirthChart } from './birth-chart';
 import { CityOptions } from './city-options';
+import { MuhuratFinder, PanchangDetails } from './panchang-details';
 import {
   CalendarDays,
-  Sunrise,
-  Sunset,
+  CalendarCheck,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -19,25 +19,11 @@ import {
   cities,
   rashis,
   nakshatras,
-  yogas,
   grahas,
-  karanas,
-  weekdays,
-  tithiName,
   indiaDate,
-  calculatePanchang,
   calculateBirthChart,
   getCity,
 } from '@/lib/vedic-astrology.mjs';
-const clock = (date: Date | null) =>
-  date
-    ? new Intl.DateTimeFormat('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      }).format(date)
-    : '—';
 const dateLabel = (value: string) =>
   new Intl.DateTimeFormat('en-IN', {
     timeZone: 'Asia/Kolkata',
@@ -57,6 +43,7 @@ export default function PanchangTools() {
       if (today !== lastToday) {
         const previousToday = lastToday;
         setDate((selected) => (selected === previousToday ? today : selected));
+        setToday(today);
         lastToday = today;
       }
       clearTimeout(timer);
@@ -76,11 +63,20 @@ export default function PanchangTools() {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
-  const [tab, setTab] = useState<'panchang' | 'janmakshar'>(() =>
-    typeof window !== 'undefined' && window.location.hash === '#janmakshar'
-      ? 'janmakshar'
-      : 'panchang',
-  );
+  type Tab = 'panchang' | 'muhurat' | 'janmakshar';
+  const [tab, setTab] = useState<Tab>(() => {
+    const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+    return hash === 'janmakshar' || hash === 'muhurat' ? hash : 'panchang';
+  });
+  const [today, setToday] = useState(indiaDate);
+  useEffect(() => {
+    const onHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash === 'janmakshar' || hash === 'muhurat' || hash === 'panchang') setTab(hash);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const [birth, setBirth] = useState<{
     chart: Kundali;
     name: string;
@@ -90,13 +86,6 @@ export default function PanchangTools() {
   } | null>(null);
   const [birthError, setBirthError] = useState('');
   const [selectedHouse, setSelectedHouse] = useState(1);
-  const day = useMemo(() => {
-    try {
-      return { data: calculatePanchang(date, city), error: '' };
-    } catch (e) {
-      return { data: null, error: (e as Error).message };
-    }
-  }, [date, city]);
   function changeDay(delta: number) {
     const d = new Date(date + 'T12:00:00Z');
     if (!Number.isFinite(d.getTime())) return;
@@ -123,7 +112,6 @@ export default function PanchangTools() {
       setBirthError((e as Error).message);
     }
   }
-  const p = day.data;
   return (
     <article className="gu-page" lang="en">
       <div className="gu-intro wrap">
@@ -132,10 +120,13 @@ export default function PanchangTools() {
         </a>
         <div className="eyebrow">BUSINESS DESTINY · VEDIC TOOLS</div>
         <h1>
-          Panchang and <em>Janmakshar</em>
+          Panchang, <em>Muhurat</em> and Janmakshar
         </h1>
-        <p>See the daily Panchang. Create your personal Kundali from your birth details.</p>
-        <div className="gu-tabs" role="tablist" aria-label="Panchang and Janmakshar">
+        <p>
+          See today’s good and bad timings in simple words, find a muhurat for your business, property or vehicle,
+          and create your personal Kundali.
+        </p>
+        <div className="gu-tabs" role="tablist" aria-label="Panchang, Muhurat and Janmakshar">
           <button
             id="panchang-tab"
             role="tab"
@@ -148,6 +139,19 @@ export default function PanchangTools() {
           >
             <CalendarDays size={19} />
             Panchang
+          </button>
+          <button
+            id="muhurat-tab"
+            role="tab"
+            aria-controls="muhurat-panel"
+            aria-selected={tab === 'muhurat'}
+            onClick={() => {
+              setTab('muhurat');
+              history.replaceState(null, '', '#muhurat');
+            }}
+          >
+            <CalendarCheck size={19} />
+            Muhurat
           </button>
           <button
             id="janmakshar-tab"
@@ -198,105 +202,24 @@ export default function PanchangTools() {
               </button>
             </div>
           </div>
-          {day.error && (
-            <p className="error" role="alert">
-              {day.error}
+          <PanchangDetails date={date} city={city} />
+        </section>
+      ) : tab === 'muhurat' ? (
+        <section
+          className="gu-content wrap"
+          id="muhurat-panel"
+          role="tabpanel"
+          aria-labelledby="muhurat-tab"
+        >
+          <div className="pd-muhurat-intro">
+            <span className="eyebrow">FIND A GOOD DATE</span>
+            <h2>Muhurat finder</h2>
+            <p>
+              Choose what you are planning and the month. We list the dates and times when the Nakshatra, Tithi and
+              weekday suit that work, with the bad periods of the day already taken out.
             </p>
-          )}
-          {p && (
-            <>
-              <div className="gu-day-heading">
-                <div>
-                  <span className="eyebrow">
-                    {getCity(city).name} · Indian Standard Time
-                  </span>
-                  <h2>{dateLabel(date)}</h2>
-                  <p>
-                    {weekdays[p.vaar.index]} ·{' '}
-                    {p.tithi[0].paksha === 'shukla' ? 'Shukla Paksha (waxing)' : 'Krishna Paksha (waning)'}
-                  </p>
-                </div>
-                <div className="gu-sun-times">
-                  <div>
-                    <Sunrise />
-                    <span>
-                      Sunrise<strong>{clock(p.sunrise)}</strong>
-                    </span>
-                  </div>
-                  <div>
-                    <Sunset />
-                    <span>
-                      Sunset<strong>{clock(p.sunset)}</strong>
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="gu-anga-grid">
-                {[
-                  {
-                    label: 'Tithi',
-                    spans: p.tithi.map((s) => ({
-                      name: tithiName(s.index),
-                      end: s.endsAt,
-                    })),
-                  },
-                  {
-                    label: 'Nakshatra',
-                    spans: p.nakshatra.map((s) => ({
-                      name: nakshatras[s.index],
-                      end: s.endsAt,
-                    })),
-                  },
-                  {
-                    label: 'Yoga',
-                    spans: p.yoga.map((s) => ({
-                      name: yogas[s.index],
-                      end: s.endsAt,
-                    })),
-                  },
-                  {
-                    label: 'Karana',
-                    spans: p.karana.map((s) => ({
-                      name: karanas[s.name as keyof typeof karanas] || s.name,
-                      end: s.endsAt,
-                    })),
-                  },
-                ].map((item) => (
-                  <div className="gu-anga" key={item.label}>
-                    <span>{item.label}</span>
-                    <h3>{item.spans[0].name}</h3>
-                    {item.spans.map((s, i) => (
-                      <p key={i}>
-                        {i > 0 ? `${s.name} · ` : ''}until{' '}
-                        {new Intl.DateTimeFormat('en-IN', {
-                          timeZone: 'Asia/Kolkata',
-                          day: 'numeric',
-                          month: 'short',
-                        }).format(s.end)}
-                        , {clock(s.end)}
-                      </p>
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <div className="gu-rahu">
-                <div>
-                  <span>Rahu Kaal</span>
-                  <h3>
-                    {p.rahuKaal
-                      ? `${clock(p.rahuKaal.start)} – ${clock(p.rahuKaal.end)}`
-                      : 'Not available'}
-                  </h3>
-                </div>
-                <p>By tradition, starting new auspicious work is avoided during this period.</p>
-              </div>
-              <p className="gu-note">
-                The Panchang is shown from sunrise to the next day’s sunrise. Timings are based on
-                the selected city and the Lahiri ayanamsa; they may differ slightly from other
-                Panchangs.
-              </p>
-            </>
-          )}
+          </div>
+          <MuhuratFinder city={city} setCity={setCity} today={today} />
         </section>
       ) : (
         <section

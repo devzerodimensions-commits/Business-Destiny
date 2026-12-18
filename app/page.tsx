@@ -27,7 +27,7 @@ import Chakra from './chakra';
 import { SiteImage } from './site-image';
 import { BlogCards, ContentRoute, SiteFooter } from './cms-public';
 import { BusinessMilestones, ConsultationPreparation } from './home-extras';
-import { LanguageSwitcher } from './language-switcher';
+import { WhatsAppButton } from './whatsapp-button';
 import { SiteHeader } from './site-header';
 import { isMenuRoute, menuTitle } from '@/lib/site-menus.mjs';
 // These load the astronomy engine, so each arrives only with the page that needs it.
@@ -203,7 +203,6 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
           {c.brand.availability}
           <i />
         </span>
-        <LanguageSwitcher />
       </div>
       <SiteHeader c={c} route={route} />
       <main id="main" className={!route ? 'alternating-home' : undefined}>
@@ -599,6 +598,7 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
         )}
       </main>
       <SiteFooter c={c} />
+      <WhatsAppButton number={c.contact.whatsapp} label={c.labels.whatsapp} />
     </div>
   );
 }
