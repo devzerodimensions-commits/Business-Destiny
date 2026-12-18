@@ -5261,3 +5261,25 @@ select:focus {
   .topline { height: auto; min-height: 33px; padding-block: 7px; line-height: 1.5; letter-spacing: .03em; }
 }
 .textlink.about-more { margin-left: 28px; }
+
+/* Language switcher in the top strip. Gujarati and Hindi come from Google Translate. */
+.topline { gap: 10px 24px; }
+.topline > span:first-child { margin-right: auto; }
+.language-switcher { display: flex; align-items: center; gap: 2px; flex-shrink: 0; color: #d9c79f; letter-spacing: 0; }
+.language-switcher svg { margin-right: 4px; }
+.language-switcher button { padding: 4px 8px; border: 0; border-radius: 4px; background: none; color: #d6ccb8; font: 600 12.5px/1.2 "DM Sans", "Nirmala UI", sans-serif; cursor: pointer; }
+.language-switcher button:hover { color: #fff; background: #ffffff14; }
+.language-switcher button[aria-pressed='true'] { color: #14273f; background: #e6ca8c; }
+.language-switcher button:focus-visible { outline: 2px solid #e6ca8c; outline-offset: 1px; }
+@media (max-width: 760px) {
+  .topline > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topline > span:nth-child(2) { display: none; }
+  .topline { height: auto; min-height: 36px; padding-block: 4px; }
+  .language-switcher button { padding: 6px 7px; font-size: 12px; }
+}
+@media (max-width: 480px) { .topline > span:first-child { display: none; } .topline { justify-content: center; } }
+/* Hide Google's own toolbar and hover boxes; the page must not shift down. */
+iframe.skiptranslate, .goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf, .VIpgJd-yAWNEb-L7lbkb { display: none !important; }
+html.translated-ltr body, body { top: 0 !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }

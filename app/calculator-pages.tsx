@@ -296,7 +296,7 @@ function CalculatorPage({ calculator, c }: { calculator: Calculator; c: Content 
               )}
             </div>
             <button className="rs-button" disabled={busy}>
-              {busy ? 'Calculating…' : copy.cta}
+              <span key={busy ? 'busy' : 'idle'}>{busy ? 'Calculating…' : copy.cta}</span>
             </button>
             {error && (
               <p role="alert" className="rs-error">

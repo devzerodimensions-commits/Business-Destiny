@@ -59,6 +59,19 @@ Dates and positions are calculated with `@grahan/core` and `@grahan/vedic` (Lahi
 
 The three menus are ordinary **Header menu** items, so they can be renamed, reordered or removed in the admin.
 
+## Languages: English, Gujarati and Hindi
+
+English is the site's own language. The English · ગુજરાતી · हिंदी switcher in the top strip
+(`app/language-switcher.tsx`) remembers the choice in the `googtrans` cookie and reloads the page.
+Gujarati and Hindi are machine translated by Google Translate in the visitor's browser, so every
+page, calculator result and admin edit is covered without extra typing. Google's script is loaded
+only after a visitor picks Gujarati or Hindi.
+
+Google gets some astrology words wrong (for example Cancer as the disease, Transit as transport).
+`lib/translation-glossary.mjs` holds our own Gujarati and Hindi for those words: `glossary` for
+a label that is exactly the English word, `fixes` for wrong words inside Google's sentences.
+Add to it when a word reads wrongly. Text that must stay in English gets `translate="no"`.
+
 ## One-time upgrade of a saved website
 
 `applyClientChanges` in `server/cms.mjs` brings an existing database up to this design the first time it loads: navy palette, Round Gochar, new menus, English labels and no prices. It sets `clientChangesRevision` to 2, after which the owner's own edits are kept. A site saved at revision 1 only gets the newer palette.

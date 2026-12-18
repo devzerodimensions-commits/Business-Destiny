@@ -102,7 +102,7 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
       <div className="header wrap">
         <a href="/" className="brand">
           <SiteImage src={c.brand.logo} alt="Business Destiny logo" loading="eager" sizes="200px" />
-          <span>
+          <span className="notranslate" translate="no">
             {c.brand.name}
             <small>{c.brand.descriptor}</small>
           </span>
