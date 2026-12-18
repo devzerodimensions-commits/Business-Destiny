@@ -368,6 +368,13 @@ export function upgradeContent(content) {
       ...(!content.palmVisualRevision ? { mode: 'palm' } : {}),
     },
     palmVisualRevision: 1,
+    // Fills in the WhatsApp number once; a number changed or cleared in the admin later is kept.
+    contact: {
+      ...defaults.contact,
+      ...content.contact,
+      ...(!content.whatsappRevision && !content.contact?.whatsapp ? { whatsapp: defaults.contact.whatsapp } : {}),
+    },
+    whatsappRevision: 1,
     heroEnquiry: {
       ...structuredClone(defaults.heroEnquiry),
       ...content.heroEnquiry,
