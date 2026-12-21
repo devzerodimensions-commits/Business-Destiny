@@ -62,6 +62,12 @@ const server = http.createServer(async (req, res) => {
       req.url || '/',
       publicOrigin || `http://${req.headers.host}`,
     );
+    // www.<domain> moves to the main address, so forms and logins always run on one origin.
+    if (publicOrigin && req.headers.host === 'www.' + url.host) {
+      res.writeHead(301, { Location: url.href });
+      res.end();
+      return;
+    }
     if (
       /(?:^|\/)(?:\.env[^/]*|\.dev\.vars|\.credentials\.txt|\.git|data)(?:\/|$)/i.test(
         decodeURIComponent(url.pathname),
