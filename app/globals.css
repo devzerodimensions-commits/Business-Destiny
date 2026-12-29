@@ -5404,3 +5404,32 @@ html.translated-ltr body, body { top: 0 !important; }
 :where(.pd) p {color:#3f4a57;}
 html.translated-ltr .pd-alt {display:none;}
 .pd-parts > span + span {margin-left:.3em;}
+
+/* Homepage overview of the service map */
+.packages-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.packages-grid > a { display: flex; flex-direction: column; padding: 30px 26px 26px; border: 1px solid #dcbf82; border-top: 4px solid var(--accent); background: #fff; color: #14273f; transition: transform .2s, box-shadow .2s; }
+.packages-grid > a:hover { transform: translateY(-3px); box-shadow: 0 14px 30px #0716292e; }
+#main.alternating-home > section .packages-grid h3 { font-size: 24px; font-weight: 700; line-height: 1.25; color: #14273f; }
+.packages-grid strong { margin-top: 8px; font-size: 17px; font-weight: 700; color: #7a5a20; }
+.packages-grid ul { flex: 1; margin: 18px 0 22px; padding: 16px 0 0; list-style: none; border-top: 1px solid #e8dabb; }
+.packages-grid li { padding: 4px 0; font-size: 16px; line-height: 1.45; color: #3f4a58; }
+#main.alternating-home > section .packages-grid .textlink { color: #7a5a20; font-weight: 700; }
+@media (max-width: 1080px) { .packages-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .packages-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Menus of the service map */
+.mega-astro-tools { width: min(980px, calc(100% - 56px)); }
+.mega-astro-tools .mega-groups { grid-template-columns: 1fr 1fr; }
+.mega-astro-tools ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.mega-lakshya-reports { width: min(980px, calc(100% - 56px)); }
+.mega-lakshya-reports .mega-groups { grid-template-columns: repeat(4, 1fr); }
+.mega :is(li a > span) { flex: 1; }
+@media (min-width: 1121px) {
+  .nav-item:has(> :is(.mega-destiny-reports, .mega-consultation)) { position: relative; }
+  .mega:is(.mega-destiny-reports, .mega-consultation) { left: 0; right: auto; width: 330px; }
+}
+@media (max-width: 1120px) {
+  .mega:is(.mega-astro-tools, .mega-lakshya-reports) { width: 100%; }
+  .mega-lakshya-reports .mega-groups { grid-template-columns: 1fr 1fr; gap: 20px 8px; }
+}
+@media (max-width: 760px) { .mega:is(.mega-astro-tools, .mega-lakshya-reports) .mega-groups { grid-template-columns: 1fr; } }

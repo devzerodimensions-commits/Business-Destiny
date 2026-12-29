@@ -29,9 +29,12 @@ import { BlogCards, ContentRoute, SiteFooter } from './cms-public';
 import { BusinessMilestones, ConsultationPreparation } from './home-extras';
 import { WhatsAppButton } from './whatsapp-button';
 import { SiteHeader } from './site-header';
+import { PackagesOverview } from './packages-overview';
 import { isMenuRoute, menuTitle } from '@/lib/site-menus.mjs';
+import { findProduct, isCatalogueRoute } from '@/lib/catalogue.mjs';
 // These load the astronomy engine, so each arrives only with the page that needs it.
 const PanchangTools = lazy(() => import('./panchang-tools'));
+const PackagePages = lazy(() => import('./package-pages'));
 const ExplorePages = lazy(() => import('./explore-pages'));
 const AboutPage = lazy(() => import('./about-page'));
 const aboutPaths = ['/about-us', '/pages/about-us'];
@@ -92,7 +95,41 @@ export type CMSPage = {
   sections: PageSection[];
 };
 export type MediaRecord = { id: string; name: string; image: string };
-export type Content = Omit<typeof initial, 'sections' | 'pages' | 'media'> & {
+/** Something a visitor can order. Kept in step with validateCatalogue in lib/catalogue.mjs. */
+export type Product = {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  from: boolean;
+  visible: boolean;
+  featured: boolean;
+  needs: string[];
+  pages: number;
+  duration: string;
+  includes: string;
+  features: string;
+};
+export type FreeTool = { id: string; title: string; description: string; href: string; visible: boolean };
+type Copy = { title: string; description: string; note: string };
+export type Catalogue = {
+  tools: Copy & {
+    basicTitle: string;
+    basicNote: string;
+    premiumTitle: string;
+    premiumNote: string;
+    premiumMin: number;
+    premiumMax: number;
+    showMore: boolean;
+    basic: FreeTool[];
+    premium: Product[];
+  };
+  reports: Copy & { items: Product[] };
+  lakshya: Copy & { groups: { title: string; items: Product[] }[] };
+  consultation: Copy & { items: Product[] };
+};
+export type Content = Omit<typeof initial, 'sections' | 'pages' | 'media' | 'catalogue'> & {
+  catalogue: Catalogue;
   sections: Section[];
   pages: CMSPage[];
   media: MediaRecord[];
@@ -145,11 +182,18 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
       (route === '/services'
         ? 'Our Services'
         : route === '/panchang-janmakshar' ? 'Panchang & Janmakshar'
+        : isCatalogueRoute(route)
+          ? {
+              '/astro-tools': c.catalogue.tools.title,
+              '/destiny-reports': c.catalogue.reports.title,
+              '/lakshya-reports': c.catalogue.lakshya.title,
+              '/consultation': c.catalogue.consultation.title,
+            }[route] || findProduct(c.catalogue, route.split('/')[2])?.item.title || 'Order'
         : isMenuRoute(route) ? menuTitle(route)
         : page?.title || 'Business Astrology & Vastu') +
       ' | ' +
       c.brand.name;
-  }, [route, c.pages, c.brand.name, preview]);
+  }, [route, c.pages, c.catalogue, c.brand.name, preview]);
   useEffect(() => {
     const loadedRoute = location.pathname.replace(/\/$/, '') || '';
     const requestedService = new URLSearchParams(location.search).get(
@@ -221,6 +265,8 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
           </section>
         ) : route === '/panchang-janmakshar' ? (
           <Suspense fallback={<p className="wrap page-loading" role="status">Preparing your Panchang…</p>}><PanchangTools /></Suspense>
+        ) : isCatalogueRoute(route) || route === '/calculators' ? (
+          <Suspense fallback={<p className="wrap page-loading" role="status">Loading…</p>}><PackagePages path={route} c={c} preview={preview} /></Suspense>
         ) : isMenuRoute(route) ? (
           <Suspense fallback={<p className="wrap page-loading" role="status">Reading the planets…</p>}><ExplorePages path={route} c={c} /></Suspense>
         ) : aboutPaths.includes(route) && aboutPage ? (
@@ -303,6 +349,8 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
                         </div>
                       )}
                     </div>
+                  ) : s.id === 'packages' ? (
+                    <div className="wrap"><Heading s={s} /><PackagesOverview c={c} preview={preview} /></div>
                   ) : s.id === 'business-journey' ? (
                     <div className="wrap journey-grid">
                       <SiteImage src={s.image} alt={s.imageAlt} sizes="(max-width: 800px) 100vw, 55vw" />
@@ -706,7 +754,7 @@ function Enquiry({
                 </option>
               ))}
             {c.sections
-              .find((s) => s.id === 'pricing')
+              .find((s) => s.id === 'pricing' && s.visible)
               ?.items.map((i) => (
                 <option key={i.title}>{i.title}</option>
               ))}

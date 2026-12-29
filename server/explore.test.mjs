@@ -20,8 +20,8 @@ const details = {
 const run = (slug, changes = {}) => calculators.find((c) => c.slug === slug).run({ ...details, ...changes });
 
 test('Every menu entry has a working calculator that returns a complete result', () => {
-  assert.equal(calculatorMenu.length, 26);
-  assert.equal(new Set(calculatorMenu.map((c) => c.slug)).size, 26);
+  assert.equal(calculatorMenu.length, 31);
+  assert.equal(new Set(calculatorMenu.map((c) => c.slug)).size, 31);
   for (const c of calculators) {
     assert.ok(c.fields?.length && c.about && c.run, c.slug);
     const result = run(c.slug);

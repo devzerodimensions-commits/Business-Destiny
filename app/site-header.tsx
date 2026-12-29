@@ -2,12 +2,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { LanguageSwitcher } from './language-switcher';
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
-import type { Content } from './page';
+import type { Content, Product } from './page';
 import { SiteImage } from './site-image';
 import { HoroscopeIcon } from './horoscope-icons';
+import { priceText } from '@/lib/catalogue.mjs';
 import {
-  calculatorCategories,
-  calculatorMenu,
   horoscopeMenu,
   menuTargets,
   transitMenu,
@@ -27,7 +26,53 @@ horoscopeLinks.splice(4, 0, {
   icon: 'panchang',
 });
 type MenuGroup = { title?: string; links: Link[] };
-const menus: Record<string, { all: string; groups: MenuGroup[] }> = {
+type HeaderMenu = { all: string; groups: MenuGroup[] };
+/** The four service menus follow the packages and prices set in the admin. */
+function serviceMenus(c: Content): Record<string, HeaderMenu> {
+  const { tools, reports, lakshya, consultation } = c.catalogue;
+  const links = (items: Product[], area: string, note = true): Link[] =>
+    items
+      .filter((i) => i.visible)
+      .map((item) => ({
+        href: '/order/' + item.id,
+        label: item.title,
+        ...(note
+          ? {
+              note: [priceText(c.catalogue, { item, area }), item.pages ? item.pages + ' pages' : item.duration]
+                .filter(Boolean)
+                .join(' · '),
+            }
+          : {}),
+      }));
+  const menus: Record<string, HeaderMenu> = {
+    '/astro-tools': {
+      all: 'See all Astro Tools',
+      groups: [
+        {
+          title: `${tools.basicTitle} · Complimentary`,
+          links: tools.basic.filter((t) => t.visible).map((t) => ({ href: t.href, label: t.title })),
+        },
+        {
+          title: `${tools.premiumTitle} · ${priceText(c.catalogue, { item: { price: 0 }, area: 'tools' })}`,
+          links: links(tools.premium, 'tools', false),
+        },
+      ],
+    },
+    '/destiny-reports': { all: 'Compare the reports', groups: [{ links: links(reports.items, 'reports') }] },
+    '/lakshya-reports': {
+      all: 'See all Lakshya Reports',
+      groups: lakshya.groups.map((g) => ({ title: g.title, links: links(g.items, 'lakshya') })),
+    },
+    '/consultation': { all: 'See all consultations', groups: [{ links: links(consultation.items, 'consultation') }] },
+  };
+  for (const [path, menu] of Object.entries(menus)) {
+    menu.groups = menu.groups.filter((g) => g.links.length);
+    // Without entries the header shows a plain link.
+    if (!menu.groups.length) delete menus[path];
+  }
+  return menus;
+}
+const fixedMenus: Record<string, HeaderMenu> = {
   '/transit': {
     all: 'See all planetary transits',
     groups: [
@@ -44,18 +89,6 @@ const menus: Record<string, { all: string; groups: MenuGroup[] }> = {
   '/horoscope': {
     all: 'View all Horoscopes',
     groups: [{ title: 'Horoscope', links: horoscopeLinks }],
-  },
-  '/calculators': {
-    all: 'See all free calculators',
-    groups: calculatorCategories.map((title) => ({
-      title,
-      links: calculatorMenu
-        .filter((c) => c.category === title)
-        .map((c) => ({
-          href: '/calculators/' + c.slug,
-          label: c.title.replace(/ Calculator$/, ''),
-        })),
-    })),
   },
 };
 export function SiteHeader({ c, route }: { c: Content; route: string }) {
@@ -91,6 +124,7 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setMenu(target), target ? 90 : 220);
   };
+  const menus = { ...fixedMenus, ...serviceMenus(c) };
   const links = c.navigation.filter(
     (n) =>
       menuTargets.includes(n.target) ||
@@ -130,7 +164,12 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
             const href =
               n.target === 'services' ? '/services' : n.target.startsWith('/') ? n.target : '/#' + n.target;
             const current =
-              route === href || (items && route.startsWith(n.target + '/')) ? 'page' : undefined;
+              route === href ||
+              (items && route.startsWith(n.target + '/')) ||
+              (n.target === '/astro-tools' && /^\/calculators(\/|$)/.test(route)) ||
+              (route.startsWith('/order/') && items?.groups.some((g) => g.links.some((l) => l.href === route)))
+                ? 'page'
+                : undefined;
             if (!items)
               return (
                 <a key={n.target} href={href} aria-current={current} onClick={close}>

@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   Layers,
   Menu,
+  Package,
   Building2,
   Palette,
   MessageSquare,
@@ -33,6 +34,9 @@ import { api, type Content } from './page';
 import { PagesEditor, PostsEditor, MediaLibrary } from './cms-editor';
 import { HomeSectionEditor } from './section-editor';
 import { AppearanceEditor } from './appearance-editor';
+import { CatalogueEditor } from './catalogue-editor';
+import { OrdersPanel, isOrder } from './orders-panel';
+import { allProducts } from '@/lib/catalogue.mjs';
 export default function Admin() {
   const [authorized, setAuthorized] = useState(false),
     [checking, setChecking] = useState(true),
@@ -73,18 +77,19 @@ export default function Admin() {
       })
       .catch(() => setEnquiryLoaded(false));
   }, [authorized]);
+  async function reloadEnquiries() {
+    setEnquiries(await api('admin/enquiries'));
+    setEnquiryLoaded(true);
+  }
+  const orders = enquiries.filter(isOrder);
+  const messages = enquiries.filter((e) => !isOrder(e));
   function navigate(view: string, group = '') {
     setTab(view);
     setMenuOpen(false);
     setStatus('');
     if (group) setSettings(group);
-    if (view === 'enquiries')
-      api('admin/enquiries')
-        .then((rows) => {
-          setEnquiries(rows);
-          setEnquiryLoaded(true);
-        })
-        .catch((e) => setStatus(e.message));
+    if (['enquiries', 'orders'].includes(view))
+      reloadEnquiries().catch((e) => setStatus(e.message));
   }
   function editSection(id: string) {
     setSection(data.sections.findIndex((s) => s.id === id));
@@ -92,6 +97,8 @@ export default function Admin() {
   }
   const menu = [
     { title: 'Home', view: 'home', icon: LayoutDashboard },
+    { title: 'Packages & prices', view: 'packages', icon: BadgeIndianRupee },
+    { title: 'Orders', view: 'orders', icon: Package },
     { title: 'Pages', view: 'pages', icon: Layers },
     { title: 'Posts / Blog', view: 'posts', icon: BriefcaseBusiness },
     { title: 'Home sections', view: 'content', icon: Layers },
@@ -109,12 +116,7 @@ export default function Admin() {
       icon: BriefcaseBusiness,
     },
     {
-      title: 'Consultation pricing',
-      view: 'content',
-      section: 'pricing',
-      icon: BadgeIndianRupee,
-    },
-    {
+
       title: 'Questions & answers',
       view: 'content',
       section: 'faq',
@@ -157,7 +159,11 @@ export default function Admin() {
                 ? menu.find((m) => m.group === settings)?.title
                 : tab === 'enquiries'
                   ? 'Consultation enquiries'
-                  : 'Account settings';
+                  : tab === 'packages'
+                    ? 'Packages & prices'
+                    : tab === 'orders'
+                      ? 'Orders'
+                      : 'Account settings';
   const groups: Record<string, string[]> = {
     navigation: ['navigation'],
     brand: ['brand', 'founder'],
@@ -256,7 +262,7 @@ export default function Admin() {
                 : id
                   ? data.sections[section]?.id === id
                   : view !== 'content' ||
-                    !['services', 'pricing', 'faq'].includes(
+                    !['services', 'faq'].includes(
                       data.sections[section]?.id,
                     ));
             return (
@@ -383,15 +389,20 @@ export default function Admin() {
                     icon: BriefcaseBusiness,
                   },
                   {
-                    name: 'Consultation plans',
-                    value:
-                      data.sections.find((s) => s.id === 'pricing')?.items
-                        .length || 0,
+                    name: 'Packages on sale',
+                    value: allProducts(data.catalogue).filter((p) => p.item.visible).length,
                     icon: BadgeIndianRupee,
                   },
                   {
+                    name: 'New orders',
+                    value: enquiryLoaded
+                      ? orders.filter((o) => o.data.status === 'New').length
+                      : '—',
+                    icon: Package,
+                  },
+                  {
                     name: 'Enquiries',
-                    value: enquiryLoaded ? enquiries.length : '—',
+                    value: enquiryLoaded ? messages.length : '—',
                     icon: MessageSquare,
                   },
                 ].map(({ name, value, icon: Icon }) => (
@@ -435,11 +446,19 @@ export default function Admin() {
                     action: () => editSection('services'),
                   },
                   {
-                    name: 'Update consultation pricing',
-                    description: 'Plans, prices and included services',
-                    button: 'EDIT PRICING',
+                    name: 'Update packages and prices',
+                    description:
+                      'Astro Tools, Destiny and Lakshya Reports, consultations',
+                    button: 'EDIT PACKAGES',
                     icon: BadgeIndianRupee,
-                    action: () => editSection('pricing'),
+                    action: () => navigate('packages'),
+                  },
+                  {
+                    name: 'Follow up orders',
+                    description: 'Birth details, contact numbers and status',
+                    button: 'VIEW ORDERS',
+                    icon: Package,
+                    action: () => navigate('orders'),
                   },
                   {
                     name: 'Change website images',
@@ -558,6 +577,17 @@ export default function Admin() {
                 navigate={navigate}
               />
             </TabsContent>
+            <TabsContent value="packages">
+              <CatalogueEditor data={data} onChange={update} />
+            </TabsContent>
+            <TabsContent value="orders">
+              <OrdersPanel
+                orders={orders}
+                loaded={enquiryLoaded}
+                reload={reloadEnquiries}
+                setStatus={setStatus}
+              />
+            </TabsContent>
             <TabsContent value="enquiries">
               <div className="editor-panel">
                 <h2>Consultation enquiries</h2>
@@ -570,10 +600,10 @@ export default function Admin() {
                     Enquiries could not be loaded. Select Consultation enquiries
                     to retry.
                   </p>
-                ) : !enquiries.length ? (
+                ) : !messages.length ? (
                   <p>No enquiries yet.</p>
                 ) : (
-                  enquiries.map((e) => (
+                  messages.map((e) => (
                     <article className="enquiry-record" key={e.id}>
                       <div>
                         <h3>{e.data.name}</h3>

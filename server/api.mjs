@@ -2,6 +2,13 @@ import { sendEnquiryMail } from './enquiry-mail.mjs';
 import defaults from '../content/default.json' with { type: 'json' };
 import { upgradeContent, publicContent, validateCMS } from './cms.mjs';
 import { menuTargets } from '../lib/site-menus.mjs';
+import {
+  emailRequired,
+  findProduct,
+  orderStatuses,
+  priceText,
+  readOrderDetails,
+} from '../lib/catalogue.mjs';
 const encoder = new TextEncoder();
 export async function hash(value) {
   return Array.from(
@@ -409,6 +416,73 @@ export async function handleAPI(req, env) {
       }
       return json({ ok: true, id }, 201);
     }
+    if (path === 'orders' && method === 'POST') {
+      await rate(req, env.DB, 'order', 12);
+      const input = await readJson(req);
+      if (input.website) return json({ ok: true });
+      const row = await one(
+        env.DB,
+        'SELECT value FROM content WHERE id=?',
+        'published',
+      );
+      const { catalogue } = publicContent(row ? JSON.parse(row.value) : defaults);
+      const product =
+        typeof input.product === 'string' && findProduct(catalogue, input.product);
+      if (!product)
+        fail('This package is no longer available. Please choose another one.', 404);
+      const text = (key, max = 180) =>
+        typeof input[key] === 'string' ? input[key].trim().slice(0, max) : '';
+      const name = text('name'),
+        phone = text('phone'),
+        email = text('email');
+      if (!name || phone.replace(/\D/g, '').length < 7)
+        fail('Please enter your name and a valid contact number.');
+      if (email ? !/^\S+@\S+\.\S+$/.test(email) : emailRequired(product.area))
+        fail('Please enter a valid email address.');
+      const details = readOrderDetails(product.item, input, fail);
+      if (input.consent !== 'on')
+        fail('Please agree to the use of your details for this request.');
+      const id = crypto.randomUUID();
+      // The name and price come from the published price list, never from the browser.
+      const data = {
+        kind: 'order',
+        reference: 'BD-' + id.slice(0, 8).toUpperCase(),
+        product: product.item.id,
+        category: product.category,
+        service: product.item.title,
+        amount: product.item.price,
+        price: priceText(catalogue, product),
+        status: 'New',
+        note: '',
+        name,
+        phone,
+        email,
+        ...details,
+        question: text('question', 3000),
+        consent: 'on',
+        emailStatus: 'Pending',
+      };
+      await run(
+        env.DB,
+        'INSERT INTO enquiries (id,data,created) VALUES (?,?,?)',
+        id,
+        JSON.stringify(data),
+        Date.now(),
+      );
+      data.emailStatus = await sendEnquiryMail(env, id, data);
+      try {
+        await run(
+          env.DB,
+          'UPDATE enquiries SET data=? WHERE id=?',
+          JSON.stringify(data),
+          id,
+        );
+      } catch {
+        console.error('Could not update order email status');
+      }
+      const { reference, service, category, price } = data;
+      return json({ ok: true, reference, service, category, price }, 201);
+    }
     if (!path.startsWith('admin/')) return json({ error: 'Not found' }, 404);
     const sessionKey = await hash(getToken(req));
     const session = await one(
@@ -476,6 +550,31 @@ export async function handleAPI(req, env) {
       return json(
         rows.results.map((r) => ({ ...r, data: JSON.parse(r.data) })),
       );
+    }
+    if (path === 'admin/orders' && method === 'PUT') {
+      const input = await readJson(req);
+      if (
+        typeof input.id !== 'string' ||
+        typeof input.note !== 'string' ||
+        !orderStatuses.includes(input.status)
+      )
+        fail('Choose a valid order status.');
+      const row = await one(
+        env.DB,
+        'SELECT * FROM enquiries WHERE id=?',
+        input.id,
+      );
+      const data = row && JSON.parse(row.data);
+      if (data?.kind !== 'order') fail('Order not found.', 404);
+      data.status = input.status;
+      data.note = input.note.trim().slice(0, 1000);
+      await run(
+        env.DB,
+        'UPDATE enquiries SET data=? WHERE id=?',
+        JSON.stringify(data),
+        row.id,
+      );
+      return json({ ok: true });
     }
     if (path === 'admin/password' && method === 'PUT') {
       await rate(req, env.DB, 'password', 20);

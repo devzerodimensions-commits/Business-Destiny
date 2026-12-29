@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, ArrowUpRight, LockKeyhole, Printer, Star } from 'lucide-react';
 import { indiaDate, places, rashis } from '@/lib/vedic-astrology.mjs';
 import { calculators, findCalculator } from '@/lib/calculators.mjs';
-import { calculatorCategories } from '@/lib/site-menus.mjs';
+import { calculatorCategories, calculatorImage as imageOf } from '@/lib/site-menus.mjs';
 import { BirthChart, type ChartHouse } from './birth-chart';
 import { CityOptions } from './city-options';
 import { GuidanceNote } from './transit-pages';
@@ -32,7 +32,6 @@ type Result = {
 const list = calculators as unknown as Calculator[];
 
 const textOf = (slug: string) => calculatorTexts[slug as keyof typeof calculatorTexts];
-const imageOf = (slug: string) => `/media/calc/${slug === 'favourable-alphabets-numbers' ? 'letters' : slug}.webp`;
 
 export function CalculatorPages({ path, c }: { path: string; c: Content }) {
   const slug = path.split('/')[2];
@@ -266,7 +265,7 @@ function CalculatorPage({ calculator, c }: { calculator: Calculator; c: Content 
         <div className="wrap">
           <div>
             <p className="calc-crumb">
-              <a href="/calculators">Free Calculators</a> / {calculator.category}
+              <a href="/astro-tools">Astro Tools</a> / {calculator.category}
             </p>
             <h1>{calculator.title}</h1>
             <p>{copy.line}</p>
@@ -375,7 +374,7 @@ function CalculatorPage({ calculator, c }: { calculator: Calculator; c: Content 
       </section>
       <Faqs items={[...copy.faqs, ...sharedFaqs]} />
       <section className="rs-loved">
-        <h2>More Free Calculators</h2>
+        <h2>More Astro Tools</h2>
         <Ornament />
         <CardRow label="calculators">
           {related.map((x) => (

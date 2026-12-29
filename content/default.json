@@ -23,32 +23,28 @@
       "target": "/pages/about-us"
     },
     {
-      "label": "Services",
-      "target": "services"
+      "label": "Astro Tools",
+      "target": "/astro-tools"
     },
     {
-      "label": "Our Expertise",
-      "target": "consultation-preparation"
+      "label": "Destiny Reports",
+      "target": "/destiny-reports"
     },
     {
-      "label": "Consultations",
-      "target": "pricing"
+      "label": "Lakshya Reports",
+      "target": "/lakshya-reports"
+    },
+    {
+      "label": "Consultation",
+      "target": "/consultation"
     },
     {
       "label": "Horoscope",
       "target": "/horoscope"
     },
     {
-      "label": "Free Calculators",
-      "target": "/calculators"
-    },
-    {
       "label": "Transit",
       "target": "/transit"
-    },
-    {
-      "label": "Panchang / Janmakshar",
-      "target": "/panchang-janmakshar"
     },
     {
       "label": "Contact Us",
@@ -105,8 +101,16 @@
             "href": "/#consultation-preparation"
           },
           {
-            "label": "Consultations",
-            "href": "/#pricing"
+            "label": "Destiny Reports",
+            "href": "/destiny-reports"
+          },
+          {
+            "label": "Lakshya Reports",
+            "href": "/lakshya-reports"
+          },
+          {
+            "label": "Consultation",
+            "href": "/consultation"
           },
           {
             "label": "Contact Us",
@@ -122,8 +126,8 @@
             "href": "/horoscope"
           },
           {
-            "label": "Free Calculators",
-            "href": "/calculators"
+            "label": "Astro Tools",
+            "href": "/astro-tools"
           },
           {
             "label": "Transit",
@@ -316,6 +320,18 @@
       "eyebrow": "",
       "id": "industries",
       "title": "INDUSTRIES WE SERVE"
+    },
+    {
+      "visible": true,
+      "body": "",
+      "image": "",
+      "imageAlt": "",
+      "items": [],
+      "highlight": "Go as deep as you need.",
+      "description": "Free tools, personal reports or a conversation with Tejas Parikh.",
+      "eyebrow": "TOOLS, REPORTS & CONSULTATIONS",
+      "id": "packages",
+      "title": "Choose where to begin."
     },
     {
       "visible": true,
@@ -625,7 +641,7 @@
       ]
     },
     {
-      "visible": true,
+      "visible": false,
       "body": "Final scope, fees and availability are confirmed with you before booking. No payment is collected here.",
       "image": "",
       "imageAlt": "",
@@ -4326,5 +4342,678 @@
   "businessServicePagesRevision": 1,
   "requestedChangesRevision": 1,
   "gujaratiToolsRevision": 1,
-  "clientChangesRevision": 3
+  "clientChangesRevision": 3,
+  "catalogue": {
+    "tools": {
+      "title": "Astro Tools",
+      "description": "Start with twelve complimentary tools, then go deeper with a premium analysis of the question that matters.",
+      "note": "Premium tool fees vary by calculation. Your exact fee is confirmed before you pay.",
+      "basicTitle": "Basic Access",
+      "basicNote": "Instant results on your screen. No sign-up needed.",
+      "premiumTitle": "Premium Access",
+      "premiumNote": "A closer study of one subject, prepared from your own details.",
+      "premiumMin": 49,
+      "premiumMax": 199,
+      "showMore": true,
+      "basic": [
+        {
+          "id": "birth-kundli",
+          "title": "Birth Kundli",
+          "description": "Your birth chart, planets and current dasha.",
+          "href": "/calculators/kundli",
+          "visible": true
+        },
+        {
+          "id": "moon-sign",
+          "title": "Moon Sign",
+          "description": "The Rashi used for Vedic horoscopes.",
+          "href": "/calculators/moon-sign",
+          "visible": true
+        },
+        {
+          "id": "sun-sign",
+          "title": "Sun Sign",
+          "description": "Your Vedic Sun sign, with the Western one beside it.",
+          "href": "/calculators/sun-sign",
+          "visible": true
+        },
+        {
+          "id": "ascendant",
+          "title": "Ascendant (Lagna)",
+          "description": "The sign that was rising when you were born.",
+          "href": "/calculators/ascendant",
+          "visible": true
+        },
+        {
+          "id": "birth-nakshatra",
+          "title": "Birth Nakshatra",
+          "description": "Your birth star, pada and name syllables.",
+          "href": "/calculators/nakshatra",
+          "visible": true
+        },
+        {
+          "id": "mulank",
+          "title": "Mulank",
+          "description": "Your root number, from the day of birth.",
+          "href": "/calculators/mulank",
+          "visible": true
+        },
+        {
+          "id": "bhagyank",
+          "title": "Bhagyank",
+          "description": "Your destiny number, from the full date.",
+          "href": "/calculators/destiny-number",
+          "visible": true
+        },
+        {
+          "id": "lucky-colour",
+          "title": "Lucky Colour",
+          "description": "Colours that suit your birth number.",
+          "href": "/calculators/lucky-colours",
+          "visible": true
+        },
+        {
+          "id": "lucky-number",
+          "title": "Lucky Number",
+          "description": "Numbers and dates that support you.",
+          "href": "/calculators/lucky-number",
+          "visible": true
+        },
+        {
+          "id": "mangal-dosha",
+          "title": "Mangal Dosha",
+          "description": "Mars checked from Lagna, Moon and Venus.",
+          "href": "/calculators/mangal-dosha",
+          "visible": true
+        },
+        {
+          "id": "basic-matching",
+          "title": "Basic Matching",
+          "description": "Guna Milan out of 36 for two charts.",
+          "href": "/calculators/kundli-matching",
+          "visible": true
+        },
+        {
+          "id": "daily-panchang",
+          "title": "Daily Panchang",
+          "description": "Tithi, Nakshatra, Choghadiya and timings.",
+          "href": "/panchang-janmakshar#panchang",
+          "visible": true
+        }
+      ],
+      "premium": [
+        {
+          "id": "detailed-kundli",
+          "title": "Detailed Kundli",
+          "description": "Your chart explained house by house, with planetary strengths.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "career-analysis",
+          "title": "Career Analysis",
+          "description": "Suitable fields, working style and supportive periods.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "business-analysis",
+          "title": "Business Analysis",
+          "description": "Your chart read for enterprise, risk and growth.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth",
+            "business"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "wealth-analysis",
+          "title": "Wealth Analysis",
+          "description": "Income, savings and the houses linked to money.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "marriage-analysis",
+          "title": "Marriage Analysis",
+          "description": "Partnership, timing and the seventh house.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "detailed-matching",
+          "title": "Detailed Matching",
+          "description": "Two complete charts compared, beyond Guna Milan.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth",
+            "partner"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "business-name",
+          "title": "Business Name",
+          "description": "Name numbers and letters that suit you and your trade.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth",
+            "business"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "dasha-analysis",
+          "title": "Dasha Analysis",
+          "description": "Your current and coming planetary periods explained.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "personal-remedies",
+          "title": "Personal Remedies",
+          "description": "Simple traditional remedies chosen from your chart.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "muhurat-selection",
+          "title": "Muhurat Selection",
+          "description": "Supportive dates and times for your occasion.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth",
+            "event"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "annual-outlook",
+          "title": "Annual Outlook",
+          "description": "The themes of your next twelve months.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "advanced-numerology",
+          "title": "Advanced Numerology",
+          "description": "Birth, destiny and name numbers read together.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 0,
+          "duration": "",
+          "includes": "",
+          "features": ""
+        }
+      ]
+    },
+    "reports": {
+      "title": "Destiny Reports",
+      "description": "Personalised PDF reports in three depths. Each one includes everything in the report before it.",
+      "note": "Reports offer traditional interpretive guidance. They do not guarantee an outcome.",
+      "items": [
+        {
+          "id": "destiny-insight",
+          "title": "Destiny Insight",
+          "description": "A clear first reading of who you are and where you stand.",
+          "price": 499,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 20,
+          "duration": "",
+          "includes": "",
+          "features": "Birth chart & planetary positions\nNakshatra & personality\nStrengths and weaknesses\nYogas and doshas\nNumerology & lucky elements\nCareer and wealth overview\nPersonalised remedies\nPersonal summary"
+        },
+        {
+          "id": "destiny-roadmap",
+          "title": "Destiny Roadmap",
+          "description": "The main areas of life, with the periods ahead laid out.",
+          "price": 999,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth"
+          ],
+          "pages": 40,
+          "duration": "",
+          "includes": "Everything in Insight, plus",
+          "features": "12 houses & Navamsha\nBhava Chalit chart\nCareer and job vs business\nMarriage, family & property\nVehicles and overseas prospects\nMahadasha & Antardasha\n5-year outlook and action plan"
+        },
+        {
+          "id": "destiny-signature",
+          "title": "Destiny Signature",
+          "description": "Our most complete study, for owners and long-term plans.",
+          "price": 1999,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth",
+            "business"
+          ],
+          "pages": 80,
+          "duration": "",
+          "includes": "Everything in Roadmap, plus",
+          "features": "Divisional charts & KP astrology\nShadbala & Bhavabala\nAshtakavarga & sub lords\nIndustry selection & growth\nPartnership & business names\nIndustrial Vastu guidance\n10-year outlook\n15-minute consultation"
+        }
+      ]
+    },
+    "lakshya": {
+      "title": "Lakshya Reports",
+      "description": "One subject, studied properly. Choose the question you want answered and receive a specialised PDF report.",
+      "note": "A + sign shows a starting price. Detailed Vastu needs a site plan, and partnership reports need the partner’s birth details.",
+      "groups": [
+        {
+          "title": "Personal Life",
+          "items": [
+            {
+              "id": "lakshya-marriage",
+              "title": "Marriage",
+              "description": "Partnership, timing and harmony.",
+              "price": 499,
+              "from": false,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            },
+            {
+              "id": "lakshya-education",
+              "title": "Education",
+              "description": "Aptitude, subjects and study periods.",
+              "price": 499,
+              "from": false,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            },
+            {
+              "id": "lakshya-family",
+              "title": "Family",
+              "description": "Home life, children and relationships.",
+              "price": 499,
+              "from": false,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            }
+          ]
+        },
+        {
+          "title": "Professional Life",
+          "items": [
+            {
+              "id": "lakshya-career",
+              "title": "Career",
+              "description": "Direction, role changes and timing.",
+              "price": 499,
+              "from": false,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            },
+            {
+              "id": "lakshya-wealth",
+              "title": "Wealth",
+              "description": "Earning, saving and property.",
+              "price": 499,
+              "from": false,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            },
+            {
+              "id": "lakshya-overseas",
+              "title": "Overseas",
+              "description": "Study, work or settlement abroad.",
+              "price": 499,
+              "from": false,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            }
+          ]
+        },
+        {
+          "title": "Business & Industry",
+          "items": [
+            {
+              "id": "lakshya-business",
+              "title": "Business",
+              "description": "Industry fit, growth and expansion.",
+              "price": 999,
+              "from": false,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth",
+                "business"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            },
+            {
+              "id": "lakshya-partnership",
+              "title": "Partnership",
+              "description": "Two charts compared for working together.",
+              "price": 999,
+              "from": false,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth",
+                "partner",
+                "business"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            },
+            {
+              "id": "lakshya-numerology",
+              "title": "Numerology",
+              "description": "Names, numbers and brand choices.",
+              "price": 499,
+              "from": false,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            }
+          ]
+        },
+        {
+          "title": "Vastu & Muhurat",
+          "items": [
+            {
+              "id": "lakshya-home-vastu",
+              "title": "Home Vastu",
+              "description": "Room-by-room directions from your plan.",
+              "price": 1499,
+              "from": true,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "site"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            },
+            {
+              "id": "lakshya-industrial-vastu",
+              "title": "Industrial Vastu",
+              "description": "Factory layout, machinery and zones.",
+              "price": 2999,
+              "from": true,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "site",
+                "business"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            },
+            {
+              "id": "lakshya-muhurat",
+              "title": "Muhurat",
+              "description": "A shortlist of dates and times.",
+              "price": 499,
+              "from": true,
+              "visible": true,
+              "featured": false,
+              "needs": [
+                "birth",
+                "event"
+              ],
+              "pages": 0,
+              "duration": "",
+              "includes": "",
+              "features": ""
+            }
+          ]
+        }
+      ]
+    },
+    "consultation": {
+      "title": "Personal Consultation",
+      "description": "Speak one to one with Tejas Parikh. Choose the time your question deserves.",
+      "note": "Appointment times and site visits are confirmed with you before any payment.",
+      "items": [
+        {
+          "id": "consultation-express",
+          "title": "Express",
+          "description": "One clear question, answered directly.",
+          "price": 4990,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth",
+            "schedule"
+          ],
+          "pages": 0,
+          "duration": "15 minutes",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "consultation-personal",
+          "title": "Personal",
+          "description": "Your chart and a few related questions.",
+          "price": 9990,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth",
+            "schedule"
+          ],
+          "pages": 0,
+          "duration": "30 minutes",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "consultation-detailed",
+          "title": "Detailed",
+          "description": "A full discussion of your life and plans.",
+          "price": 19990,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth",
+            "schedule"
+          ],
+          "pages": 0,
+          "duration": "60 minutes",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "consultation-business",
+          "title": "Business",
+          "description": "For founders and owners with decisions to make.",
+          "price": 29990,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "birth",
+            "business",
+            "schedule"
+          ],
+          "pages": 0,
+          "duration": "60 minutes",
+          "includes": "",
+          "features": ""
+        },
+        {
+          "id": "consultation-industrial-vastu",
+          "title": "Industrial Vastu",
+          "description": "A visit to your factory, plant or site.",
+          "price": 0,
+          "from": false,
+          "visible": true,
+          "featured": false,
+          "needs": [
+            "site",
+            "business",
+            "schedule"
+          ],
+          "pages": 0,
+          "duration": "Site visit",
+          "includes": "",
+          "features": ""
+        }
+      ]
+    }
+  },
+  "catalogueRevision": 1
 }

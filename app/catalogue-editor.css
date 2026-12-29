@@ -1,0 +1,55 @@
+/* Admin: Packages & prices, and Orders. Colours follow .admin-light. */
+.cat h3 { margin: 34px 0 6px; font-size: 20px; }
+.cat > p { max-width: 80ch; }
+.cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+.cat-tabs button { min-height: 42px; padding: 8px 16px; border: 1px solid #c9d1da; border-radius: 6px; background: #fff; color: #14273f; font-weight: 600; font-size: 15px; }
+.cat-tabs button[aria-pressed='true'] { background: #14273f; border-color: #14273f; color: #fff; }
+.cat-list { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+.cat-list li { border: 1px solid #d5dbe2; border-radius: 8px; background: #fff; }
+.cat-list li.is-hidden { background: #f4f5f7; }
+.cat-row { display: flex; align-items: center; gap: 4px; padding-right: 8px; }
+.cat-name { flex: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; min-height: 52px; padding: 10px 16px; border: 0; background: none; color: #14273f; text-align: left; }
+.cat-name strong { flex: 1 1 180px; font-weight: 700; font-size: 16px; }
+.cat-name span { font-weight: 600; color: #6f4f16; }
+.cat-name em { padding: 1px 9px; border-radius: 4px; background: #dfe3e8; font: 600 13px/1.6 'DM Sans', sans-serif; letter-spacing: 0; color: #3f4a58; }
+.cat-name b { min-width: 44px; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.cat-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 6px; background: none; color: #14273f; }
+.cat-icon:hover:not(:disabled) { background: #eef1f4; }
+.cat-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 16px; }
+.cat-list .cat-fields { border-top: 1px solid #e4e8ec; }
+.cat-group > .cat-fields, .cat-range { padding: 14px 0 0; max-width: 620px; }
+.cat-group { margin-top: 26px; padding-top: 12px; border-top: 1px solid #d5dbe2; }
+.cat label { margin: 0; font-size: 14.5px; font-weight: 600; }
+.cat label.wide, .cat-fields fieldset, .cat-fields > .cat-check { grid-column: 1 / -1; }
+.cat :is(input:not([type='checkbox']), textarea, select) { display: block; width: 100%; min-height: 44px; margin-top: 5px; padding: 9px 12px; border: 1px solid #b9c2cc; border-radius: 6px; background: #fff; color: #14273f; font-size: 15.5px; font-weight: 400; line-height: 1.5; }
+.cat textarea { resize: vertical; }
+.cat label > small, .cat-amount > small { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 400; }
+.cat-amount > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.cat-amount > div button { min-height: 36px; padding: 4px 12px; border: 1px solid #b9c2cc; border-radius: 6px; background: #fff; color: #14273f; font-size: 14.5px; font-weight: 600; }
+.cat-amount > div button[aria-pressed='true'] { background: #14273f; border-color: #14273f; color: #fff; }
+.cat-fields fieldset { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin: 0; padding: 0; border: 0; }
+.cat-fields legend { margin-bottom: 6px; font-size: 14.5px; font-weight: 600; color: #14273f; }
+.cat .cat-check { display: flex; align-items: center; gap: 10px; min-height: 32px; font-weight: 500; }
+.cat-check input { width: 18px; height: 18px; margin: 0; accent-color: #14273f; }
+.cat-remove { justify-self: start; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; border: 1px solid #d9b3ae; border-radius: 6px; background: #fff; color: #9c2a1c; font-size: 14.5px; font-weight: 600; }
+.cat-open { display: inline-flex; align-items: center; gap: 6px; margin: 0 16px 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+.cat-order { margin-top: 16px; padding: 20px 22px; border: 1px solid #d5dbe2; border-radius: 8px; background: #fff; }
+.cat-order header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; }
+.cat-order header h3 { margin: 0; }
+.cat-order header > div:last-child { text-align: right; }
+.cat-order header strong { font-size: 19px; }
+.cat-order small { display: block; font-size: 14px; }
+.cat-client { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0; font-size: 16px; }
+.cat-client a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.cat-order dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px 22px; margin: 0; padding: 14px 0; border-top: 1px solid #e4e8ec; }
+.cat-order dt { font-size: 13.5px; color: #5d6570; }
+.cat-order dd { margin: 0; font-size: 15.5px; color: #14273f; overflow-wrap: anywhere; }
+.cat-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding-top: 14px; border-top: 1px solid #e4e8ec; }
+.cat-actions label:nth-child(2) { flex: 1 1 220px; }
+.cat-actions .button { min-height: 44px; }
+@media (max-width: 720px) {
+  .cat-fields { grid-template-columns: minmax(0, 1fr); }
+  .cat-fields fieldset { grid-template-columns: 1fr 1fr; }
+  .cat-order header > div:last-child { text-align: left; }
+}

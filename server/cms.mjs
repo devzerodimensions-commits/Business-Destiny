@@ -1,5 +1,6 @@
 import defaults from '../content/default.json' with { type: 'json' };
 import { menuTargets } from '../lib/site-menus.mjs';
+import { cataloguePaths, publicCatalogue, validateCatalogue } from '../lib/catalogue.mjs';
 import originalServicePages from '../content/service-pages-original.json' with { type: 'json' };
 const gujarati = /[\u0A80-\u0AFF]/;
 const recolour = {
@@ -125,6 +126,61 @@ function applyClientChanges(c) {
       ),
     })),
   });
+}
+const starterPlans = ['Focused clarity', 'Business consultation', 'Vastu consultation'];
+// These left the header to make room for the service map. A link the owner renamed stays.
+const starterLinks = {
+  services: 'Services',
+  'consultation-preparation': 'Our Expertise',
+  '/panchang-janmakshar': 'Panchang / Janmakshar',
+};
+/** Adds the service map: four menu entries, the homepage overview and the price list.
+ *  Runs once per saved website; later edits by the owner are kept. */
+function addCatalogue(c) {
+  const next = {
+    ...c,
+    catalogue: c.catalogue ?? structuredClone(defaults.catalogue),
+    catalogueRevision: 1,
+  };
+  if (c.catalogueRevision) return next;
+  const replaced = ['/calculators', 'pricing', ...cataloguePaths];
+  const navigation = c.navigation.filter(
+    (n) => !replaced.includes(n.target) && starterLinks[n.target] !== n.label,
+  );
+  const before = navigation.findIndex((n) => ['/horoscope', '/transit', 'contact'].includes(n.target));
+  navigation.splice(
+    before < 0 ? navigation.length : before,
+    0,
+    ...structuredClone(defaults.navigation.filter((n) => cataloguePaths.includes(n.target))),
+  );
+  // The three starter plans give way to the new consultations; edited plans stay visible.
+  const sections = c.sections.map((s) =>
+    s.id === 'pricing' && s.items.every((i) => starterPlans.includes(i.title) && !i.price)
+      ? { ...s, visible: false }
+      : s,
+  );
+  if (!sections.some((s) => s.id === 'packages') && sections.length < 30) {
+    const after = ['industries', 'hero'].map((id) => sections.findIndex((s) => s.id === id)).find((i) => i >= 0) ?? -1;
+    sections.splice(after + 1, 0, structuredClone(defaults.sections.find((s) => s.id === 'packages')));
+  }
+  const pages = defaults.footer.columns[0].links.filter((l) => cataloguePaths.includes(l.href));
+  const relink = (l) => {
+    if (l.href === '/#pricing') return structuredClone(pages);
+    if (l.href !== '/calculators') return [l];
+    return [{ label: l.label === 'Free Calculators' ? 'Astro Tools' : l.label, href: '/astro-tools' }];
+  };
+  return {
+    ...next,
+    navigation: navigation.slice(0, 14),
+    sections,
+    footer: {
+      ...c.footer,
+      columns: c.footer.columns.map((column) => ({
+        ...column,
+        links: column.links.flatMap(relink).slice(0, 15),
+      })),
+    },
+  };
 }
 // Extend older saved websites without overwriting their existing content.
 export function upgradeContent(content) {
@@ -351,7 +407,7 @@ export function upgradeContent(content) {
       else navigation.push(link);
     }
   }
-  return applyClientChanges({
+  return addCatalogue(applyClientChanges({
     ...updated,
     requestedChangesRevision: 1,
     gujaratiToolsRevision: 1,
@@ -399,7 +455,7 @@ export function upgradeContent(content) {
           }
         : {}),
     },
-  });
+  }));
 }
 export function publicContent(content) {
   const c = upgradeContent(content);
@@ -427,10 +483,12 @@ export function publicContent(content) {
       })),
     },
     posts: c.posts.filter((p) => p.published),
+    catalogue: publicCatalogue(c.catalogue),
     media: [],
   };
 }
 export function validateCMS(c, fail) {
+  validateCatalogue(c.catalogue, fail);
   const chakra = c.chakra;
   if (
     !chakra ||
