@@ -183,12 +183,9 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
         ? 'Our Services'
         : route === '/panchang-janmakshar' ? 'Panchang & Janmakshar'
         : isCatalogueRoute(route)
-          ? {
-              '/astro-tools': c.catalogue.tools.title,
-              '/destiny-reports': c.catalogue.reports.title,
-              '/lakshya-reports': c.catalogue.lakshya.title,
-              '/consultation': c.catalogue.consultation.title,
-            }[route] || findProduct(c.catalogue, route.split('/')[2])?.item.title || 'Order'
+          ? route.startsWith('/order/')
+            ? findProduct(c.catalogue, route.split('/')[2])?.item.title || 'Order'
+            : 'Packages'
         : isMenuRoute(route) ? menuTitle(route)
         : page?.title || 'Business Astrology & Vastu') +
       ' | ' +
@@ -265,7 +262,7 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
           </section>
         ) : route === '/panchang-janmakshar' ? (
           <Suspense fallback={<p className="wrap page-loading" role="status">Preparing your Panchang…</p>}><PanchangTools /></Suspense>
-        ) : isCatalogueRoute(route) || route === '/calculators' ? (
+        ) : isCatalogueRoute(route) ? (
           <Suspense fallback={<p className="wrap page-loading" role="status">Loading…</p>}><PackagePages path={route} c={c} preview={preview} /></Suspense>
         ) : isMenuRoute(route) ? (
           <Suspense fallback={<p className="wrap page-loading" role="status">Reading the planets…</p>}><ExplorePages path={route} c={c} /></Suspense>

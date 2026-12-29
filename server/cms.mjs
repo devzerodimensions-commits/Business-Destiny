@@ -1,6 +1,6 @@
 import defaults from '../content/default.json' with { type: 'json' };
 import { menuTargets } from '../lib/site-menus.mjs';
-import { cataloguePaths, publicCatalogue, validateCatalogue } from '../lib/catalogue.mjs';
+import { earlierPaths, packagesPath, publicCatalogue, validateCatalogue } from '../lib/catalogue.mjs';
 import originalServicePages from '../content/service-pages-original.json' with { type: 'json' };
 const gujarati = /[\u0A80-\u0AFF]/;
 const recolour = {
@@ -128,50 +128,53 @@ function applyClientChanges(c) {
   });
 }
 const starterPlans = ['Focused clarity', 'Business consultation', 'Vastu consultation'];
-// These left the header to make room for the service map. A link the owner renamed stays.
-const starterLinks = {
-  services: 'Services',
-  'consultation-preparation': 'Our Expertise',
-  '/panchang-janmakshar': 'Panchang / Janmakshar',
-};
-/** Adds the service map: four menu entries, the homepage overview and the price list.
+/** Puts missing starter links back in their usual place and leaves the others alone. */
+function withStarterLinks(navigation, targets) {
+  const next = [...navigation];
+  defaults.navigation.forEach((link, i) => {
+    if (!targets.includes(link.target) || next.some((n) => n.target === link.target) || next.length >= 14) return;
+    const earlier = defaults.navigation.slice(0, i).map((n) => n.target);
+    const after = next.findLastIndex((n) => earlier.includes(n.target));
+    next.splice(after + 1, 0, structuredClone(link));
+  });
+  return next;
+}
+/** Adds the price list, one Packages link and the homepage overview.
+ *  Revision 1 replaced most of the header with four links; revision 2 undoes that.
  *  Runs once per saved website; later edits by the owner are kept. */
 function addCatalogue(c) {
   const next = {
     ...c,
     catalogue: c.catalogue ?? structuredClone(defaults.catalogue),
-    catalogueRevision: 1,
+    catalogueRevision: 2,
   };
-  if (c.catalogueRevision) return next;
-  const replaced = ['/calculators', 'pricing', ...cataloguePaths];
-  const navigation = c.navigation.filter(
-    (n) => !replaced.includes(n.target) && starterLinks[n.target] !== n.label,
+  if (c.catalogueRevision >= 2) return next;
+  const undo = c.catalogueRevision === 1;
+  const navigation = withStarterLinks(
+    c.navigation.filter((n) => !earlierPaths.includes(n.target)),
+    undo ? defaults.navigation.map((n) => n.target) : [packagesPath],
   );
-  const before = navigation.findIndex((n) => ['/horoscope', '/transit', 'contact'].includes(n.target));
-  navigation.splice(
-    before < 0 ? navigation.length : before,
-    0,
-    ...structuredClone(defaults.navigation.filter((n) => cataloguePaths.includes(n.target))),
-  );
-  // The three starter plans give way to the new consultations; edited plans stay visible.
   const sections = c.sections.map((s) =>
-    s.id === 'pricing' && s.items.every((i) => starterPlans.includes(i.title) && !i.price)
-      ? { ...s, visible: false }
+    undo && s.id === 'pricing' && s.items.every((i) => starterPlans.includes(i.title) && !i.price)
+      ? { ...s, visible: true }
       : s,
   );
-  if (!sections.some((s) => s.id === 'packages') && sections.length < 30) {
+  if (!undo && !sections.some((s) => s.id === 'packages') && sections.length < 30) {
     const after = ['industries', 'hero'].map((id) => sections.findIndex((s) => s.id === id)).find((i) => i >= 0) ?? -1;
     sections.splice(after + 1, 0, structuredClone(defaults.sections.find((s) => s.id === 'packages')));
   }
-  const pages = defaults.footer.columns[0].links.filter((l) => cataloguePaths.includes(l.href));
+  const packages = { label: 'Packages', href: packagesPath };
+  const plans = { label: 'Consultations', href: '/#pricing' };
   const relink = (l) => {
-    if (l.href === '/#pricing') return structuredClone(pages);
-    if (l.href !== '/calculators') return [l];
-    return [{ label: l.label === 'Free Calculators' ? 'Astro Tools' : l.label, href: '/astro-tools' }];
+    if (undo && l.href === '/destiny-reports') return [plans, packages];
+    if (undo && earlierPaths.slice(2).includes(l.href)) return [];
+    if (undo && l.href === '/astro-tools')
+      return [{ label: l.label === 'Astro Tools' ? 'Free Calculators' : l.label, href: '/calculators' }];
+    return !undo && l.href === '/#pricing' ? [l, packages] : [l];
   };
   return {
     ...next,
-    navigation: navigation.slice(0, 14),
+    navigation,
     sections,
     footer: {
       ...c.footer,

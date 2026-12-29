@@ -6,10 +6,10 @@ import './catalogue-editor.css';
 
 type Area = keyof Catalogue;
 const areas: [Area, string, string][] = [
-  ['tools', 'Astro Tools', '/astro-tools'],
-  ['reports', 'Destiny Reports', '/destiny-reports'],
-  ['lakshya', 'Lakshya Reports', '/lakshya-reports'],
-  ['consultation', 'Consultation', '/consultation'],
+  ['tools', 'Astro Tools', 'astro-tools'],
+  ['reports', 'Destiny Reports', 'destiny-reports'],
+  ['lakshya', 'Lakshya Reports', 'lakshya-reports'],
+  ['consultation', 'Consultation', 'consultation'],
 ];
 const newId = (prefix: string) => prefix + '-' + crypto.randomUUID().slice(0, 8);
 const newProduct = (prefix: string, needs: string[]): Product => ({
@@ -49,8 +49,8 @@ export function CatalogueEditor({ data, onChange }: { data: Content; onChange: (
     <div className="editor-panel cat">
       <h2>Packages &amp; prices</h2>
       <p>
-        These lists control the four service pages, their menus, the homepage overview and the order forms. Save a draft
-        to preview, or publish to update the website.
+        These lists control the Packages page, the homepage overview and the order forms. Save a draft to preview, or
+        publish to update the website.
       </p>
       <div className="cat-tabs" role="group" aria-label="Service area">
         {areas.map(([key, name]) => (
@@ -74,7 +74,7 @@ export function CatalogueEditor({ data, onChange }: { data: Content; onChange: (
           )}
           {text('Note at the bottom', 'note', 2)}
         </div>
-        <a className="cat-open" href={page[2] + '?preview=1'} target="_blank" rel="noreferrer">
+        <a className="cat-open" href={'/packages?preview=1#' + page[2]} target="_blank" rel="noreferrer">
           Open this page with the saved draft <ArrowUpRight size={15} />
         </a>
       </details>
@@ -106,7 +106,7 @@ export function CatalogueEditor({ data, onChange }: { data: Content; onChange: (
               </>
             )}
           </ItemList>
-          <Check label="Also list the smaller free calculators under these" checked={catalogue.tools.showMore} onChange={(showMore) => set('tools', { showMore })} />
+          <Check label="Show a link to all free calculators under these" checked={catalogue.tools.showMore} onChange={(showMore) => set('tools', { showMore })} />
         </>
       )}
       {area === 'reports' && (

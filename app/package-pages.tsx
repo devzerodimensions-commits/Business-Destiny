@@ -4,81 +4,101 @@ import { ArrowRight, ArrowUpRight, Check, Clock, FileText, LockKeyhole, MapPin }
 import { api, type Content, type Product } from './page';
 import { Ornament } from './reading-parts';
 import { emailRequired, findProduct, orderNeeds, priceText } from '@/lib/catalogue.mjs';
-import { calculatorCategories, calculatorImage, calculatorMenu } from '@/lib/site-menus.mjs';
+import { calculatorImage } from '@/lib/site-menus.mjs';
 import './packages.css';
 
+/** /packages shows every service on one page; /order/<id> is the request form.
+ *  Links to the earlier separate pages open the matching part of /packages. */
 export default function PackagePages({ path, c, preview }: { path: string; c: Content; preview: boolean }) {
   const [, area, id] = path.split('/');
   return (
     <div className="rs pk">
       {area === 'order' ? (
         <OrderPage key={id} id={id} c={c} preview={preview} />
-      ) : area === 'destiny-reports' ? (
-        <DestinyReports c={c} preview={preview} />
-      ) : area === 'lakshya-reports' ? (
-        <LakshyaReports c={c} preview={preview} />
-      ) : area === 'consultation' ? (
-        <Consultation c={c} preview={preview} />
       ) : (
-        <AstroTools c={c} preview={preview} />
+        <Packages start={area === 'packages' ? '' : area} c={c} preview={preview} />
       )}
     </div>
   );
 }
-const visible = <T extends { visible: boolean }>(items: T[]) => items.filter((i) => i.visible);
-const orderHref = (item: Product, preview: boolean) => '/order/' + item.id + (preview ? '?preview=1' : '');
-function Banner({ title, text }: { title: string; text: string }) {
+function Packages({ start, c, preview }: { start: string; c: Content; preview: boolean }) {
+  const { tools, reports, lakshya, consultation } = c.catalogue;
+  const parts = [
+    { id: 'astro-tools', copy: tools, shown: visible<{ visible: boolean }>([...tools.basic, ...tools.premium]).length, body: <AstroTools c={c} preview={preview} /> },
+    { id: 'destiny-reports', copy: reports, shown: visible(reports.items).length, body: <DestinyReports c={c} preview={preview} /> },
+    { id: 'lakshya-reports', copy: lakshya, shown: visible(lakshya.groups.flatMap((g) => g.items)).length, body: <LakshyaReports c={c} preview={preview} /> },
+    { id: 'consultation', copy: consultation, shown: visible(consultation.items).length, body: <Consultation c={c} preview={preview} /> },
+  ].filter((part) => part.shown);
+  useEffect(() => {
+    // This page arrives after the browser has already looked for the #part.
+    const target = start || decodeURIComponent(location.hash.slice(1));
+    if (start) history.replaceState(null, '', '/packages' + location.search + '#' + start);
+    if (target) document.getElementById(target)?.scrollIntoView({ behavior: 'instant' });
+  }, [start]);
   return (
-    <header className="rs-banner centred pk-banner">
-      <div className="wrap">
-        <h1>{title}</h1>
-        <p>{text}</p>
-      </div>
-    </header>
+    <>
+      <header className="rs-banner centred pk-banner">
+        <div className="wrap">
+          <h1>Packages</h1>
+          <p>Free tools, personal reports and consultations with {c.founder.name}, with every price in one place.</p>
+        </div>
+      </header>
+      <nav className="pk-jump" aria-label="Packages on this page">
+        <div className="wrap">
+          {parts.map((part) => (
+            <a key={part.id} href={'#' + part.id}>{part.copy.title}</a>
+          ))}
+        </div>
+      </nav>
+      {parts.map((part) => (
+        <section key={part.id} id={part.id} className="pk-part">
+          <div className="wrap pk-title">
+            <h2>{part.copy.title}</h2>
+            <Ornament />
+            <p>{part.copy.description}</p>
+          </div>
+          {part.body}
+          {part.copy.note && <p className="wrap pk-note">{part.copy.note}</p>}
+        </section>
+      ))}
+      <section className="pk-steps">
+        <div className="wrap">
+          <h2>How it works</h2>
+          <Ornament />
+          <ol>
+            {steps.map(([title, text]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    </>
   );
 }
+const steps = [
+  ['Send your details', 'Choose a package and fill in one short form. No payment is taken on this website.'],
+  ['We confirm with you', 'We contact you to agree the details, the appointment if there is one, the fee and how to pay.'],
+  ['Receive your report or call', 'Your PDF is sent to your email, or we speak at the time we agreed.'],
+];
+const visible = <T extends { visible: boolean }>(items: T[]) => items.filter((i) => i.visible);
+const orderHref = (item: Product, preview: boolean) => '/order/' + item.id + (preview ? '?preview=1' : '');
 function Price({ c, item, area }: { c: Content; item: Product; area: string }) {
   return <span className="pk-price">{priceText(c.catalogue, { item, area })}</span>;
 }
-function Steps({ steps, note }: { steps: string[][]; note?: string }) {
-  return (
-    <section className="pk-steps">
-      <div className="wrap">
-        <h2>How it works</h2>
-        <Ornament />
-        <ol>
-          {steps.map(([title, text]) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
-        {note && <p className="pk-note">{note}</p>}
-      </div>
-    </section>
-  );
-}
-const reportSteps = [
-  ['Send your details', 'Choose a report and fill in one short form. No payment is taken on this website.'],
-  ['We confirm with you', 'We call or message you to check the details, the fee and how to pay.'],
-  ['Receive your PDF', 'Your report is prepared from your own chart and sent to your email.'],
-];
-
 function AstroTools({ c, preview }: { c: Content; preview: boolean }) {
   const { tools } = c.catalogue;
   const basic = visible(tools.basic);
   const premium = visible(tools.premium);
-  const used = new Set(basic.map((t) => t.href));
-  const more = calculatorMenu.filter((x) => !used.has('/calculators/' + x.slug));
   return (
     <>
-      <Banner title={tools.title} text={tools.description} />
       {basic.length > 0 && (
-        <section className="pk-section" id="basic">
+        <div className="pk-basic">
           <div className="wrap">
             <div className="pk-heading">
-              <h2>{tools.basicTitle}</h2>
+              <h3>{tools.basicTitle}</h3>
               <span className="pk-tag">Complimentary</span>
               <p>{tools.basicNote}</p>
             </div>
@@ -106,14 +126,20 @@ function AstroTools({ c, preview }: { c: Content; preview: boolean }) {
                 );
               })}
             </ul>
+            {tools.showMore && (
+              <a className="rs-button plain" href="/calculators">
+                See all free calculators
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            )}
           </div>
-        </section>
+        </div>
       )}
       {premium.length > 0 && (
-        <section className="pk-section pk-dark" id="premium">
+        <div className="pk-dark">
           <div className="wrap">
             <div className="pk-heading">
-              <h2>{tools.premiumTitle}</h2>
+              <h3>{tools.premiumTitle}</h3>
               <span className="pk-tag">{priceText(c.catalogue, { item: { price: 0 }, area: 'tools' })}</span>
               <p>{tools.premiumNote}</p>
             </div>
@@ -134,36 +160,8 @@ function AstroTools({ c, preview }: { c: Content; preview: boolean }) {
                 </li>
               ))}
             </ul>
-            {tools.note && <p className="pk-note">{tools.note}</p>}
           </div>
-        </section>
-      )}
-      {tools.showMore && more.length > 0 && (
-        <section className="pk-section" id="more-tools">
-          <div className="wrap">
-            <div className="pk-heading">
-              <h2>More free tools</h2>
-              <p>Smaller calculators for numbers, names, dates and planets.</p>
-            </div>
-            <div className="pk-more">
-              {calculatorCategories.map((category) => {
-                const items = more.filter((x) => x.category === category);
-                return items.length ? (
-                  <div key={category}>
-                    <h3>{category}</h3>
-                    <ul>
-                      {items.map((x) => (
-                        <li key={x.slug}>
-                          <a href={'/calculators/' + x.slug}>{x.title.replace(/ Calculator$/, '')}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null;
-              })}
-            </div>
-          </div>
-        </section>
+        </div>
       )}
     </>
   );
@@ -172,14 +170,11 @@ function AstroTools({ c, preview }: { c: Content; preview: boolean }) {
 function DestinyReports({ c, preview }: { c: Content; preview: boolean }) {
   const { reports } = c.catalogue;
   return (
-    <>
-      <Banner title={reports.title} text={reports.description} />
-      <section className="pk-section">
         <div className="wrap pk-tiers">
           {visible(reports.items).map((item) => (
             <article key={item.id} id={item.id} className={item.featured ? 'featured' : undefined}>
               {item.featured && <span className="pk-flag">Recommended</span>}
-              <h2>{item.title}</h2>
+              <h3>{item.title}</h3>
               <p>{item.description}</p>
               <div className="pk-tier-price">
                 <Price c={c} item={item} area="reports" />
@@ -198,9 +193,6 @@ function DestinyReports({ c, preview }: { c: Content; preview: boolean }) {
             </article>
           ))}
         </div>
-      </section>
-      <Steps steps={reportSteps} note={reports.note} />
-    </>
   );
 }
 function Features({ item }: { item: Product }) {
@@ -224,15 +216,12 @@ function Features({ item }: { item: Product }) {
 function LakshyaReports({ c, preview }: { c: Content; preview: boolean }) {
   const { lakshya } = c.catalogue;
   return (
-    <>
-      <Banner title={lakshya.title} text={lakshya.description} />
-      <section className="pk-section">
         <div className="wrap pk-subjects">
           {lakshya.groups.map((group) => {
             const items = visible(group.items);
             return items.length ? (
               <section key={group.title}>
-                <h2>{group.title}</h2>
+                <h3>{group.title}</h3>
                 <ul>
                   {items.map((item) => (
                     <li key={item.id}>
@@ -251,18 +240,12 @@ function LakshyaReports({ c, preview }: { c: Content; preview: boolean }) {
             ) : null;
           })}
         </div>
-      </section>
-      <Steps steps={reportSteps} note={lakshya.note} />
-    </>
   );
 }
 
 function Consultation({ c, preview }: { c: Content; preview: boolean }) {
   const { consultation } = c.catalogue;
   return (
-    <>
-      <Banner title={consultation.title} text={consultation.description} />
-      <section className="pk-section">
         <div className="wrap">
           <ul className="pk-sessions">
             {visible(consultation.items).map((item) => {
@@ -270,7 +253,7 @@ function Consultation({ c, preview }: { c: Content; preview: boolean }) {
               const Icon = visit ? MapPin : Clock;
               return (
                 <li key={item.id} id={item.id}>
-                  <h2>{item.title}</h2>
+                  <h3>{item.title}</h3>
                   {item.duration && (
                     <span className="pk-duration">
                       <Icon size={17} aria-hidden="true" />
@@ -289,16 +272,6 @@ function Consultation({ c, preview }: { c: Content; preview: boolean }) {
             })}
           </ul>
         </div>
-      </section>
-      <Steps
-        steps={[
-          ['Choose your session', 'Pick a length and tell us the date and time that suit you.'],
-          ['We confirm the slot', `We contact you to agree the appointment, the fee and how to pay.`],
-          [`Speak to ${c.founder.name}`, 'Bring your main questions. Your birth details are studied before you talk.'],
-        ]}
-        note={consultation.note}
-      />
-    </>
   );
 }
 
@@ -319,8 +292,7 @@ function OrderPage({ id, c, preview }: { id: string; c: Content; preview: boolea
         <div className="wrap">
           <h1>This package is not available</h1>
           <p>It may have been renamed or removed. Please choose another one.</p>
-          <a className="rs-button" href="/destiny-reports">See Destiny Reports</a>
-          <a className="rs-button plain" href="/consultation">See consultations</a>
+          <a className="rs-button" href="/packages">See all packages</a>
         </div>
       </section>
     );

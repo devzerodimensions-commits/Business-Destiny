@@ -1,13 +1,25 @@
-/* Astro Tools, Destiny Reports, Lakshya Reports, Consultation and order pages.
+/* The Packages page and the order pages.
    Colours and headings come from .rs in horoscope.css. */
 .pk-banner.centred > .wrap { padding-block: 62px; }
 .pk-banner.centred p { margin-bottom: 0; max-width: 54ch; }
 .pk-section { padding: 64px 0 70px; }
-.pk-section + .pk-section:not(.pk-dark) { background: #fdf8ee; }
+
+/* Jump links stay in reach on this long page */
+.pk-jump { position: sticky; top: 0; z-index: 6; background: #fffdf8; border-bottom: 1px solid #dcbf82; box-shadow: 0 4px 14px #6b4c1614; }
+.pk-jump .wrap { display: flex; justify-content: center; gap: 10px 36px; overflow-x: auto; scrollbar-width: none; }
+.pk-jump a { flex: none; padding: 16px 2px 13px; border-bottom: 3px solid transparent; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.pk-jump a:hover, .pk-jump a:focus-visible { color: var(--bronze); border-bottom-color: #c39a4f; }
+.pk-part { padding: 64px 0 60px; scroll-margin-top: 54px; }
+.pk-part:nth-of-type(even) { background: #fdf8ee; }
+.pk-title { margin-bottom: 36px; text-align: center; }
+.pk-title h2 { font-size: clamp(32px, 3.6vw, 46px); }
+.pk-title p { max-width: 62ch; margin: 14px auto 0; font-size: 17.5px; line-height: 1.55; }
+.pk-basic { margin-bottom: 56px; }
+.pk-basic .rs-button { display: flex; width: fit-content; min-height: 48px; margin: 26px auto 0; padding-inline: 24px; }
 .pk p { color: var(--text); }
 .pk ul, .pk ol { list-style: none; margin: 0; padding: 0; }
 .pk-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-bottom: 30px; }
-.pk-heading h2 { font-size: clamp(30px, 3.2vw, 42px); }
+.pk-heading h3 { font-size: clamp(26px, 2.5vw, 33px); }
 .pk-heading p { flex-basis: 100%; margin: 0; font-size: 17.5px; }
 .pk-tag { padding: 5px 14px; border: 1px solid #b08a42; border-radius: 4px; background: var(--cream); color: #6f4f16; font-size: 15px; font-weight: 700; }
 .pk-price { font: 400 30px/1.15 'DM Serif Display', Georgia, serif; font-variant-numeric: lining-nums; color: var(--ink); white-space: nowrap; }
@@ -23,7 +35,7 @@
 .pk-tools svg { color: var(--bronze); }
 
 /* Premium tools */
-.pk-dark { background: url('/media/night-sky.webp') center / cover, #0b2341; color: #fff; }
+.pk-dark { padding: 54px 0 58px; background: url('/media/night-sky.webp') center / cover, #0b2341; color: #fff; }
 .pk-dark :is(.pk-heading p, .pk-note) { color: #e9e2d5; }
 .pk-dark .pk-tag { background: transparent; border-color: #e6ca8c; color: #f0d79b; }
 .pk-premium { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -35,18 +47,13 @@
 .pk-row .pk-price { font-size: 20px; color: #f0d79b; }
 .pk-row b { display: inline-flex; align-items: center; gap: 5px; font-size: 14.5px; font-weight: 600; }
 
-.pk-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; }
-.pk-more h3 { font-size: 21px; padding-bottom: 9px; margin-bottom: 8px; border-bottom: 1px solid #dcbf82; }
-.pk-more a { display: block; padding: 6px 0; font-size: 16px; line-height: 1.4; }
-.pk-more a:hover { color: var(--bronze); text-decoration: underline; text-underline-offset: 4px; }
-
 /* Destiny Reports: three depths side by side */
 .pk-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 22px; }
 /* The cards share rows, so names, prices and buttons line up. */
 .pk-tiers article { position: relative; display: grid; grid-row: span 5; grid-template-rows: subgrid; align-content: start; padding: 34px 32px 30px; background: #fff; border: 1px solid #dcbf82; border-top: 4px solid var(--gold); }
 .pk-tiers article.featured { border-width: 2px; border-top-width: 4px; border-color: #ae8845; box-shadow: 0 14px 34px #6b4c1624; }
 .pk-flag { position: absolute; top: -17px; left: 28px; padding: 4px 13px; background: #14273f; color: #f0d79b; font-size: 13.5px; font-weight: 700; }
-.pk-tiers h2 { font-size: 32px; }
+.pk-tiers h3 { font-size: 32px; }
 .pk-tiers article > p { margin: 10px 0 20px; font-size: 16.5px; line-height: 1.55; }
 .pk-tier-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 20px; }
 .pk-tier-price .pk-price { font-size: 44px; }
@@ -60,7 +67,7 @@
 /* Lakshya Reports: four groups of subjects */
 .pk-subjects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
 .pk-subjects section { padding: 28px 30px 14px; background: #fff; border: 1px solid #dcbf82; }
-.pk-subjects h2 { font-size: 27px; padding-bottom: 14px; border-bottom: 3px double #c39a4f; }
+.pk-subjects h3 { font-size: 27px; padding-bottom: 14px; border-bottom: 3px double #c39a4f; }
 .pk-subjects li + li { border-top: 1px solid #eee2c8; }
 .pk-subjects a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 16px 0; }
 .pk-subjects a strong { display: block; font-size: 18px; font-weight: 700; line-height: 1.35; }
@@ -73,7 +80,7 @@
 /* Consultation */
 .pk-sessions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 .pk-sessions li { display: flex; flex-direction: column; align-items: flex-start; padding: 28px 22px 22px; background: #fff; border: 1px solid #dcbf82; border-top: 4px solid var(--gold); }
-.pk-sessions h2 { font-size: 26px; margin-bottom: 8px; }
+.pk-sessions h3 { font-size: 26px; margin-bottom: 8px; }
 .pk-sessions p { margin: 14px 0 22px; font-size: 16px; line-height: 1.5; }
 .pk-sessions .pk-price { margin-top: auto; padding-bottom: 16px; }
 .pk-sessions .rs-button { width: 100%; }
@@ -134,7 +141,7 @@
   .pk-order .wrap { grid-template-columns: minmax(0, 1fr) 320px; gap: 34px; }
 }
 @media (max-width: 960px) {
-  .pk-tools, .pk-premium, .pk-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pk-tools, .pk-premium { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pk-tiers, .pk-subjects { grid-template-columns: minmax(0, 1fr); }
   .pk-tiers { gap: 26px; }
   .pk-tiers article { display: block; }
@@ -144,10 +151,11 @@
 }
 @media (max-width: 600px) {
   .pk-section { padding: 44px 0 50px; }
+  .pk-part { padding: 44px 0 46px; }
+  .pk-jump .wrap { justify-content: flex-start; gap: 24px; }
+  .pk-jump a { padding-block: 14px 11px; }
   .pk-banner.centred > .wrap { padding-block: 44px; }
   .pk-tools, .pk-premium, .pk-steps ol, .pk-order fieldset { grid-template-columns: minmax(0, 1fr); }
-  .pk-more { gap: 26px 18px; }
-  .pk-more a { min-height: 44px; display: flex; align-items: center; }
   .pk-tiers article { padding: 28px 22px 24px; }
   .pk-subjects section { padding: 22px 18px 8px; }
   .pk-subjects a { gap: 12px; }

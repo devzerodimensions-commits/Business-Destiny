@@ -23,28 +23,36 @@
       "target": "/pages/about-us"
     },
     {
-      "label": "Astro Tools",
-      "target": "/astro-tools"
+      "label": "Services",
+      "target": "services"
     },
     {
-      "label": "Destiny Reports",
-      "target": "/destiny-reports"
+      "label": "Our Expertise",
+      "target": "consultation-preparation"
     },
     {
-      "label": "Lakshya Reports",
-      "target": "/lakshya-reports"
+      "label": "Consultations",
+      "target": "pricing"
     },
     {
-      "label": "Consultation",
-      "target": "/consultation"
+      "label": "Packages",
+      "target": "/packages"
     },
     {
       "label": "Horoscope",
       "target": "/horoscope"
     },
     {
+      "label": "Free Calculators",
+      "target": "/calculators"
+    },
+    {
       "label": "Transit",
       "target": "/transit"
+    },
+    {
+      "label": "Panchang / Janmakshar",
+      "target": "/panchang-janmakshar"
     },
     {
       "label": "Contact Us",
@@ -101,16 +109,12 @@
             "href": "/#consultation-preparation"
           },
           {
-            "label": "Destiny Reports",
-            "href": "/destiny-reports"
+            "label": "Consultations",
+            "href": "/#pricing"
           },
           {
-            "label": "Lakshya Reports",
-            "href": "/lakshya-reports"
-          },
-          {
-            "label": "Consultation",
-            "href": "/consultation"
+            "label": "Packages",
+            "href": "/packages"
           },
           {
             "label": "Contact Us",
@@ -126,8 +130,8 @@
             "href": "/horoscope"
           },
           {
-            "label": "Astro Tools",
-            "href": "/astro-tools"
+            "label": "Free Calculators",
+            "href": "/calculators"
           },
           {
             "label": "Transit",
@@ -641,7 +645,7 @@
       ]
     },
     {
-      "visible": false,
+      "visible": true,
       "body": "Final scope, fees and availability are confirmed with you before booking. No payment is collected here.",
       "image": "",
       "imageAlt": "",
@@ -5015,5 +5019,5 @@
       ]
     }
   },
-  "catalogueRevision": 1
+  "catalogueRevision": 2
 }

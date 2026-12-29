@@ -99,6 +99,12 @@ export default function Admin() {
     { title: 'Home', view: 'home', icon: LayoutDashboard },
     { title: 'Packages & prices', view: 'packages', icon: BadgeIndianRupee },
     { title: 'Orders', view: 'orders', icon: Package },
+    {
+      title: 'Consultation pricing',
+      view: 'content',
+      section: 'pricing',
+      icon: BadgeIndianRupee,
+    },
     { title: 'Pages', view: 'pages', icon: Layers },
     { title: 'Posts / Blog', view: 'posts', icon: BriefcaseBusiness },
     { title: 'Home sections', view: 'content', icon: Layers },

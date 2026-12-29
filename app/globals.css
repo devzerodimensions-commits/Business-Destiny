@@ -5161,7 +5161,7 @@ select:focus {
 }
 .mega .mega-all { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px -26px 0; padding: 14px; background: #faf7f0; border-top: 1px solid #e8ddc7; border-radius: 0 0 14px 14px; font-size: 15px; font-weight: 700; color: #14273f; }
 .mega .mega-all:hover { background: #f3ead7; }
-@media (max-width: 1120px) {
+@media (max-width: 1279px) {
   :root { --header: 83px; }
   .site-header .header { flex-wrap: wrap; align-items: center; height: auto; padding: 0 20px; gap: 0; }
   .site-header .header .brand { margin-block: 4px; }
@@ -5276,13 +5276,14 @@ select:focus {
 .language-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 6px; background: none; color: #14273f; font: 500 15px/1.3 "DM Sans", "Nirmala UI", sans-serif; text-align: left; cursor: pointer; }
 .language-list button:hover { background: #f8f1e3; }
 .language-list button[aria-pressed='true'] { font-weight: 700; color: #7a5a20; }
-@media (max-width: 1500px) and (min-width: 1121px) {
+@media (min-width: 1280px) {
   .language-current > span { display: none; }
   .language-current { gap: 3px; padding: 6px 7px 6px 9px; }
   .site-header .header { gap: 12px; }
-  .site-header .nav :is(.nav-inner > a:not(.nav-cta), .nav-item > button) { padding-inline: clamp(5px, .5vw, 8px); }
+  .nav-inner { gap: 0; }
+  .site-header .nav :is(.nav-inner > a:not(.nav-cta), .nav-item > button) { gap: 2px; padding-inline: clamp(3px, 1.8vw - 20px, 8px); font-size: clamp(14px, 1vw, 15px); }
 }
-@media (max-width: 1120px) {
+@media (max-width: 1279px) {
   .language-menu { order: 2; margin-left: auto; margin-right: 6px; }
   .site-header .menu { order: 3; }
   .site-header .header .nav { order: 4; }
@@ -5416,20 +5417,3 @@ html.translated-ltr .pd-alt {display:none;}
 #main.alternating-home > section .packages-grid .textlink { color: #7a5a20; font-weight: 700; }
 @media (max-width: 1080px) { .packages-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .packages-grid { grid-template-columns: minmax(0, 1fr); } }
-
-/* Menus of the service map */
-.mega-astro-tools { width: min(980px, calc(100% - 56px)); }
-.mega-astro-tools .mega-groups { grid-template-columns: 1fr 1fr; }
-.mega-astro-tools ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
-.mega-lakshya-reports { width: min(980px, calc(100% - 56px)); }
-.mega-lakshya-reports .mega-groups { grid-template-columns: repeat(4, 1fr); }
-.mega :is(li a > span) { flex: 1; }
-@media (min-width: 1121px) {
-  .nav-item:has(> :is(.mega-destiny-reports, .mega-consultation)) { position: relative; }
-  .mega:is(.mega-destiny-reports, .mega-consultation) { left: 0; right: auto; width: 330px; }
-}
-@media (max-width: 1120px) {
-  .mega:is(.mega-astro-tools, .mega-lakshya-reports) { width: 100%; }
-  .mega-lakshya-reports .mega-groups { grid-template-columns: 1fr 1fr; gap: 20px 8px; }
-}
-@media (max-width: 760px) { .mega:is(.mega-astro-tools, .mega-lakshya-reports) .mega-groups { grid-template-columns: 1fr; } }

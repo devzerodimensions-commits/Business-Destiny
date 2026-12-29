@@ -154,7 +154,7 @@ export default function AboutPage({ c, page }: { c: Content; page: CMSPage }) {
           <div className="wrap">
             {[
               ['Personal consultation', 'Bring one clear question about your business, your premises or your plans.', '/#contact', c.labels.book, '/media/service-vastu.png'],
-              ['Free astrology tools', 'Read today’s horoscope, follow the planets or create your Kundli.', '/astro-tools', 'Open Astro Tools', '/media/service-astrology.png'],
+              ['Free astrology tools', 'Read today’s horoscope, follow the planets or create your Kundli.', '/calculators', 'Open free calculators', '/media/service-astrology.png'],
             ].map(([title, text, href, label, image]) => (
               <a key={title} href={href}>
                 <span>

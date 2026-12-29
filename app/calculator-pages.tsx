@@ -265,7 +265,7 @@ function CalculatorPage({ calculator, c }: { calculator: Calculator; c: Content 
         <div className="wrap">
           <div>
             <p className="calc-crumb">
-              <a href="/astro-tools">Astro Tools</a> / {calculator.category}
+              <a href="/calculators">Free Calculators</a> / {calculator.category}
             </p>
             <h1>{calculator.title}</h1>
             <p>{copy.line}</p>
@@ -374,7 +374,7 @@ function CalculatorPage({ calculator, c }: { calculator: Calculator; c: Content 
       </section>
       <Faqs items={[...copy.faqs, ...sharedFaqs]} />
       <section className="rs-loved">
-        <h2>More Astro Tools</h2>
+        <h2>More Free Calculators</h2>
         <Ornament />
         <CardRow label="calculators">
           {related.map((x) => (

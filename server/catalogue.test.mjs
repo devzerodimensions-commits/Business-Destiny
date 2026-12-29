@@ -30,43 +30,60 @@ test('The starter price list matches the service map', () => {
     const slug = tool.href.match(/^\/calculators\/(.+)$/)?.[1];
     assert.ok(slug ? calculatorMenu.some((c) => c.slug === slug) : tool.href.startsWith('/panchang-janmakshar'), tool.id);
   }
-  assert.ok(isCatalogueRoute('/order/destiny-insight') && !isCatalogueRoute('/order/') && !isCatalogueRoute('/orders'));
+  assert.ok(isCatalogueRoute('/packages') && isCatalogueRoute('/astro-tools') && isCatalogueRoute('/order/destiny-insight') && !isCatalogueRoute('/order/') && !isCatalogueRoute('/orders'));
 });
 
-test('A saved website gets the service map once and keeps the owner’s later edits', () => {
+const before = () => {
   const old = structuredClone(defaults);
   delete old.catalogue;
   delete old.catalogueRevision;
   old.sections = old.sections.filter((s) => s.id !== 'packages');
-  old.sections.find((s) => s.id === 'pricing').visible = true;
-  old.navigation = [
-    ['Home', 'hero'], ['About Us', '/pages/about-us'], ['Services', 'services'], ['Our Expertise', 'consultation-preparation'],
-    ['Consultations', 'pricing'], ['Horoscope', '/horoscope'], ['Free Calculators', '/calculators'], ['Transit', '/transit'],
-    ['Panchang / Janmakshar', '/panchang-janmakshar'], ['Contact Us', 'contact'],
-  ].map(([label, target]) => ({ label, target }));
-  old.footer.columns[0].links = [{ label: 'Consultations', href: '/#pricing' }, { label: 'Office', href: '/#contact' }];
-  old.footer.columns[1].links = [{ label: 'Free Calculators', href: '/calculators' }];
+  old.navigation = old.navigation.filter((n) => n.target !== '/packages');
+  old.footer.columns[0].links = old.footer.columns[0].links.filter((l) => l.href !== '/packages');
+  return old;
+};
+const shape = (c) => [c.navigation, c.footer.columns, c.sections.map((s) => [s.id, s.visible])];
+
+test('A saved website keeps its menu and gains one Packages link', () => {
+  const old = before();
+  assert.deepEqual(old.navigation.map((n) => n.label), [
+    'Home', 'About Us', 'Services', 'Our Expertise', 'Consultations', 'Horoscope', 'Free Calculators', 'Transit',
+    'Panchang / Janmakshar', 'Contact Us',
+  ]);
   const next = upgradeContent(old);
   validateCMS(next, fail);
-  assert.deepEqual(next.navigation, defaults.navigation);
-  assert.deepEqual(next.sections.map((s) => [s.id, s.visible]), defaults.sections.map((s) => [s.id, s.visible]));
-  assert.deepEqual(next.footer.columns[0].links.map((l) => l.href), ['/destiny-reports', '/lakshya-reports', '/consultation', '/#contact']);
-  assert.deepEqual(next.footer.columns[1].links, [{ label: 'Astro Tools', href: '/astro-tools' }]);
+  assert.deepEqual(shape(next), shape(defaults));
   // Later changes stay.
-  next.navigation = next.navigation.filter((n) => n.target !== '/lakshya-reports');
+  next.navigation = next.navigation.filter((n) => n.target !== '/packages');
   next.catalogue.reports.items[0].price = 599;
-  next.sections.find((s) => s.id === 'pricing').visible = true;
   const again = upgradeContent(next);
   assert.equal(again.catalogue.reports.items[0].price, 599);
-  assert.ok(!again.navigation.some((n) => n.target === '/lakshya-reports'));
-  assert.equal(again.sections.find((s) => s.id === 'pricing').visible, true);
-  // Renamed links and edited plans are the owner's own work.
-  const own = structuredClone(old);
-  own.navigation[2].label = 'What we do';
-  own.sections.find((s) => s.id === 'pricing').items[0].title = 'My plan';
-  const kept = upgradeContent(own);
-  assert.ok(kept.navigation.some((n) => n.label === 'What we do'));
-  assert.equal(kept.sections.find((s) => s.id === 'pricing').visible, true);
+  assert.ok(!again.navigation.some((n) => n.target === '/packages'));
+  // A menu the owner arranged is not touched apart from the new link.
+  const own = before();
+  own.navigation = [{ label: 'What we do', target: 'services' }, { label: 'Contact Us', target: 'contact' }];
+  assert.deepEqual(upgradeContent(own).navigation.map((n) => n.label), ['What we do', 'Packages', 'Contact Us']);
+});
+
+test('A website saved with the four service links gets its earlier menu back', () => {
+  const saved = structuredClone(defaults);
+  saved.catalogueRevision = 1;
+  saved.catalogue.reports.items[0].price = 599;
+  saved.navigation = [
+    ['Home', 'hero'], ['About Us', '/pages/about-us'], ['Astro Tools', '/astro-tools'], ['Destiny Reports', '/destiny-reports'],
+    ['Lakshya Reports', '/lakshya-reports'], ['Consultation', '/consultation'], ['Horoscope', '/horoscope'], ['Transit', '/transit'],
+    ['Contact Us', 'contact'],
+  ].map(([label, target]) => ({ label, target }));
+  saved.sections.find((s) => s.id === 'pricing').visible = false;
+  const links = saved.footer.columns[0].links;
+  links.splice(links.findIndex((l) => l.href === '/#pricing'), 2,
+    { label: 'Destiny Reports', href: '/destiny-reports' }, { label: 'Lakshya Reports', href: '/lakshya-reports' }, { label: 'Consultation', href: '/consultation' });
+  saved.footer.columns[1].links.find((l) => l.href === '/calculators').label = 'Astro Tools';
+  saved.footer.columns[1].links.find((l) => l.href === '/calculators').href = '/astro-tools';
+  const next = upgradeContent(saved);
+  validateCMS(next, fail);
+  assert.deepEqual(shape(next), shape(defaults));
+  assert.equal(next.catalogue.reports.items[0].price, 599);
 });
 
 test('Hidden packages never reach visitors and wrong price lists are refused', () => {

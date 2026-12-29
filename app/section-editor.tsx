@@ -7,7 +7,7 @@ const names: Record<string, string> = {
   services: 'Business challenges',
   about: 'About Tejas Parikh',
   process: 'Consultation process',
-  pricing: 'Earlier consultation plans',
+  pricing: 'Consultation pricing',
   packages: 'Packages overview',
   faq: 'Questions & answers',
   contact: 'Contact & enquiry form',
