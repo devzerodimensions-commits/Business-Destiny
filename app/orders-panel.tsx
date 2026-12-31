@@ -24,7 +24,7 @@ export function OrdersPanel({ orders, loaded, reload, setStatus }: {
       <p>
         <strong>Online payment: {mode === 'live' ? 'on' : mode === 'test' ? 'test mode' : 'off'}.</strong>{' '}
         {mode === 'live'
-          ? 'Clients pay fixed prices through Razorpay. Starting prices and quotations are still agreed with you.'
+          ? 'Clients pay for packages marked “Pay online” through Razorpay. Packages with an enquiry form are still agreed with you.'
           : mode === 'test'
             ? 'Only you see the payment step, while you are signed in here. No real money moves.'
             : 'The website does not collect payment.'}

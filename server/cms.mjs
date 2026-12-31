@@ -142,15 +142,36 @@ function withStarterLinks(navigation, targets) {
 }
 // Fixed-price consultations can now be paid online, so this sentence is no longer right.
 const earlierNote = 'Appointment times and site visits are confirmed with you before any payment.';
+// Vastu and Muhurat reports have a fixed price now, so these two sentences changed.
+const policyEdits = [
+  ['For services priced on quotation, such as Vastu, Muhurat and site visits, we share', 'For services priced on quotation, such as site visits, we share'],
+  ['- Where a price is marked “+” or “On request”, we', '- Where a price is a range, or is marked “+” or “On request”, we'],
+];
 /** Adds the terms, privacy and refund pages and the phone number once. Later edits and removals are kept. */
 function addPolicies(c) {
-  if (c.policyRevision >= 1) return c;
+  if (c.policyRevision >= 2) return c;
+  if (c.policyRevision === 1)
+    return {
+      ...c,
+      policyRevision: 2,
+      pages: c.pages.map((page) =>
+        policyIds.includes(page.id)
+          ? {
+              ...page,
+              sections: page.sections.map((s) => ({
+                ...s,
+                body: policyEdits.reduce((body, [from, to]) => body.replace(from, to), s.body),
+              })),
+            }
+          : page,
+      ),
+    };
   const missing = defaults.pages.filter(
     (page) => policyIds.includes(page.id) && !c.pages.some((p) => p.id === page.id || p.slug === page.slug),
   );
   return {
     ...c,
-    policyRevision: 1,
+    policyRevision: 2,
     pages: [...c.pages, ...structuredClone(missing)].slice(0, Math.max(100, c.pages.length)),
     contact: { ...c.contact, phone: c.contact.phone || c.contact.whatsapp },
   };
@@ -174,15 +195,21 @@ function updateMenu(c) {
     },
   };
 }
+const fixedPrices = ['lakshya-home-vastu', 'lakshya-industrial-vastu', 'lakshya-muhurat'];
 /** Adds the price list, one Instant Results link and the homepage overview.
  *  Revision 1 replaced most of the header with four links; revision 2 undoes that.
- *  Revision 3 corrects the consultation note.
+ *  Revision 3 corrects the consultation note. Revision 4 gives Vastu and Muhurat reports a fixed price.
  *  Runs once per saved website; later edits by the owner are kept. */
 function addCatalogue(c) {
   const catalogue = structuredClone(c.catalogue ?? defaults.catalogue);
   if (!(c.catalogueRevision >= 3) && catalogue.consultation?.note === earlierNote)
     catalogue.consultation.note = defaults.catalogue.consultation.note;
-  const next = { ...c, catalogue, catalogueRevision: 3 };
+  if (!(c.catalogueRevision >= 4) && catalogue.lakshya) {
+    catalogue.lakshya.note = catalogue.lakshya.note.replace('A + sign shows a starting price. ', '');
+    for (const item of catalogue.lakshya.groups.flatMap((g) => g.items))
+      if (fixedPrices.includes(item.id)) item.from = false;
+  }
+  const next = { ...c, catalogue, catalogueRevision: 4 };
   if (c.catalogueRevision >= 2) return next;
   const undo = c.catalogueRevision === 1;
   const navigation = withStarterLinks(

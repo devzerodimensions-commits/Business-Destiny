@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpRight, Plus, Trash2 } from 'lucide-react';
 import type { Catalogue, Content, FreeTool, Product } from './page';
-import { orderNeeds, priceText } from '@/lib/catalogue.mjs';
+import { allProducts, formatPrice, orderNeeds, payableOnline, priceText } from '@/lib/catalogue.mjs';
 import './catalogue-editor.css';
 
 type Area = keyof Catalogue;
@@ -11,6 +11,7 @@ const areas: [Area, string, string][] = [
   ['lakshya', 'Lakshya Reports', 'lakshya-reports'],
   ['consultation', 'Consultation', 'consultation'],
 ];
+const toAmount = (text: string) => Number(text.replace(/\D/g, '').slice(0, 8));
 const newId = (prefix: string) => prefix + '-' + crypto.randomUUID().slice(0, 8);
 const newProduct = (prefix: string, needs: string[]): Product => ({
   id: newId(prefix), title: 'New package', description: '', price: 0, from: false,
@@ -18,14 +19,61 @@ const newProduct = (prefix: string, needs: string[]): Product => ({
   visible: false, featured: false, needs, pages: 0, duration: '', includes: '', features: '',
 });
 
-/** Admin → Instant Results & prices. Everything here is part of the draft until it is published. */
+/** Every package of one section, hidden ones included. */
+const packagesIn = (c: Catalogue, area: Area) =>
+  allProducts(c).filter((p) => p.area === area).map((p) => p.item as Product);
+
+/** Admin → Instant Results & prices, one block per section. Everything here is part of the draft until it is published. */
 export function CatalogueEditor({ data, onChange }: { data: Content; onChange: (c: Content) => void }) {
-  const [area, setArea] = useState<Area>('tools');
-  const catalogue = data.catalogue;
+  const [shown, setShown] = useState<Area | 'all'>('all');
+  const { catalogue } = data;
+  const count = (key: Area) => packagesIn(catalogue, key).length;
+  const total = areas.reduce((sum, [key]) => sum + count(key), 0);
+  return (
+    <div className="editor-panel cat">
+      <h2>Instant Results &amp; prices</h2>
+      <p>
+        Packages are listed by section, in the same order as the Instant Results page. Change a price here, or press Edit
+        for the name, text and form. Then publish to update the website.
+      </p>
+      <div className="cat-tabs" role="group" aria-label="Section">
+        <button type="button" aria-pressed={shown === 'all'} onClick={() => setShown('all')}>
+          All sections ({total})
+        </button>
+        {areas.map(([key, name]) => (
+          <button type="button" key={key} aria-pressed={shown === key} onClick={() => setShown(key)}>
+            {catalogue[key].title || name} ({count(key)})
+          </button>
+        ))}
+      </div>
+      {areas
+        .filter(([key]) => shown === 'all' || shown === key)
+        .map(([key, name, anchor]) => (
+          <AreaEditor
+            key={key}
+            area={key}
+            name={catalogue[key].title || name}
+            anchor={anchor}
+            catalogue={catalogue}
+            onChange={(next) => onChange({ ...data, catalogue: next })}
+          />
+        ))}
+    </div>
+  );
+}
+
+function AreaEditor({ area, name, anchor, catalogue, onChange }: {
+  area: Area;
+  name: string;
+  anchor: string;
+  catalogue: Catalogue;
+  onChange: (c: Catalogue) => void;
+}) {
   const set = <K extends Area>(key: K, value: Partial<Catalogue[K]>) =>
-    onChange({ ...data, catalogue: { ...catalogue, [key]: { ...catalogue[key], ...value } } });
+    onChange({ ...catalogue, [key]: { ...catalogue[key], ...value } });
   const current = catalogue[area];
-  const page = areas.find(([key]) => key === area)!;
+  const all = packagesIn(catalogue, area);
+  const paid = all.filter(payableOnline).length;
   const text = (label: string, key: string, rows = 1) => (
     <Text
       label={label}
@@ -34,69 +82,56 @@ export function CatalogueEditor({ data, onChange }: { data: Content; onChange: (
       onChange={(v) => set(area, { [key]: v } as Partial<Catalogue[Area]>)}
     />
   );
-  const products = (items: Product[], change: (items: Product[]) => void, kind: Area, prefix: string, needs: string[]) => (
+  const products = (items: Product[], change: (items: Product[]) => void, prefix: string, needs: string[], group = name) => (
     <ItemList
       items={items}
       onChange={change}
       add={() => newProduct(prefix, needs)}
-      addLabel="Add package"
-      summary={(item) => priceText(catalogue, { item, area: kind })}
+      addLabel={`Add package to ${group}`}
+      summary={(item) => <em className={payableOnline(item) ? 'pays' : undefined}>{payableOnline(item) ? 'Pay online' : 'Enquiry form'}</em>}
+      control={(item, patch) => (
+        <label className="cat-price">
+          <span>₹</span>
+          <input
+            inputMode="numeric"
+            aria-label={`Price of ${item.title} in rupees`}
+            value={item.price || ''}
+            placeholder={priceText(catalogue, { item: { ...item, price: 0 }, area }).replace('₹', '')}
+            onChange={(e) => patch({ price: toAmount(e.target.value) })}
+          />
+        </label>
+      )}
     >
-      {(item, patch) => <ProductFields item={item} patch={patch} area={kind} />}
+      {(item, patch) => <ProductFields item={item} patch={patch} area={area} />}
     </ItemList>
   );
   return (
-    <div className="editor-panel cat">
-      <h2>Instant Results &amp; prices</h2>
-      <p>
-        These lists control the Instant Results page, the homepage overview and the order forms. Save a draft to preview, or
-        publish to update the website.
-      </p>
-      <div className="cat-tabs" role="group" aria-label="Service area">
-        {areas.map(([key, name]) => (
-          <button type="button" key={key} aria-pressed={area === key} onClick={() => setArea(key)}>
-            {name}
-          </button>
-        ))}
-      </div>
-      <details className="editor-group">
-        <summary>Page heading and notes</summary>
-        <div className="cat-fields">
-          {text('Page title', 'title')}
-          {text('Introduction', 'description', 2)}
-          {area === 'tools' && (
-            <>
-              {text('Free tools heading', 'basicTitle')}
-              {text('Free tools text', 'basicNote', 2)}
-              {text('Premium tools heading', 'premiumTitle')}
-              {text('Premium tools text', 'premiumNote', 2)}
-            </>
-          )}
-          {text('Note at the bottom', 'note', 2)}
-        </div>
-        <a className="cat-open" href={'/packages?preview=1#' + page[2]} target="_blank" rel="noreferrer">
-          Open this page with the saved draft <ArrowUpRight size={15} />
+    <section className="cat-area" aria-label={name}>
+      <header>
+        <h3>{name}</h3>
+        <p>
+          {all.length} packages: {paid} pay online, {all.length - paid} with an enquiry form
+        </p>
+        <a className="cat-open" href={'/packages?preview=1#' + anchor} target="_blank" rel="noreferrer">
+          Preview saved draft <ArrowUpRight size={15} />
         </a>
-      </details>
+      </header>
       {area === 'tools' && (
         <>
-          <h3>Premium tools</h3>
-          <p>
-            Set the fee for each tool. While a price is 0, the website shows the range below and says the exact fee is
-            confirmed with the client.
-          </p>
+          <h4>Premium tools</h4>
+          {products(catalogue.tools.premium, (premium) => set('tools', { premium }), 'tool', ['birth'], 'premium tools')}
+          <p>Enter a price to let clients pay for a tool online. While its price is empty, the website shows this range and the enquiry form.</p>
           <div className="cat-fields cat-range">
             <Amount label="Lowest premium fee (₹)" value={catalogue.tools.premiumMin} onChange={(v) => set('tools', { premiumMin: v })} />
             <Amount label="Highest premium fee (₹)" value={catalogue.tools.premiumMax} onChange={(v) => set('tools', { premiumMax: v })} />
           </div>
-          {products(catalogue.tools.premium, (premium) => set('tools', { premium }), 'tools', 'tool', ['birth'])}
-          <h3>Complimentary tools</h3>
+          <h4>Complimentary tools</h4>
           <ItemList<FreeTool>
             items={catalogue.tools.basic}
             onChange={(basic) => set('tools', { basic })}
             add={() => ({ id: newId('free'), title: 'New tool', description: '', href: '/calculators/numerology', visible: false })}
             addLabel="Add free tool"
-            summary={() => 'Free'}
+            summary={() => <em>Free</em>}
           >
             {(item, patch) => (
               <>
@@ -109,43 +144,58 @@ export function CatalogueEditor({ data, onChange }: { data: Content; onChange: (
           <Check label="Show a link to all free calculators under these" checked={catalogue.tools.showMore} onChange={(showMore) => set('tools', { showMore })} />
         </>
       )}
-      {area === 'reports' && (
-        <>
-          <h3>Reports</h3>
-          {products(catalogue.reports.items, (items) => set('reports', { items }), 'reports', 'report', ['birth'])}
-        </>
-      )}
-      {area === 'consultation' && (
-        <>
-          <h3>Sessions</h3>
-          {products(catalogue.consultation.items, (items) => set('consultation', { items }), 'consultation', 'consultation', ['birth', 'schedule'])}
-        </>
-      )}
+      {area === 'reports' && products(catalogue.reports.items, (items) => set('reports', { items }), 'report', ['birth'])}
+      {area === 'consultation' &&
+        products(catalogue.consultation.items, (items) => set('consultation', { items }), 'consultation', ['birth', 'schedule'])}
       {area === 'lakshya' &&
         catalogue.lakshya.groups.map((group, i) => {
           const change = (value: Partial<typeof group>) =>
             set('lakshya', { groups: catalogue.lakshya.groups.map((g, j) => (i === j ? { ...g, ...value } : g)) });
           return (
-            <section key={i} className="cat-group">
-              <div className="cat-fields">
-                <Text label="Group name" value={group.title} onChange={(title) => change({ title })} />
-              </div>
-              {products(group.items, (items) => change({ items }), 'lakshya', 'lakshya', ['birth'])}
-            </section>
+            <div key={i}>
+              <h4>{group.title || 'Untitled group'}</h4>
+              {products(group.items, (items) => change({ items }), 'lakshya', ['birth'], group.title)}
+            </div>
           );
         })}
-    </div>
+      <details className="editor-group">
+        <summary>{name}: headings and notes</summary>
+        <div className="cat-fields">
+          {text('Section title', 'title')}
+          {text('Introduction', 'description', 2)}
+          {area === 'tools' && (
+            <>
+              {text('Free tools heading', 'basicTitle')}
+              {text('Free tools text', 'basicNote', 2)}
+              {text('Premium tools heading', 'premiumTitle')}
+              {text('Premium tools text', 'premiumNote', 2)}
+            </>
+          )}
+          {area === 'lakshya' &&
+            catalogue.lakshya.groups.map((group, i) => (
+              <Text
+                key={i}
+                label={`Name of group ${i + 1}`}
+                value={group.title}
+                onChange={(title) => set('lakshya', { groups: catalogue.lakshya.groups.map((g, j) => (i === j ? { ...g, title } : g)) })}
+              />
+            ))}
+          {text('Note at the bottom', 'note', 2)}
+        </div>
+      </details>
+    </section>
   );
 }
 
 function ItemList<T extends { id: string; title: string; visible: boolean }>({
-  items, onChange, add, addLabel, summary, children,
+  items, onChange, add, addLabel, summary, control, children,
 }: {
   items: T[];
   onChange: (items: T[]) => void;
   add: () => T;
   addLabel: string;
-  summary: (item: T) => string;
+  summary: (item: T) => ReactNode;
+  control?: (item: T, patch: (value: Partial<T>) => void) => ReactNode;
   children: (item: T, patch: (value: Partial<T>) => void) => ReactNode;
 }) {
   const [open, setOpen] = useState('');
@@ -165,10 +215,11 @@ function ItemList<T extends { id: string; title: string; visible: boolean }>({
               <div className="cat-row">
                 <button type="button" className="cat-name" aria-expanded={shown} onClick={() => setOpen(shown ? '' : item.id)}>
                   <strong>{item.title || 'Untitled'}</strong>
-                  <span>{summary(item)}</span>
                   {!item.visible && <em>Hidden</em>}
+                  {summary(item)}
                   <b>{shown ? 'Close' : 'Edit'}</b>
                 </button>
+                {control?.(item, patch)}
                 <button type="button" className="cat-icon" aria-label={`Move ${item.title} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={16} /></button>
                 <button type="button" className="cat-icon" aria-label={`Move ${item.title} down`} disabled={i === items.length - 1} onClick={() => move(i, 1)}><ArrowDown size={16} /></button>
               </div>
@@ -215,7 +266,7 @@ function ProductFields({ item, patch, area }: { item: Product; patch: (v: Partia
         label="Price (₹)"
         value={item.price}
         onChange={(price) => patch({ price })}
-        hint={area === 'tools' ? '0 shows the premium range' : '0 shows “On request”'}
+        hint={area === 'tools' ? '0 shows the premium range and the enquiry form' : '0 shows “On request” and the enquiry form'}
         suggestions={area === 'tools' ? [49, 99, 149, 199] : undefined}
       />
       <Text label="Short description" rows={2} value={item.description} onChange={(description) => patch({ description })} />
@@ -234,7 +285,19 @@ function ProductFields({ item, patch, area }: { item: Product; patch: (v: Partia
           />
         ))}
       </fieldset>
-      {item.price > 0 && <Check label="This is a starting price (shows a + sign)" checked={item.from} onChange={(from) => patch({ from })} />}
+      {item.price > 0 && (
+        <fieldset className="cat-choice">
+          <legend>How clients order</legend>
+          <label className="cat-check">
+            <input type="radio" name={'order-' + item.id} checked={!item.from} onChange={() => patch({ from: false })} />
+            Pay {formatPrice(item.price)} online
+          </label>
+          <label className="cat-check">
+            <input type="radio" name={'order-' + item.id} checked={item.from} onChange={() => patch({ from: true })} />
+            Enquiry form first (shows {formatPrice(item.price)}+)
+          </label>
+        </fieldset>
+      )}
       {area === 'reports' && <Check label="Mark as recommended" checked={item.featured} onChange={(featured) => patch({ featured })} />}
     </>
   );
@@ -257,7 +320,7 @@ function Amount({ label, value, onChange, hint, suggestions }: { label: string; 
     <div className="cat-amount">
       <label>
         {label}
-        <input inputMode="numeric" value={value} onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '').slice(0, 8)))} />
+        <input inputMode="numeric" value={value} onChange={(e) => onChange(toAmount(e.target.value))} />
       </label>
       {suggestions && (
         <div>

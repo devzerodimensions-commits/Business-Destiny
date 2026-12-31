@@ -73,6 +73,9 @@
 .pk-subjects a strong { display: block; font-size: 18px; font-weight: 700; line-height: 1.35; }
 .pk-subjects a span span { font-size: 15.5px; line-height: 1.45; color: var(--text); }
 .pk-subjects .pk-price { font-size: 25px; }
+.pk-buy { display: grid; justify-items: end; gap: 2px; }
+.pk-subjects a .pk-buy > span:last-child { font-size: 14.5px; font-weight: 600; color: var(--bronze); }
+.pk-subjects a:hover .pk-buy > span:last-child { text-decoration: underline; text-underline-offset: 4px; }
 .pk-subjects svg { color: var(--bronze); transition: transform .2s; }
 .pk-subjects a:hover svg { transform: translateX(4px); }
 .pk-subjects a:hover strong { color: var(--bronze); }

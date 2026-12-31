@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { handleAPI, passwordHash } from './api.mjs';
 import { publicContent, upgradeContent, validateCMS } from './cms.mjs';
 import { sendEnquiryMail } from './enquiry-mail.mjs';
-import { allProducts, findProduct, isCatalogueRoute, orderNeeds, priceText } from '../lib/catalogue.mjs';
+import { allProducts, findProduct, isCatalogueRoute, orderNeeds, payableOnline, priceText } from '../lib/catalogue.mjs';
 import { calculatorMenu } from '../lib/site-menus.mjs';
 import { calculators } from '../lib/calculators.mjs';
 import defaults from '../content/default.json' with { type: 'json' };
@@ -23,7 +23,7 @@ test('The starter price list matches the service map', () => {
     [[499, 499, 499], [499, 499, 499], [999, 999, 499], [1499, 2999, 499]],
   );
   assert.deepEqual(starter.consultation.items.map((i) => i.price), [4990, 9990, 19990, 29990, 0]);
-  assert.equal(price('lakshya-industrial-vastu'), '₹2,999+');
+  assert.equal(price('lakshya-industrial-vastu'), '₹2,999');
   assert.equal(price('consultation-industrial-vastu'), 'On request');
   assert.equal(price('detailed-kundli'), '₹49 – ₹199');
   for (const tool of starter.tools.basic) {
@@ -106,6 +106,30 @@ test('A website saved with the four service links gets its earlier menu back', (
   validateCMS(next, fail);
   assert.deepEqual(shape(next), shape(defaults));
   assert.equal(next.catalogue.reports.items[0].price, 599);
+});
+
+test('Vastu and Muhurat reports become payable once and the owner can bring the enquiry form back', () => {
+  const ids = ['lakshya-home-vastu', 'lakshya-industrial-vastu', 'lakshya-muhurat'];
+  const old = structuredClone(defaults);
+  old.catalogueRevision = 3;
+  old.policyRevision = 1;
+  const items = (c) => allProducts(c.catalogue).map((p) => p.item);
+  for (const item of items(old)) if (ids.includes(item.id)) item.from = true;
+  old.catalogue.lakshya.note = 'A + sign shows a starting price. ' + old.catalogue.lakshya.note;
+  const refund = (c) => c.pages.find((p) => p.id === 'refund-policy').sections[4];
+  refund(old).body = 'For services priced on quotation, such as Vastu, Muhurat and site visits, we share the terms.';
+  const next = upgradeContent(old);
+  validateCMS(next, fail);
+  assert.deepEqual(next.catalogue, defaults.catalogue);
+  assert.equal(refund(next).body, 'For services priced on quotation, such as site visits, we share the terms.');
+  // Everything is paid online except the premium tools and the site visit.
+  assert.equal(items(next).filter(payableOnline).length, 19);
+  assert.deepEqual(items(next).filter((i) => !payableOnline(i)).map((i) => i.id), [
+    ...next.catalogue.tools.premium.map((i) => i.id), 'consultation-industrial-vastu',
+  ]);
+  const vastu = (c) => items(c).find((i) => i.id === ids[0]);
+  vastu(next).from = true;
+  assert.ok(!payableOnline(vastu(upgradeContent(next))));
 });
 
 test('Hidden packages never reach visitors and wrong price lists are refused', () => {

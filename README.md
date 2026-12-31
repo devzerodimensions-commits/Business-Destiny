@@ -51,7 +51,8 @@ The palette is ink navy (`#0b2341`), antique gold (`#c39a4f`, `#e6ca8c`) and war
 ## Instant Results: packages, prices and orders
 
 - `/packages`, called **Instant Results** on the website, shows every service on one page, built from the `catalogue` in the website content. Edit names, prices, features, order and visibility under **Instant Results & prices** in the admin. The homepage overview and order forms follow the same list.
-- A premium tool with price 0 shows the premium range. Any other item with price 0 shows "On request".
+- An item with a fixed price is paid online. With price 0, or when **Enquiry form first** is chosen, clients send an enquiry instead. Price 0 shows the premium range for premium tools and "On request" elsewhere.
+- The admin lists every package by section, with its price and whether it is paid online.
 - `/order/<id>` collects the client's details and saves them through `POST /api/orders`. The server takes the name and price from the published list, never from the browser.
 - Requests appear under **Orders** in the admin with a status and a private note. They share the `enquiries` table (`kind: "order"`), so no database migration is needed.
 - The rules are in `lib/catalogue.mjs`.

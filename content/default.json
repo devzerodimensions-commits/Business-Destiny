@@ -4258,7 +4258,7 @@
           "visible": true,
           "title": "Prices and payment",
           "description": "",
-          "body": "- All prices are in Indian rupees (₹). You pay the price shown when you place your order.\n- Online payments are handled by Razorpay. We never see or store your card or bank details.\n- Where a price is marked “+” or “On request”, we send you a quotation first. You pay only after you agree to it.\n- An order is confirmed once we receive your payment.",
+          "body": "- All prices are in Indian rupees (₹). You pay the price shown when you place your order.\n- Online payments are handled by Razorpay. We never see or store your card or bank details.\n- Where a price is a range, or is marked “+” or “On request”, we send you a quotation first. You pay only after you agree to it.\n- An order is confirmed once we receive your payment.",
           "image": "",
           "imageAlt": "",
           "buttonLabel": "",
@@ -4497,7 +4497,7 @@
           "visible": true,
           "title": "Services with a quotation",
           "description": "",
-          "body": "For services priced on quotation, such as Vastu, Muhurat and site visits, we share the cancellation terms with the quotation, before you pay.",
+          "body": "For services priced on quotation, such as site visits, we share the cancellation terms with the quotation, before you pay.",
           "image": "",
           "imageAlt": "",
           "buttonLabel": "",
@@ -5041,7 +5041,7 @@
     "lakshya": {
       "title": "Lakshya Reports",
       "description": "One subject, studied properly. Choose the question you want answered and receive a specialised PDF report.",
-      "note": "A + sign shows a starting price. Detailed Vastu needs a site plan, and partnership reports need the partner’s birth details.",
+      "note": "Detailed Vastu needs a site plan, and partnership reports need the partner’s birth details.",
       "groups": [
         {
           "title": "Personal Life",
@@ -5213,7 +5213,7 @@
               "title": "Home Vastu",
               "description": "Room-by-room directions from your plan.",
               "price": 1499,
-              "from": true,
+              "from": false,
               "visible": true,
               "featured": false,
               "needs": [
@@ -5229,7 +5229,7 @@
               "title": "Industrial Vastu",
               "description": "Factory layout, machinery and zones.",
               "price": 2999,
-              "from": true,
+              "from": false,
               "visible": true,
               "featured": false,
               "needs": [
@@ -5246,7 +5246,7 @@
               "title": "Muhurat",
               "description": "A shortlist of dates and times.",
               "price": 499,
-              "from": true,
+              "from": false,
               "visible": true,
               "featured": false,
               "needs": [
@@ -5357,7 +5357,7 @@
       ]
     }
   },
-  "catalogueRevision": 3,
-  "policyRevision": 1,
+  "catalogueRevision": 4,
+  "policyRevision": 2,
   "menuRevision": 1
 }

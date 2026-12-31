@@ -25,12 +25,13 @@ export default function PackagePages({ path, c, preview }: { path: string; c: Co
 }
 function Packages({ start, c, preview }: { start: string; c: Content; preview: boolean }) {
   const { tools, reports, lakshya, consultation } = c.catalogue;
-  const steps = usePaymentMode(preview) ? paidSteps : requestSteps;
+  const online = Boolean(usePaymentMode(preview));
+  const steps = online ? paidSteps : requestSteps;
   const parts = [
-    { id: 'astro-tools', copy: tools, shown: visible<{ visible: boolean }>([...tools.basic, ...tools.premium]).length, body: <AstroTools c={c} preview={preview} /> },
-    { id: 'destiny-reports', copy: reports, shown: visible(reports.items).length, body: <DestinyReports c={c} preview={preview} /> },
-    { id: 'lakshya-reports', copy: lakshya, shown: visible(lakshya.groups.flatMap((g) => g.items)).length, body: <LakshyaReports c={c} preview={preview} /> },
-    { id: 'consultation', copy: consultation, shown: visible(consultation.items).length, body: <Consultation c={c} preview={preview} /> },
+    { id: 'astro-tools', copy: tools, shown: visible<{ visible: boolean }>([...tools.basic, ...tools.premium]).length, body: <AstroTools c={c} preview={preview} online={online} /> },
+    { id: 'destiny-reports', copy: reports, shown: visible(reports.items).length, body: <DestinyReports c={c} preview={preview} online={online} /> },
+    { id: 'lakshya-reports', copy: lakshya, shown: visible(lakshya.groups.flatMap((g) => g.items)).length, body: <LakshyaReports c={c} preview={preview} online={online} /> },
+    { id: 'consultation', copy: consultation, shown: visible(consultation.items).length, body: <Consultation c={c} preview={preview} online={online} /> },
   ].filter((part) => part.shown);
   useEffect(() => {
     // This page arrives after the browser has already looked for the #part.
@@ -96,7 +97,14 @@ const orderHref = (item: Product, preview: boolean) => '/order/' + item.id + (pr
 function Price({ c, item, area }: { c: Content; item: Product; area: string }) {
   return <span className="pk-price">{priceText(c.catalogue, { item, area })}</span>;
 }
-function AstroTools({ c, preview }: { c: Content; preview: boolean }) {
+type ListProps = { c: Content; preview: boolean; online: boolean };
+/** What the button of a package does: pay on this website, or the enquiry form. */
+function action(item: Product, online: boolean, paid: string, enquiry: string) {
+  const label = online && payableOnline(item) ? paid : enquiry;
+  // The key lets the browser's translation swap the words safely.
+  return { label, text: <span key={label}>{label}</span> };
+}
+function AstroTools({ c, preview, online }: ListProps) {
   const { tools } = c.catalogue;
   const basic = visible(tools.basic);
   const premium = visible(tools.premium);
@@ -160,7 +168,7 @@ function AstroTools({ c, preview }: { c: Content; preview: boolean }) {
                     <span className="pk-row">
                       <Price c={c} item={item} area="tools" />
                       <b>
-                        Request
+                        {action(item, online, 'Buy now', 'Enquire now').text}
                         <ArrowRight size={16} aria-hidden="true" />
                       </b>
                     </span>
@@ -175,7 +183,7 @@ function AstroTools({ c, preview }: { c: Content; preview: boolean }) {
   );
 }
 
-function DestinyReports({ c, preview }: { c: Content; preview: boolean }) {
+function DestinyReports({ c, preview, online }: ListProps) {
   const { reports } = c.catalogue;
   return (
         <div className="wrap pk-tiers">
@@ -193,8 +201,8 @@ function DestinyReports({ c, preview }: { c: Content; preview: boolean }) {
                   </span>
                 )}
               </div>
-              <a className="rs-button" href={orderHref(item, preview)}>
-                Get {item.title}
+              <a className="rs-button" href={orderHref(item, preview)} aria-label={`${action(item, online, 'Buy now', 'Get this report').label}: ${item.title}`}>
+                {action(item, online, 'Buy now', 'Get this report').text}
                 <ArrowUpRight size={17} aria-hidden="true" />
               </a>
               <Features item={item} />
@@ -221,7 +229,7 @@ function Features({ item }: { item: Product }) {
   );
 }
 
-function LakshyaReports({ c, preview }: { c: Content; preview: boolean }) {
+function LakshyaReports({ c, preview, online }: ListProps) {
   const { lakshya } = c.catalogue;
   return (
         <div className="wrap pk-subjects">
@@ -238,7 +246,10 @@ function LakshyaReports({ c, preview }: { c: Content; preview: boolean }) {
                           <strong>{item.title}</strong>
                           <span>{item.description}</span>
                         </span>
-                        <Price c={c} item={item} area="lakshya" />
+                        <span className="pk-buy">
+                          <Price c={c} item={item} area="lakshya" />
+                          {action(item, online, 'Buy now', 'Order').text}
+                        </span>
                         <ArrowRight size={18} aria-hidden="true" />
                       </a>
                     </li>
@@ -251,7 +262,7 @@ function LakshyaReports({ c, preview }: { c: Content; preview: boolean }) {
   );
 }
 
-function Consultation({ c, preview }: { c: Content; preview: boolean }) {
+function Consultation({ c, preview, online }: ListProps) {
   const { consultation } = c.catalogue;
   return (
         <div className="wrap">
@@ -259,6 +270,7 @@ function Consultation({ c, preview }: { c: Content; preview: boolean }) {
             {visible(consultation.items).map((item) => {
               const visit = item.needs.includes('site');
               const Icon = visit ? MapPin : Clock;
+              const button = action(item, online, 'Book and pay', visit ? 'Enquire now' : 'Book');
               return (
                 <li key={item.id} id={item.id}>
                   <h3>{item.title}</h3>
@@ -271,8 +283,8 @@ function Consultation({ c, preview }: { c: Content; preview: boolean }) {
                   <p>{item.description}</p>
                   <Features item={item} />
                   <Price c={c} item={item} area="consultation" />
-                  <a className="rs-button" href={orderHref(item, preview)} aria-label={`${visit ? 'Request a visit' : 'Book'}: ${item.title}`}>
-                    {visit ? 'Request a visit' : 'Book'}
+                  <a className="rs-button" href={orderHref(item, preview)} aria-label={`${button.label}: ${item.title}`}>
+                    {button.text}
                     <ArrowUpRight size={17} aria-hidden="true" />
                   </a>
                 </li>

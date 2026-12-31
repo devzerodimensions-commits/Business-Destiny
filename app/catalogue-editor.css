@@ -1,5 +1,14 @@
 /* Admin: Packages & prices, and Orders. Colours follow .admin-light. */
 .cat h3 { margin: 34px 0 6px; font-size: 20px; }
+.cat-area { margin-top: 28px; padding: 22px 24px 24px; border: 1px solid #c9d1da; border-top: 4px solid #a9782f; border-radius: 8px; background: #fafbfc; }
+.cat-area > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding-bottom: 14px; border-bottom: 1px solid #d5dbe2; }
+.cat-area > header h3 { margin: 0; font-size: 23px; }
+.cat-area > header p { flex: 1 1 260px; margin: 0; }
+.cat-area > header .cat-open { margin: 0; }
+.cat-area h4 { margin: 26px 0 0; font: 700 17px/1.4 'DM Sans', sans-serif; color: #14273f; }
+.cat-area > p { max-width: 80ch; margin: 18px 0 0; }
+.cat-area > .cat-check { margin-top: 16px !important; }
+.cat-area > details { margin-top: 24px; }
 .cat > p { max-width: 80ch; }
 .cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
 .cat-tabs button { min-height: 42px; padding: 8px 16px; border: 1px solid #c9d1da; border-radius: 6px; background: #fff; color: #14273f; font-weight: 600; font-size: 15px; }
@@ -10,18 +19,20 @@
 .cat-row { display: flex; align-items: center; gap: 4px; padding-right: 8px; }
 .cat-name { flex: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; min-height: 52px; padding: 10px 16px; border: 0; background: none; color: #14273f; text-align: left; }
 .cat-name strong { flex: 1 1 180px; font-weight: 700; font-size: 16px; }
-.cat-name span { font-weight: 600; color: #6f4f16; }
 .cat-name em { padding: 1px 9px; border-radius: 4px; background: #dfe3e8; font: 600 13px/1.6 'DM Sans', sans-serif; letter-spacing: 0; color: #3f4a58; }
+.cat-name em.pays { background: #dcefe1; color: #1c5a30; }
+.cat .cat-price { display: flex; align-items: center; gap: 6px; }
+.cat .cat-row .cat-price input { width: 104px; margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cat .cat-row .cat-price input::placeholder { font-size: 14px; font-weight: 400; color: #5d6570; }
 .cat-name b { min-width: 44px; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .cat-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 6px; background: none; color: #14273f; }
 .cat-icon:hover:not(:disabled) { background: #eef1f4; }
 .cat-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 16px; }
 .cat-list .cat-fields { border-top: 1px solid #e4e8ec; }
-.cat-group > .cat-fields, .cat-range { padding: 14px 0 0; max-width: 620px; }
-.cat-group { margin-top: 26px; padding-top: 12px; border-top: 1px solid #d5dbe2; }
+.cat-range { padding: 14px 0 0; max-width: 620px; }
 .cat label { margin: 0; font-size: 14.5px; font-weight: 600; }
 .cat label.wide, .cat-fields fieldset, .cat-fields > .cat-check { grid-column: 1 / -1; }
-.cat :is(input:not([type='checkbox']), textarea, select) { display: block; width: 100%; min-height: 44px; margin-top: 5px; padding: 9px 12px; border: 1px solid #b9c2cc; border-radius: 6px; background: #fff; color: #14273f; font-size: 15.5px; font-weight: 400; line-height: 1.5; }
+.cat :is(input:not([type='checkbox'], [type='radio']), textarea, select) { display: block; width: 100%; min-height: 44px; margin-top: 5px; padding: 9px 12px; border: 1px solid #b9c2cc; border-radius: 6px; background: #fff; color: #14273f; font-size: 15.5px; font-weight: 400; line-height: 1.5; }
 .cat textarea { resize: vertical; }
 .cat label > small, .cat-amount > small { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 400; }
 .cat-amount > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
@@ -30,6 +41,7 @@
 .cat-fields fieldset { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin: 0; padding: 0; border: 0; }
 .cat-fields legend { margin-bottom: 6px; font-size: 14.5px; font-weight: 600; color: #14273f; }
 .cat .cat-check { display: flex; align-items: center; gap: 10px; min-height: 32px; font-weight: 500; }
+.cat .cat-fields .cat-choice { grid-template-columns: 1fr 1fr; }
 .cat-check input { width: 18px; height: 18px; margin: 0; accent-color: #14273f; }
 .cat-remove { justify-self: start; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; border: 1px solid #d9b3ae; border-radius: 6px; background: #fff; color: #9c2a1c; font-size: 14.5px; font-weight: 600; }
 .cat-open { display: inline-flex; align-items: center; gap: 6px; margin: 0 16px 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
@@ -51,5 +63,10 @@
 @media (max-width: 720px) {
   .cat-fields { grid-template-columns: minmax(0, 1fr); }
   .cat-fields fieldset { grid-template-columns: 1fr 1fr; }
+  .cat .cat-fields .cat-choice { grid-template-columns: 1fr; }
+  .cat-area { padding: 18px 14px; }
+  .cat-row { flex-wrap: wrap; justify-content: flex-end; padding-bottom: 8px; }
+  .cat-name { flex: 1 1 100%; padding-bottom: 4px; }
+  .cat-price { margin-right: auto !important; padding-left: 16px; }
   .cat-order header > div:last-child { text-align: left; }
 }

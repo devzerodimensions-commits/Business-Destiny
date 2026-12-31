@@ -147,7 +147,7 @@ test('When Razorpay is down the order is kept and a signed payment waits for con
 test('Starting prices and quotations stay requests', async (t) => {
   const { razorpay, order } = await website(t, live);
   const site = { siteAddress: 'Surat', siteType: 'Flat', industry: 'Steel', preferredDate: '2099-01-01' };
-  for (const product of ['lakshya-home-vastu', 'consultation-industrial-vastu', 'detailed-kundli']) {
+  for (const product of ['consultation-industrial-vastu', 'detailed-kundli']) {
     const placed = await order(product, site);
     assert.ok(placed.ok, product + JSON.stringify(placed));
     assert.equal(placed.payment, undefined, product);
