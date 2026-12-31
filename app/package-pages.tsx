@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Clock, FileText, LockKeyhole, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Clock, CreditCard, FileText, LockKeyhole, MapPin } from 'lucide-react';
 import { api, type Content, type Product } from './page';
 import { Ornament } from './reading-parts';
-import { emailRequired, findProduct, orderNeeds, priceText } from '@/lib/catalogue.mjs';
+import { pay, usePaymentMode, type Payment, type PaymentStatus } from './razorpay';
+import { emailRequired, findProduct, orderNeeds, payableOnline, priceText } from '@/lib/catalogue.mjs';
 import { calculatorImage } from '@/lib/site-menus.mjs';
 import './packages.css';
 
@@ -23,6 +24,7 @@ export default function PackagePages({ path, c, preview }: { path: string; c: Co
 }
 function Packages({ start, c, preview }: { start: string; c: Content; preview: boolean }) {
   const { tools, reports, lakshya, consultation } = c.catalogue;
+  const steps = usePaymentMode(preview) ? paidSteps : requestSteps;
   const parts = [
     { id: 'astro-tools', copy: tools, shown: visible<{ visible: boolean }>([...tools.basic, ...tools.premium]).length, body: <AstroTools c={c} preview={preview} /> },
     { id: 'destiny-reports', copy: reports, shown: visible(reports.items).length, body: <DestinyReports c={c} preview={preview} /> },
@@ -78,7 +80,12 @@ function Packages({ start, c, preview }: { start: string; c: Content; preview: b
     </>
   );
 }
-const steps = [
+const paidSteps = [
+  ['Order and pay', 'Choose a package, fill in one short form and pay by UPI, card or net banking. If the price is not fixed, we send you a quotation first.'],
+  ['We confirm with you', 'We contact you to check the details and agree the appointment if there is one.'],
+  ['Receive your report or call', 'Your PDF is sent to your email, or we speak at the time we agreed.'],
+];
+const requestSteps = [
   ['Send your details', 'Choose a package and fill in one short form. No payment is taken on this website.'],
   ['We confirm with you', 'We contact you to agree the details, the appointment if there is one, the fee and how to pay.'],
   ['Receive your report or call', 'Your PDF is sent to your email, or we speak at the time we agreed.'],
@@ -275,17 +282,27 @@ function Consultation({ c, preview }: { c: Content; preview: boolean }) {
   );
 }
 
-type Receipt = { reference: string; service: string; category: string; price: string };
+type Receipt = {
+  id: string;
+  reference: string;
+  service: string;
+  category: string;
+  price: string;
+  payment?: Payment;
+  client: { name: string; email: string; phone: string };
+};
 const inputType: Record<string, string> = { date: 'date', time: 'time' };
 function OrderPage({ id, c, preview }: { id: string; c: Content; preview: boolean }) {
   const product = findProduct(c.catalogue, id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [paid, setPaid] = useState<PaymentStatus>('Not paid');
+  const mode = usePaymentMode(preview);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (receipt) heading.current?.focus();
-  }, [receipt]);
+  }, [receipt, paid]);
   if (!product)
     return (
       <section className="pk-section pk-done">
@@ -299,26 +316,52 @@ function OrderPage({ id, c, preview }: { id: string; c: Content; preview: boolea
   const { item, area, category, back } = product;
   const price = priceText(c.catalogue, product);
   const Icon = item.pages > 0 ? FileText : item.needs.includes('site') ? MapPin : Clock;
+  async function checkout(order: Receipt) {
+    if (!order.payment) return;
+    setBusy(true);
+    setError('');
+    try {
+      setPaid(await pay({ ...order, payment: order.payment }));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   if (receipt) {
+    const due = receipt.payment && paid === 'Not paid';
+    const settled = receipt.payment && !due;
     const digits = (c.contact.whatsapp || '').replace(/\D/g, '');
-    const text = `Hello, I have requested ${receipt.service} (${receipt.category}). My reference is ${receipt.reference}.`;
+    const text = `Hello, I have ${settled ? 'paid for' : 'requested'} ${receipt.service} (${receipt.category}). My reference is ${receipt.reference}.`;
     return (
       <section className="pk-section pk-done">
         <div className="wrap">
           <span className="pk-tick">
-            <Check size={34} aria-hidden="true" />
+            {due ? <CreditCard size={32} aria-hidden="true" /> : <Check size={34} aria-hidden="true" />}
           </span>
-          <h1 ref={heading} tabIndex={-1}>Your request has been received</h1>
-          <p>
-            Thank you. We will contact you to confirm your details{receipt.price === 'On request' ? ' and share a quotation' : ', the fee and how to pay'}. No payment has been taken.
+          <h1 key={due ? 'due' : 'done'} ref={heading} tabIndex={-1}>
+            {due ? 'Your order is saved' : settled ? 'Payment received' : 'Your request has been received'}
+          </h1>
+          <p key={due ? 'due-text' : 'done-text'}>
+            {due
+              ? 'Your payment is not complete yet. Pay now to confirm this order, or contact us if you need help.'
+              : settled
+                ? 'Thank you. Your order is confirmed and we will contact you about the next step. Please keep your reference.'
+                : `Thank you. We will contact you to confirm your details${receipt.price === 'On request' ? ' and share a quotation' : ', the fee and how to pay'}. No payment has been taken.`}
           </p>
           <dl>
             <div><dt>Reference</dt><dd className="notranslate" translate="no">{receipt.reference}</dd></div>
             <div><dt>Package</dt><dd>{receipt.service}</dd></div>
-            <div><dt>Price</dt><dd>{receipt.price}</dd></div>
+            <div><dt>{settled ? 'Paid' : 'Price'}</dt><dd>{receipt.price}</dd></div>
           </dl>
+          {error && <p role="alert" className="rs-error">{error}</p>}
+          {due && (
+            <button type="button" className="rs-button" disabled={busy} onClick={() => checkout(receipt)}>
+              <span key={busy ? 'busy' : 'idle'}>{busy ? 'Payment window is open…' : `Pay ${receipt.price} now`}</span>
+            </button>
+          )}
           {digits.length > 7 && (
-            <a className="rs-button" href={`https://wa.me/${digits}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
+            <a className={due ? 'rs-button plain' : 'rs-button'} href={`https://wa.me/${digits}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
               Continue on WhatsApp
               <ArrowUpRight size={17} aria-hidden="true" />
             </a>
@@ -330,18 +373,22 @@ function OrderPage({ id, c, preview }: { id: string; c: Content; preview: boolea
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const values = Object.fromEntries(new FormData(e.currentTarget));
+    const values = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
     setError('');
     try {
-      setReceipt(await api('orders', { method: 'POST', body: JSON.stringify({ ...values, product: item.id }) }));
+      const saved = await api('orders', { method: 'POST', body: JSON.stringify({ ...values, product: item.id }) });
+      const order: Receipt = { ...saved, client: { name: values.name, email: values.email, phone: values.phone } };
+      setReceipt(order);
       window.scrollTo({ top: 0 });
+      await checkout(order);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
     }
   }
+  const payNow = mode && payableOnline(item);
   const needsPlan = item.needs.includes('site');
   return (
     <section className="pk-section pk-order">
@@ -404,12 +451,21 @@ function OrderPage({ id, c, preview }: { id: string; c: Content; preview: boolea
           </label>
           {error && <p role="alert" className="rs-error">{error}</p>}
           <button className="rs-button" disabled={busy || preview}>
-            <span key={busy ? 'busy' : 'idle'}>{busy ? 'Sending…' : preview ? 'Ordering is off in preview' : 'Send my request'}</span>
+            <span key={busy ? 'busy' : payNow ? 'pay' : 'idle'}>{busy ? 'Sending…' : preview ? 'Ordering is off in preview' : payNow ? `Continue to pay ${price}` : 'Send my request'}</span>
           </button>
           <p className="rs-private">
             <LockKeyhole size={14} aria-hidden="true" />
-            No payment is taken here. We confirm everything with you first.
+            <span key={payNow ? 'pay' : 'idle'}>
+              {payNow
+                ? 'Pay by UPI, card or net banking through Razorpay. We never see your card or bank details.'
+                : 'No payment is taken here. We confirm everything with you first.'}
+            </span>
           </p>
+          {payNow && mode === 'test' && (
+            <p className="pk-test">
+              <strong>Test mode.</strong> Only you see this payment step, because you are signed in to the admin. Visitors still send a request. No real money moves.
+            </p>
+          )}
         </form>
         <aside>
           <small>{category}</small>

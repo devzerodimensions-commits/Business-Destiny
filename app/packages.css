@@ -113,6 +113,8 @@
 .pk-consent input { flex-shrink: 0; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #14273f; }
 .pk-order form > .rs-button { width: 100%; }
 .pk-order .rs-error { margin: 0 0 18px; }
+.pk-test { margin: 18px 0 0; padding: 14px 18px; border: 1px dashed #ae8845; background: var(--cream); font-size: 15px; line-height: 1.5; }
+.pk-done .rs-error { margin: 0 auto 22px; }
 .pk-order aside { position: sticky; top: 24px; display: flex; flex-direction: column; align-items: flex-start; padding: 28px 28px 24px; background: var(--cream); border: 1px solid #dcbf82; border-top: 4px solid var(--gold); }
 .pk-order aside > small { font-size: 14.5px; font-weight: 600; color: var(--bronze); }
 .pk-order aside h2 { font-size: 29px; margin: 4px 0 14px; }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from './page';
+import { usePaymentMode } from './razorpay';
 import { orderNeeds, orderStatuses } from '@/lib/catalogue.mjs';
 import './catalogue-editor.css';
 
@@ -14,11 +15,20 @@ export function OrdersPanel({ orders, loaded, reload, setStatus }: {
   setStatus: (v: string) => void;
 }) {
   const [filter, setFilter] = useState('All');
+  const mode = usePaymentMode();
   const shown = orders.filter((o) => filter === 'All' || o.data.status === filter);
   return (
     <div className="editor-panel cat">
       <h2>Orders</h2>
-      <p>Requests for premium tools, reports and consultations. Contact the client to confirm the details, fee and payment. The website does not collect payment.</p>
+      <p>Requests for premium tools, reports and consultations. Contact the client to confirm the details{mode === 'live' ? '' : ', fee and payment'}.</p>
+      <p>
+        <strong>Online payment: {mode === 'live' ? 'on' : mode === 'test' ? 'test mode' : 'off'}.</strong>{' '}
+        {mode === 'live'
+          ? 'Clients pay fixed prices through Razorpay. Starting prices and quotations are still agreed with you.'
+          : mode === 'test'
+            ? 'Only you see the payment step, while you are signed in here. No real money moves.'
+            : 'The website does not collect payment.'}
+      </p>
       {!loaded ? (
         <p>Orders could not be loaded. Select Orders again to retry.</p>
       ) : !orders.length ? (
@@ -34,7 +44,7 @@ export function OrdersPanel({ orders, loaded, reload, setStatus }: {
           </div>
           {!shown.length && <p>No orders with this status.</p>}
           {shown.map((o) => (
-            <Order key={o.id} order={o} reload={reload} setStatus={setStatus} />
+            <Order key={o.id + o.data.status} order={o} reload={reload} setStatus={setStatus} />
           ))}
         </>
       )}
@@ -50,6 +60,8 @@ function Order({ order: { id, created, data }, reload, setStatus }: { order: Enq
     ['Email', data.email],
     ...Object.values(orderNeeds).flatMap((need) => need.fields.map(([name, label]) => [String(label), data[String(name)]])),
     ['Client’s notes', data.question],
+    ['Online payment', data.paymentStatus && (data.paymentStatus === 'Confirming' ? 'Paid, waiting for Razorpay to confirm' : data.paymentStatus) + (data.paymentMode === 'test' ? ' (test, no real money)' : '')],
+    ['Razorpay payment ID', data.paymentId],
     ['Email alert', data.emailStatus],
   ].filter(([, value]) => value);
   async function act(work: () => Promise<string>) {
@@ -111,6 +123,19 @@ function Order({ order: { id, created, data }, reload, setStatus }: { order: Enq
         >
           Update order
         </button>
+        {data.paymentOrder && data.paymentStatus !== 'Paid' && (
+          <button
+            type="button"
+            className="button outline small"
+            disabled={busy}
+            onClick={() => act(async () => {
+              const r = await api('admin/orders/payment', { method: 'POST', body: JSON.stringify({ id }) });
+              return r.status === 'Paid' ? `Payment received for ${data.reference}.` : `No completed payment for ${data.reference} yet.`;
+            })}
+          >
+            Check payment
+          </button>
+        )}
         {data.emailStatus !== 'Accepted by email provider' && (
           <button
             type="button"

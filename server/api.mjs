@@ -3,9 +3,16 @@ import defaults from '../content/default.json' with { type: 'json' };
 import { upgradeContent, publicContent, validateCMS } from './cms.mjs';
 import { menuTargets } from '../lib/site-menus.mjs';
 import {
+  createPayment,
+  razorpayMode,
+  receivedPayment,
+  validSignature,
+} from './razorpay.mjs';
+import {
   emailRequired,
   findProduct,
   orderStatuses,
+  payableOnline,
   priceText,
   readOrderDetails,
 } from '../lib/catalogue.mjs';
@@ -148,6 +155,52 @@ async function credentials(env) {
     hash: env.ADMIN_PASSWORD_HASH,
     salt: env.ADMIN_SALT,
   };
+}
+const signedIn = async (req, env) =>
+  one(
+    env.DB,
+    'SELECT token FROM sessions WHERE token=? AND expires>?',
+    await hash(getToken(req)),
+    Date.now(),
+  );
+/** With test keys only the signed-in owner can pay: a visitor would believe a test payment is real. */
+async function paymentMode(req, env) {
+  const mode = razorpayMode(env);
+  return mode === 'test' && !(await signedIn(req, env)) ? '' : mode;
+}
+async function savedOrder(env, id) {
+  const row =
+    typeof id === 'string' &&
+    (await one(env.DB, 'SELECT * FROM enquiries WHERE id=?', id));
+  const data = row && JSON.parse(row.data);
+  if (data?.kind !== 'order') fail('Order not found.', 404);
+  return data;
+}
+/** Records what Razorpay says about an order. `signed` is a payment ID proved by its signature. */
+async function updatePayment(env, id, signed = '') {
+  const { paymentOrder, paymentStatus, amount } = await savedOrder(env, id);
+  if (!paymentOrder) fail('This order has no online payment.', 404);
+  if (paymentStatus === 'Paid') return 'Paid';
+  let received = '';
+  try {
+    received = await receivedPayment(env, paymentOrder, amount);
+  } catch (e) {
+    console.error('Could not check a payment:', e.message);
+    if (!signed) fail('Razorpay could not be reached. Please try again.', 502);
+  }
+  if (!received && !signed) return paymentStatus;
+  const data = await savedOrder(env, id);
+  data.paymentStatus = received ? 'Paid' : 'Confirming';
+  data.paymentId = received || signed;
+  if (received && ['New', 'Contacted'].includes(data.status))
+    data.status = 'Paid';
+  await run(
+    env.DB,
+    'UPDATE enquiries SET data=? WHERE id=?',
+    JSON.stringify(data),
+    id,
+  );
+  return data.paymentStatus;
 }
 function validContent(c) {
   if (!c || typeof c !== 'object') fail('Invalid homepage content.');
@@ -462,6 +515,16 @@ export async function handleAPI(req, env) {
         consent: 'on',
         emailStatus: 'Pending',
       };
+      const mode = payableOnline(product.item) && (await paymentMode(req, env));
+      if (mode)
+        try {
+          data.paymentOrder = await createPayment(env, data);
+          data.paymentStatus = 'Not paid';
+          data.paymentMode = mode;
+        } catch (e) {
+          // The order is still saved, and the owner arranges the payment personally.
+          console.error('Could not start a payment:', e.message);
+        }
       await run(
         env.DB,
         'INSERT INTO enquiries (id,data,created) VALUES (?,?,?)',
@@ -481,16 +544,54 @@ export async function handleAPI(req, env) {
         console.error('Could not update order email status');
       }
       const { reference, service, category, price } = data;
-      return json({ ok: true, reference, service, category, price }, 201);
+      return json(
+        {
+          ok: true,
+          id,
+          reference,
+          service,
+          category,
+          price,
+          ...(data.paymentOrder
+            ? {
+                payment: {
+                  key: env.RAZORPAY_KEY_ID,
+                  order: data.paymentOrder,
+                  amount: data.amount * 100,
+                },
+              }
+            : {}),
+        },
+        201,
+      );
+    }
+    if (path === 'payments' && method === 'GET')
+      return json({ mode: await paymentMode(req, env) });
+    // Called after Checkout closes. The order ID is random and known only to its client.
+    if (path === 'orders/payment' && method === 'POST') {
+      await rate(req, env.DB, 'payment', 40);
+      const input = await readJson(req);
+      const { paymentOrder } = await savedOrder(env, input.id);
+      const payment = input.razorpay_payment_id;
+      if (payment === undefined)
+        return json({ status: await updatePayment(env, input.id) });
+      if (
+        !paymentOrder ||
+        !/^pay_\w{1,60}$/.test(payment) ||
+        !(await validSignature(
+          env,
+          paymentOrder,
+          payment,
+          String(input.razorpay_signature),
+        ))
+      )
+        fail(
+          'We could not confirm this payment. If money has left your account, please contact us with your reference.',
+        );
+      return json({ status: await updatePayment(env, input.id, payment) });
     }
     if (!path.startsWith('admin/')) return json({ error: 'Not found' }, 404);
-    const sessionKey = await hash(getToken(req));
-    const session = await one(
-      env.DB,
-      'SELECT token FROM sessions WHERE token=? AND expires>?',
-      sessionKey,
-      Date.now(),
-    );
+    const session = await signedIn(req, env);
     if (!session) fail('Please sign in to continue.', 401);
     if (path === 'admin/content' && method === 'GET') {
       const row = await one(
@@ -559,23 +660,21 @@ export async function handleAPI(req, env) {
         !orderStatuses.includes(input.status)
       )
         fail('Choose a valid order status.');
-      const row = await one(
-        env.DB,
-        'SELECT * FROM enquiries WHERE id=?',
-        input.id,
-      );
-      const data = row && JSON.parse(row.data);
-      if (data?.kind !== 'order') fail('Order not found.', 404);
+      const data = await savedOrder(env, input.id);
       data.status = input.status;
       data.note = input.note.trim().slice(0, 1000);
       await run(
         env.DB,
         'UPDATE enquiries SET data=? WHERE id=?',
         JSON.stringify(data),
-        row.id,
+        input.id,
       );
       return json({ ok: true });
     }
+    if (path === 'admin/orders/payment' && method === 'POST')
+      return json({
+        status: await updatePayment(env, (await readJson(req)).id),
+      });
     if (path === 'admin/password' && method === 'PUT') {
       await rate(req, env.DB, 'password', 20);
       const input = await readJson(req);
@@ -600,7 +699,7 @@ export async function handleAPI(req, env) {
         env.DB.prepare(
           'INSERT INTO settings (id,value) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value',
         ).bind('credentials', JSON.stringify(next)),
-        env.DB.prepare('DELETE FROM sessions WHERE token<>?').bind(sessionKey),
+        env.DB.prepare('DELETE FROM sessions WHERE token<>?').bind(session.token),
       ]);
       return json({ ok: true });
     }

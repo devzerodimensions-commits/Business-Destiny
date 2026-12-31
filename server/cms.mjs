@@ -139,15 +139,17 @@ function withStarterLinks(navigation, targets) {
   });
   return next;
 }
+// Fixed-price consultations can now be paid online, so this sentence is no longer right.
+const earlierNote = 'Appointment times and site visits are confirmed with you before any payment.';
 /** Adds the price list, one Packages link and the homepage overview.
  *  Revision 1 replaced most of the header with four links; revision 2 undoes that.
+ *  Revision 3 corrects the consultation note.
  *  Runs once per saved website; later edits by the owner are kept. */
 function addCatalogue(c) {
-  const next = {
-    ...c,
-    catalogue: c.catalogue ?? structuredClone(defaults.catalogue),
-    catalogueRevision: 2,
-  };
+  const catalogue = structuredClone(c.catalogue ?? defaults.catalogue);
+  if (!(c.catalogueRevision >= 3) && catalogue.consultation?.note === earlierNote)
+    catalogue.consultation.note = defaults.catalogue.consultation.note;
+  const next = { ...c, catalogue, catalogueRevision: 3 };
   if (c.catalogueRevision >= 2) return next;
   const undo = c.catalogueRevision === 1;
   const navigation = withStarterLinks(

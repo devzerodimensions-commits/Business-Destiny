@@ -36,7 +36,7 @@ The Node server binds to 127.0.0.1. Use an HTTPS reverse proxy for public hostin
 
 Theme settings include background, accent and highlight colours, ready-made palettes, corner roundness and standard/compact section spacing. This is a focused homepage CMS, not a full WordPress installation or an unrestricted visual page builder.
 
-Consultation enquiries appear under **Consultation enquiries**. No email notification, confirmed calendar booking, or online payment is configured. Add the real email, telephone and WhatsApp number under Contact settings to display those contact options.
+Consultation enquiries appear under **Consultation enquiries**. No email notification or confirmed calendar booking is configured. Add the real email, telephone and WhatsApp number under Contact settings to display those contact options.
 
 ## Content and assets
 
@@ -52,9 +52,19 @@ The palette is ink navy (`#0b2341`), antique gold (`#c39a4f`, `#e6ca8c`) and war
 
 - `/packages` shows every service on one page, built from the `catalogue` in the website content. Edit names, prices, features, order and visibility under **Packages & prices** in the admin. The homepage overview and order forms follow the same list.
 - A premium tool with price 0 shows the premium range. Any other item with price 0 shows "On request".
-- `/order/<id>` collects the client's details and saves them through `POST /api/orders`. The server takes the name and price from the published list, never from the browser. No payment is collected.
+- `/order/<id>` collects the client's details and saves them through `POST /api/orders`. The server takes the name and price from the published list, never from the browser.
 - Requests appear under **Orders** in the admin with a status and a private note. They share the `enquiries` table (`kind: "order"`), so no database migration is needed.
 - The rules are in `lib/catalogue.mjs`.
+
+## Online payment (Razorpay)
+
+Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in the server's environment. Never commit them: this repository is public. Without them the order pages only send requests.
+
+- **Test keys** (`rzp_test_`): only someone signed in to `/admin` sees the payment step, so visitors cannot make a test payment by mistake. **Live keys** (`rzp_live_`) turn it on for everyone.
+- Packages with a fixed price are paid online. Starting prices ("₹1,499+") and "On request" stay requests.
+- `POST /api/orders` saves the order and registers the amount with Razorpay. The browser opens Razorpay Checkout, then `POST /api/orders/payment` checks the signature, asks Razorpay for the payment, captures it if needed and marks the order **Paid**.
+- If a client closes the page too early, use **Check payment** on that order in the admin. Refunds are made in the Razorpay Dashboard.
+- The code is in `server/razorpay.mjs` and `app/razorpay.ts`.
 
 ## Transit, Horoscope and calculators
 

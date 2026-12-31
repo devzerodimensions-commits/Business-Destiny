@@ -4927,7 +4927,7 @@
     "consultation": {
       "title": "Personal Consultation",
       "description": "Speak one to one with Tejas Parikh. Choose the time your question deserves.",
-      "note": "Appointment times and site visits are confirmed with you before any payment.",
+      "note": "We confirm appointment times and site visits with you personally.",
       "items": [
         {
           "id": "consultation-express",
@@ -5019,5 +5019,5 @@
       ]
     }
   },
-  "catalogueRevision": 2
+  "catalogueRevision": 3
 }
