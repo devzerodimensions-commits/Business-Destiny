@@ -110,6 +110,7 @@
 .pk-order textarea { resize: vertical; line-height: 1.5; }
 .pk-order :is(input, textarea):focus-visible { outline: 3px solid #c39a4f; outline-offset: 1px; }
 .pk-order .pk-consent { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 22px; font-weight: 500; line-height: 1.5; }
+.pk-order .pk-consent a { color: #6f4f16; text-decoration: underline; text-underline-offset: 3px; }
 .pk-consent input { flex-shrink: 0; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #14273f; }
 .pk-order form > .rs-button { width: 100%; }
 .pk-order .rs-error { margin: 0 0 18px; }

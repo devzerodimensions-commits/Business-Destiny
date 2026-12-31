@@ -56,6 +56,10 @@ The palette is ink navy (`#0b2341`), antique gold (`#c39a4f`, `#e6ca8c`) and war
 - Requests appear under **Orders** in the admin with a status and a private note. They share the `enquiries` table (`kind: "order"`), so no database migration is needed.
 - The rules are in `lib/catalogue.mjs`.
 
+## Terms, privacy and refund pages
+
+`/pages/terms-and-conditions`, `/pages/privacy-policy` and `/pages/refund-policy` are ordinary pages in the admin (**Pages**). In their text, a line starting with `- ` is a list item, `**words**` are bold and `[words](/path)` is a link. The contact box at the end uses **Contact settings**, so a new email or address appears on all of them. Published ones are linked in the footer and beside the consent box on order forms.
+
 ## Online payment (Razorpay)
 
 Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in the server's environment. Never commit them: this repository is public. Without them the order pages only send requests.

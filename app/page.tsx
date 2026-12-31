@@ -594,6 +594,7 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
                             </a>
                           </p>
                         )}
+                        {c.contact.address && <p>{c.contact.address}</p>}
                         {c.contact.whatsapp && (
                           <a
                             className="textlink"

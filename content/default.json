@@ -80,8 +80,9 @@
   },
   "contact": {
     "email": "",
-    "phone": "",
-    "whatsapp": "+91 98796 23432"
+    "phone": "+91 98796 23432",
+    "whatsapp": "+91 98796 23432",
+    "address": ""
   },
   "heroCaption": "",
   "footer": {
@@ -4193,6 +4194,332 @@
           "items": []
         }
       ]
+    },
+    {
+      "id": "terms-and-conditions",
+      "slug": "terms-and-conditions",
+      "title": "Terms & Conditions",
+      "published": true,
+      "updatedAt": "2026-12-31T00:00:00.000Z",
+      "sections": [
+        {
+          "id": "terms-and-conditions-1",
+          "type": "text",
+          "visible": true,
+          "title": "Terms & Conditions",
+          "description": "",
+          "body": "These terms apply when you use this website, order a report or book a consultation. By placing an order you accept them. “We” means Business Destiny, the practice of Tejas Parikh.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "terms-and-conditions-2",
+          "type": "text",
+          "visible": true,
+          "title": "Our services",
+          "description": "",
+          "body": "We offer free online tools, personal reports sent as PDF files, and one-to-one consultations on astrology, numerology and Vastu.\n\nThis is traditional, interpretive guidance. It is not medical, legal, tax, investment or engineering advice, and we do not guarantee any result. Please speak to a qualified professional before important decisions. What you decide remains your own choice.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "terms-and-conditions-3",
+          "type": "text",
+          "visible": true,
+          "title": "Who can order",
+          "description": "",
+          "body": "- You must be 18 or older. A parent or guardian may order for a child.\n- Please give complete and correct details. A report depends on the date, time and place of birth you enter.\n- If you share another person’s details, such as a partner’s, please have their permission.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "terms-and-conditions-4",
+          "type": "text",
+          "visible": true,
+          "title": "Prices and payment",
+          "description": "",
+          "body": "- All prices are in Indian rupees (₹). You pay the price shown when you place your order.\n- Online payments are handled by Razorpay. We never see or store your card or bank details.\n- Where a price is marked “+” or “On request”, we send you a quotation first. You pay only after you agree to it.\n- An order is confirmed once we receive your payment.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "terms-and-conditions-5",
+          "type": "text",
+          "visible": true,
+          "title": "Delivery",
+          "description": "",
+          "body": "Reports are sent to your email within 5 working days. Consultations take place at the time we agree with you. The details are in our [Refund & Cancellation Policy](/pages/refund-policy).",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "terms-and-conditions-6",
+          "type": "text",
+          "visible": true,
+          "title": "Using your report",
+          "description": "",
+          "body": "Your report is for your personal use or for your own business. Please do not sell it, publish it or copy it for others. Please ask us before you copy text or pictures from this website.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "terms-and-conditions-7",
+          "type": "text",
+          "visible": true,
+          "title": "Our responsibility",
+          "description": "",
+          "body": "We prepare every report and consultation with care. As far as the law allows, our total responsibility for an order is limited to the amount you paid for it. Nothing in these terms takes away the rights you have under Indian consumer law.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "terms-and-conditions-8",
+          "type": "text",
+          "visible": true,
+          "title": "Changes and law",
+          "description": "",
+          "body": "We may update these terms. The version on this page when you place your order applies to that order. These terms follow the laws of India.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        }
+      ]
+    },
+    {
+      "id": "privacy-policy",
+      "slug": "privacy-policy",
+      "title": "Privacy Policy",
+      "published": true,
+      "updatedAt": "2026-12-31T00:00:00.000Z",
+      "sections": [
+        {
+          "id": "privacy-policy-1",
+          "type": "text",
+          "visible": true,
+          "title": "Privacy Policy",
+          "description": "",
+          "body": "This page explains which details we collect, why we need them and what you can ask us to do with them.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "privacy-policy-2",
+          "type": "text",
+          "visible": true,
+          "title": "What we collect",
+          "description": "",
+          "body": "- **When you order or send an enquiry:** your name, phone number, email and the answers you give, such as birth details, business or property details, an occasion or a preferred time.\n- **When you pay:** the payment ID and whether the payment was successful. Razorpay handles your card, UPI or bank details, and we do not receive them.\n- **When you use the free tools:** the calculators work inside your own browser. The birth details you enter there are not sent to us.\n- **For security:** a protected form of your internet address is kept for a short time to stop repeated misuse of our forms.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "privacy-policy-3",
+          "type": "text",
+          "visible": true,
+          "title": "Why we use it",
+          "description": "",
+          "body": "- To prepare your report or consultation and send it to you\n- To contact you about your order or question\n- To confirm payments and refunds, and keep the accounts the law requires\n\nWe do not sell your details or use them for advertising.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "privacy-policy-4",
+          "type": "text",
+          "visible": true,
+          "title": "Who helps us",
+          "description": "",
+          "body": "We share only what is needed with companies that help run this website:\n\n- Razorpay, for payments\n- Our website hosting, database and email providers\n- WhatsApp, if you choose to message us there\n- Google, which supplies the website’s fonts, and its translation if you choose Gujarati or Hindi\n\nSome of these companies may keep data outside India. We may also share details if the law requires it.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "privacy-policy-5",
+          "type": "text",
+          "visible": true,
+          "title": "Cookies",
+          "description": "",
+          "body": "We use no advertising or tracking cookies. Your browser may remember your language and your Panchang choices. Razorpay and Google may set their own cookies when you pay or use translation.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "privacy-policy-6",
+          "type": "text",
+          "visible": true,
+          "title": "How long we keep it",
+          "description": "",
+          "body": "We keep your details for as long as we need them to serve you, answer later questions and meet tax and legal duties. After that we delete them.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "privacy-policy-7",
+          "type": "text",
+          "visible": true,
+          "title": "Your choices",
+          "description": "",
+          "body": "You can ask us to show, correct or delete your details, or withdraw your permission to use them. Contact us with your name and order reference. We may need to keep payment records that the law requires.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "privacy-policy-8",
+          "type": "text",
+          "visible": true,
+          "title": "Children",
+          "description": "",
+          "body": "Orders must be placed by an adult. We use a child’s birth details only when a parent or guardian gives them to us for a report or consultation.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        }
+      ]
+    },
+    {
+      "id": "refund-policy",
+      "slug": "refund-policy",
+      "title": "Refund & Cancellation Policy",
+      "published": true,
+      "updatedAt": "2026-12-31T00:00:00.000Z",
+      "sections": [
+        {
+          "id": "refund-policy-1",
+          "type": "text",
+          "visible": true,
+          "title": "Refund & Cancellation Policy",
+          "description": "",
+          "body": "Please read this before you pay. It covers delivery, cancellations and refunds.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "refund-policy-2",
+          "type": "text",
+          "visible": true,
+          "title": "How we deliver",
+          "description": "",
+          "body": "- **Reports and premium tools:** sent as a PDF to your email in 3 to 5 working days after we receive your payment and correct details.\n- **Consultations:** held at the time we confirm with you.\n\nEverything is delivered online or by appointment. We do not ship any goods.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "refund-policy-3",
+          "type": "text",
+          "visible": true,
+          "title": "Reports and premium tools",
+          "description": "",
+          "body": "Each report is prepared personally for you, so the fee is **not refundable** once paid. There are two exceptions:\n\n- You were charged twice for the same order. We refund the extra payment.\n- We cannot deliver your report. We refund the full amount.\n\nIf something in your report looks wrong, contact us with your order reference and we will check it.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "refund-policy-4",
+          "type": "text",
+          "visible": true,
+          "title": "Consultations",
+          "description": "",
+          "body": "- **At least 24 hours before your appointment:** choose a full refund or a new time.\n- **Less than 24 hours before, or if you miss the appointment:** the fee is not refunded.\n- **If we have to cancel, or cannot agree a time with you:** choose a full refund or a new time.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "refund-policy-5",
+          "type": "text",
+          "visible": true,
+          "title": "Services with a quotation",
+          "description": "",
+          "body": "For services priced on quotation, such as Vastu, Muhurat and site visits, we share the cancellation terms with the quotation, before you pay.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "refund-policy-6",
+          "type": "text",
+          "visible": true,
+          "title": "How to cancel",
+          "description": "",
+          "body": "Message or call us with your name and order reference, which starts with BD-. We confirm your cancellation in reply.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        },
+        {
+          "id": "refund-policy-7",
+          "type": "text",
+          "visible": true,
+          "title": "When you receive your money",
+          "description": "",
+          "body": "We send approved refunds to the same card, UPI or bank account you paid from. Banks usually take 5 to 7 working days to show the amount.\n\nIf money left your account but you did not see “Payment received”, contact us with your reference. We will check it with Razorpay before you pay again.",
+          "image": "",
+          "imageAlt": "",
+          "buttonLabel": "",
+          "buttonUrl": "",
+          "items": []
+        }
+      ]
     }
   ],
   "media": [
@@ -5019,5 +5346,6 @@
       ]
     }
   },
-  "catalogueRevision": 3
+  "catalogueRevision": 3,
+  "policyRevision": 1
 }

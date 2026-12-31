@@ -1,6 +1,7 @@
 import defaults from '../content/default.json' with { type: 'json' };
 import { menuTargets } from '../lib/site-menus.mjs';
 import { earlierPaths, packagesPath, publicCatalogue, validateCatalogue } from '../lib/catalogue.mjs';
+import { policyIds } from '../lib/policies.mjs';
 import originalServicePages from '../content/service-pages-original.json' with { type: 'json' };
 const gujarati = /[\u0A80-\u0AFF]/;
 const recolour = {
@@ -141,6 +142,19 @@ function withStarterLinks(navigation, targets) {
 }
 // Fixed-price consultations can now be paid online, so this sentence is no longer right.
 const earlierNote = 'Appointment times and site visits are confirmed with you before any payment.';
+/** Adds the terms, privacy and refund pages and the phone number once. Later edits and removals are kept. */
+function addPolicies(c) {
+  if (c.policyRevision >= 1) return c;
+  const missing = defaults.pages.filter(
+    (page) => policyIds.includes(page.id) && !c.pages.some((p) => p.id === page.id || p.slug === page.slug),
+  );
+  return {
+    ...c,
+    policyRevision: 1,
+    pages: [...c.pages, ...structuredClone(missing)].slice(0, Math.max(100, c.pages.length)),
+    contact: { ...c.contact, phone: c.contact.phone || c.contact.whatsapp },
+  };
+}
 /** Adds the price list, one Packages link and the homepage overview.
  *  Revision 1 replaced most of the header with four links; revision 2 undoes that.
  *  Revision 3 corrects the consultation note.
@@ -412,7 +426,7 @@ export function upgradeContent(content) {
       else navigation.push(link);
     }
   }
-  return addCatalogue(applyClientChanges({
+  return addPolicies(addCatalogue(applyClientChanges({
     ...updated,
     requestedChangesRevision: 1,
     gujaratiToolsRevision: 1,
@@ -460,7 +474,7 @@ export function upgradeContent(content) {
           }
         : {}),
     },
-  }));
+  })));
 }
 export function publicContent(content) {
   const c = upgradeContent(content);

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { policyIds, policyPages } from '../lib/policies.mjs';
 import defaults from '../content/default.json' with { type: 'json' };
 import originalServicePages from '../content/service-pages-original.json' with { type: 'json' };
 import { upgradeContent, publicContent, validateCMS } from './cms.mjs';
@@ -365,4 +366,26 @@ test('The About Us page is added once to saved websites and the owner can change
   assert.equal(next.footer.columns[0].links[0].href, '/pages/about-us');
   next.pages = next.pages.filter((p) => p.id !== 'about-us');
   assert.ok(!upgradeContent(next).pages.some((p) => p.id === 'about-us'));
+});
+
+test('Policy pages and the phone number are added once and stay under the owner’s control', () => {
+  const old = structuredClone(defaults);
+  delete old.policyRevision;
+  old.pages = old.pages.filter((p) => !policyIds.includes(p.id));
+  old.contact = { email: 'owner@example.com', phone: '', whatsapp: '+91 90000 00000' };
+  const next = upgradeContent(old);
+  validateCMS(next, fail);
+  assert.deepEqual(policyPages(next.pages).map((p) => p.slug), ['terms-and-conditions', 'privacy-policy', 'refund-policy']);
+  assert.deepEqual(next.contact, { email: 'owner@example.com', phone: '+91 90000 00000', whatsapp: '+91 90000 00000', address: '' });
+  // Every link inside the policies opens a page that exists.
+  for (const p of policyPages(next.pages))
+    for (const s of p.sections)
+      for (const [, href] of s.body.matchAll(/\]\(([^)]+)\)/g))
+        assert.ok(next.pages.some((x) => '/pages/' + x.slug === href), href);
+  next.contact.phone = '';
+  next.pages.find((p) => p.id === 'terms-and-conditions').published = false;
+  next.pages = next.pages.filter((p) => p.id !== 'privacy-policy');
+  const again = upgradeContent(next);
+  assert.equal(again.contact.phone, '');
+  assert.deepEqual(policyPages(publicContent(again).pages).map((p) => p.id), ['refund-policy']);
 });

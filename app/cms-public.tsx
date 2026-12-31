@@ -2,6 +2,8 @@ import { PageBlock } from './page-block';
 import { SiteImage } from './site-image';
 import { ArrowRight, ArrowUpRight, Mail, Phone } from 'lucide-react';
 import type { Content } from './page';
+import PolicyPage from './policy-page';
+import { policyIds, policyPages } from '@/lib/policies.mjs';
 import {
   ServicesDirectory,
   ServiceNavigation,
@@ -116,6 +118,7 @@ export function ContentRoute({
     (p) =>
       '/pages/' + p.slug === path && !p.trashedAt && (preview || p.published),
   );
+  if (page && policyIds.includes(page.id)) return <PolicyPage page={page} c={c} />;
   if (page)
     return (
       <div
@@ -185,6 +188,7 @@ export function ContentRoute({
   );
 }
 export function SiteFooter({ c }: { c: Content }) {
+  const policies = policyPages(c.pages);
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -240,6 +244,7 @@ export function SiteFooter({ c }: { c: Content }) {
                 {c.contact.phone}
               </a>
             )}
+            {c.contact.address && <p>{c.contact.address}</p>}
             <a className="textlink" href="/#contact">
               {c.labels.book}
               <ArrowRight size={16} />
@@ -250,6 +255,13 @@ export function SiteFooter({ c }: { c: Content }) {
           <span>
             © {new Date().getFullYear()} {c.brand.name}. {c.footer.rights}
           </span>
+          {policies.length > 0 && (
+            <nav className="footer-policies" aria-label="Policies">
+              {policies.map((p) => (
+                <a key={p.id} href={'/pages/' + p.slug}>{p.title}</a>
+              ))}
+            </nav>
+          )}
           <a href="/admin">Admin login</a>
         </div>
       </div>

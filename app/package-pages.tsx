@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Clock, CreditCard, FileText, LockKeyhole, MapPin } from 'lucide-react';
 import { api, type Content, type Product } from './page';
 import { Ornament } from './reading-parts';
 import { pay, usePaymentMode, type Payment, type PaymentStatus } from './razorpay';
 import { emailRequired, findProduct, orderNeeds, payableOnline, priceText } from '@/lib/catalogue.mjs';
 import { calculatorImage } from '@/lib/site-menus.mjs';
+import { policyPages } from '@/lib/policies.mjs';
 import './packages.css';
 
 /** /packages shows every service on one page; /order/<id> is the request form.
@@ -83,7 +84,7 @@ function Packages({ start, c, preview }: { start: string; c: Content; preview: b
 const paidSteps = [
   ['Order and pay', 'Choose a package, fill in one short form and pay by UPI, card or net banking. If the price is not fixed, we send you a quotation first.'],
   ['We confirm with you', 'We contact you to check the details and agree the appointment if there is one.'],
-  ['Receive your report or call', 'Your PDF is sent to your email, or we speak at the time we agreed.'],
+  ['Receive your report or call', 'Your PDF is sent to your email in 3 to 5 working days, or we speak at the time we agreed.'],
 ];
 const requestSteps = [
   ['Send your details', 'Choose a package and fill in one short form. No payment is taken on this website.'],
@@ -389,6 +390,7 @@ function OrderPage({ id, c, preview }: { id: string; c: Content; preview: boolea
     }
   }
   const payNow = mode && payableOnline(item);
+  const policies = policyPages(c.pages);
   const needsPlan = item.needs.includes('site');
   return (
     <section className="pk-section pk-order">
@@ -447,7 +449,17 @@ function OrderPage({ id, c, preview }: { id: string; c: Content; preview: boolea
           <input name="website" tabIndex={-1} autoComplete="off" className="honeypot" aria-hidden="true" />
           <label className="pk-consent">
             <input type="checkbox" name="consent" required />
-            <span>I agree that my details may be used to prepare this order and contact me about it.</span>
+            <span>
+              I agree that my details may be used to prepare this order and contact me about it
+              {policies.length > 0 && ', and I accept the '}
+              {policies.map((p, i) => (
+                <Fragment key={p.id}>
+                  {i > 0 && (i === policies.length - 1 ? ' and ' : ', ')}
+                  <a href={'/pages/' + p.slug} target="_blank" rel="noopener">{p.title}</a>
+                </Fragment>
+              ))}
+              .
+            </span>
           </label>
           {error && <p role="alert" className="rs-error">{error}</p>}
           <button className="rs-button" disabled={busy || preview}>
