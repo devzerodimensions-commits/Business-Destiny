@@ -18,7 +18,7 @@ const newProduct = (prefix: string, needs: string[]): Product => ({
   visible: false, featured: false, needs, pages: 0, duration: '', includes: '', features: '',
 });
 
-/** Admin → Packages & prices. Everything here is part of the draft until it is published. */
+/** Admin → Instant Results & prices. Everything here is part of the draft until it is published. */
 export function CatalogueEditor({ data, onChange }: { data: Content; onChange: (c: Content) => void }) {
   const [area, setArea] = useState<Area>('tools');
   const catalogue = data.catalogue;
@@ -47,9 +47,9 @@ export function CatalogueEditor({ data, onChange }: { data: Content; onChange: (
   );
   return (
     <div className="editor-panel cat">
-      <h2>Packages &amp; prices</h2>
+      <h2>Instant Results &amp; prices</h2>
       <p>
-        These lists control the Packages page, the homepage overview and the order forms. Save a draft to preview, or
+        These lists control the Instant Results page, the homepage overview and the order forms. Save a draft to preview, or
         publish to update the website.
       </p>
       <div className="cat-tabs" role="group" aria-label="Service area">

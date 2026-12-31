@@ -94,10 +94,11 @@ export function SiteHeader({ c, route }: { c: Content; route: string }) {
   };
   const links = c.navigation.filter(
     (n) =>
-      menuTargets.includes(n.target) ||
+      n.visible !== false &&
+      (menuTargets.includes(n.target) ||
       c.sections.some((s) => s.id === n.target && s.visible) ||
       ['/blog', '/services', '/panchang-janmakshar'].includes(n.target) ||
-      c.pages.some((p) => '/pages/' + p.slug === n.target && p.published),
+      c.pages.some((p) => '/pages/' + p.slug === n.target && p.published)),
   );
   const close = () => {
     setOpen(false);

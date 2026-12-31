@@ -42,11 +42,11 @@ function Packages({ start, c, preview }: { start: string; c: Content; preview: b
     <>
       <header className="rs-banner centred pk-banner">
         <div className="wrap">
-          <h1>Packages</h1>
+          <h1>Instant Results</h1>
           <p>Free tools, personal reports and consultations with {c.founder.name}, with every price in one place.</p>
         </div>
       </header>
-      <nav className="pk-jump" aria-label="Packages on this page">
+      <nav className="pk-jump" aria-label="Instant Results on this page">
         <div className="wrap">
           {parts.map((part) => (
             <a key={part.id} href={'#' + part.id}>{part.copy.title}</a>
@@ -310,7 +310,7 @@ function OrderPage({ id, c, preview }: { id: string; c: Content; preview: boolea
         <div className="wrap">
           <h1>This package is not available</h1>
           <p>It may have been renamed or removed. Please choose another one.</p>
-          <a className="rs-button" href="/packages">See all packages</a>
+          <a className="rs-button" href="/packages">See Instant Results</a>
         </div>
       </section>
     );

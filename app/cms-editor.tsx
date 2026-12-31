@@ -114,7 +114,7 @@ export function PagesEditor({
                   ...data,
                   navigation: [
                     ...data.navigation,
-                    { label: page.title, target: '/pages/' + page.slug },
+                    { label: page.title, target: '/pages/' + page.slug, visible: true },
                   ],
                 })
               }

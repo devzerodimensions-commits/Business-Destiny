@@ -185,7 +185,7 @@ export default function Home({initialPath = ''}: {initialPath?: string}) {
         : isCatalogueRoute(route)
           ? route.startsWith('/order/')
             ? findProduct(c.catalogue, route.split('/')[2])?.item.title || 'Order'
-            : 'Packages'
+            : 'Instant Results'
         : isMenuRoute(route) ? menuTitle(route)
         : page?.title || 'Business Astrology & Vastu') +
       ' | ' +

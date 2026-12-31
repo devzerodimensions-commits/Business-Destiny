@@ -16,47 +16,58 @@
   "navigation": [
     {
       "label": "Home",
-      "target": "hero"
+      "target": "hero",
+      "visible": true
     },
     {
       "label": "About Us",
-      "target": "/pages/about-us"
+      "target": "/pages/about-us",
+      "visible": true
     },
     {
       "label": "Services",
-      "target": "services"
+      "target": "services",
+      "visible": true
     },
     {
       "label": "Our Expertise",
-      "target": "consultation-preparation"
+      "target": "consultation-preparation",
+      "visible": true
     },
     {
       "label": "Consultations",
-      "target": "pricing"
+      "target": "pricing",
+      "visible": true
     },
     {
-      "label": "Packages",
-      "target": "/packages"
+      "label": "Instant Results",
+      "target": "/packages",
+      "visible": true
     },
     {
       "label": "Horoscope",
-      "target": "/horoscope"
+      "target": "/horoscope",
+      "visible": true
     },
     {
       "label": "Free Calculators",
-      "target": "/calculators"
+      "target": "/calculators",
+      "visible": false
     },
     {
       "label": "Transit",
-      "target": "/transit"
+      "target": "/transit",
+      "visible": true
     },
     {
       "label": "Panchang / Janmakshar",
-      "target": "/panchang-janmakshar"
+      "target": "/panchang-janmakshar",
+      "visible": true
     },
     {
       "label": "Contact Us",
-      "target": "contact"
+      "target": "contact",
+      "visible": true
     }
   ],
   "labels": {
@@ -114,7 +125,7 @@
             "href": "/#pricing"
           },
           {
-            "label": "Packages",
+            "label": "Instant Results",
             "href": "/packages"
           },
           {
@@ -5347,5 +5358,6 @@
     }
   },
   "catalogueRevision": 3,
-  "policyRevision": 1
+  "policyRevision": 1,
+  "menuRevision": 1
 }

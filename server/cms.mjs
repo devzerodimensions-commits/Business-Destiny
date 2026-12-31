@@ -155,7 +155,26 @@ function addPolicies(c) {
     contact: { ...c.contact, phone: c.contact.phone || c.contact.whatsapp },
   };
 }
-/** Adds the price list, one Packages link and the homepage overview.
+/** Gives every header link a visible switch. Once, it also hides Free Calculators in the header and
+ *  renames Packages to Instant Results. Later choices and labels by the owner are kept. */
+function updateMenu(c) {
+  const first = !(c.menuRevision >= 1);
+  const rename = (link, path) =>
+    first && path === packagesPath && link.label === 'Packages' ? { ...link, label: 'Instant Results' } : link;
+  return {
+    ...c,
+    menuRevision: 1,
+    navigation: c.navigation.map((n) => ({
+      ...rename(n, n.target),
+      visible: first && n.target === '/calculators' ? false : n.visible !== false,
+    })),
+    footer: {
+      ...c.footer,
+      columns: c.footer.columns.map((column) => ({ ...column, links: column.links.map((l) => rename(l, l.href)) })),
+    },
+  };
+}
+/** Adds the price list, one Instant Results link and the homepage overview.
  *  Revision 1 replaced most of the header with four links; revision 2 undoes that.
  *  Revision 3 corrects the consultation note.
  *  Runs once per saved website; later edits by the owner are kept. */
@@ -179,7 +198,7 @@ function addCatalogue(c) {
     const after = ['industries', 'hero'].map((id) => sections.findIndex((s) => s.id === id)).find((i) => i >= 0) ?? -1;
     sections.splice(after + 1, 0, structuredClone(defaults.sections.find((s) => s.id === 'packages')));
   }
-  const packages = { label: 'Packages', href: packagesPath };
+  const packages = { label: 'Instant Results', href: packagesPath };
   const plans = { label: 'Consultations', href: '/#pricing' };
   const relink = (l) => {
     if (undo && l.href === '/destiny-reports') return [plans, packages];
@@ -426,7 +445,7 @@ export function upgradeContent(content) {
       else navigation.push(link);
     }
   }
-  return addPolicies(addCatalogue(applyClientChanges({
+  return updateMenu(addPolicies(addCatalogue(applyClientChanges({
     ...updated,
     requestedChangesRevision: 1,
     gujaratiToolsRevision: 1,
@@ -474,7 +493,7 @@ export function upgradeContent(content) {
           }
         : {}),
     },
-  })));
+  }))));
 }
 export function publicContent(content) {
   const c = upgradeContent(content);
@@ -483,6 +502,7 @@ export function publicContent(content) {
     pages: c.pages.filter((p) => p.published && !p.trashedAt),
     navigation: c.navigation.filter(
       (n) =>
+        n.visible &&
         !c.pages.some(
           (p) =>
             (!p.published || p.trashedAt) && n.target === '/pages/' + p.slug,

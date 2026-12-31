@@ -97,7 +97,7 @@ export default function Admin() {
   }
   const menu = [
     { title: 'Home', view: 'home', icon: LayoutDashboard },
-    { title: 'Packages & prices', view: 'packages', icon: BadgeIndianRupee },
+    { title: 'Instant Results & prices', view: 'packages', icon: BadgeIndianRupee },
     { title: 'Orders', view: 'orders', icon: Package },
     {
       title: 'Consultation pricing',
@@ -166,7 +166,7 @@ export default function Admin() {
                 : tab === 'enquiries'
                   ? 'Consultation enquiries'
                   : tab === 'packages'
-                    ? 'Packages & prices'
+                    ? 'Instant Results & prices'
                     : tab === 'orders'
                       ? 'Orders'
                       : 'Account settings';
@@ -438,7 +438,7 @@ export default function Admin() {
                   },
                   {
                     name: 'Update the header menu',
-                    description: 'Add, rename and reorder navigation links',
+                    description: 'Add, rename, reorder, show or hide navigation links',
                     button: 'EDIT HEADER MENU',
                     icon: Menu,
                     action: () => navigate('settings', 'navigation'),
@@ -452,10 +452,10 @@ export default function Admin() {
                     action: () => editSection('services'),
                   },
                   {
-                    name: 'Update packages and prices',
+                    name: 'Update Instant Results and prices',
                     description:
                       'Astro Tools, Destiny and Lakshya Reports, consultations',
-                    button: 'EDIT PACKAGES',
+                    button: 'EDIT INSTANT RESULTS',
                     icon: BadgeIndianRupee,
                     action: () => navigate('packages'),
                   },
@@ -976,6 +976,6 @@ function newArrayItem(path: string) {
   if (parts.at(-1) === 'links') return { label: 'New link', href: '#contact' };
   if (parts.at(-1) === 'columns') return { title: 'New column', links: [] };
   if (parts.at(-1) === 'navigation')
-    return { label: 'New link', target: 'contact' };
+    return { label: 'New link', target: 'contact', visible: true };
   return { title: 'New item', description: 'Describe this item.' };
 }

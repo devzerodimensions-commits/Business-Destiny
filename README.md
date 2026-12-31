@@ -48,9 +48,9 @@ The hero shows a **Round Gochar**: a zodiac wheel with all nine grahas at their 
 
 The palette is ink navy (`#0b2341`), antique gold (`#c39a4f`, `#e6ca8c`) and warm ivory (`#faf7f0`), taken from the logo and the zodiac artwork.
 
-## Packages, prices and orders
+## Instant Results: packages, prices and orders
 
-- `/packages` shows every service on one page, built from the `catalogue` in the website content. Edit names, prices, features, order and visibility under **Packages & prices** in the admin. The homepage overview and order forms follow the same list.
+- `/packages`, called **Instant Results** on the website, shows every service on one page, built from the `catalogue` in the website content. Edit names, prices, features, order and visibility under **Instant Results & prices** in the admin. The homepage overview and order forms follow the same list.
 - A premium tool with price 0 shows the premium range. Any other item with price 0 shows "On request".
 - `/order/<id>` collects the client's details and saves them through `POST /api/orders`. The server takes the name and price from the published list, never from the browser.
 - Requests appear under **Orders** in the admin with a status and a private note. They share the `enquiries` table (`kind: "order"`), so no database migration is needed.
@@ -115,7 +115,9 @@ Panchang; they agree within a minute.
 
 ## One-time upgrade of a saved website
 
-`applyClientChanges` in `server/cms.mjs` brings an existing database up to this design the first time it loads: navy palette, Round Gochar, new menus, English labels and no prices. It sets `clientChangesRevision` to 2, after which the owner's own edits are kept. A site saved at revision 1 only gets the newer palette. `addCatalogue` adds the packages, one Packages menu link and the homepage overview once (`catalogueRevision`).
+`applyClientChanges` in `server/cms.mjs` brings an existing database up to this design the first time it loads: navy palette, Round Gochar, new menus, English labels and no prices. It sets `clientChangesRevision` to 2, after which the owner's own edits are kept. A site saved at revision 1 only gets the newer palette. `addCatalogue` adds the packages, one Instant Results menu link and the homepage overview once (`catalogueRevision`). `updateMenu` hid **Free Calculators** in the header and renamed the Packages link once (`menuRevision`).
+
+To show or hide a header link, use its **Visible** box under **Header menu** in the admin. Hidden links only leave the header; their pages keep working.
 
 ## Verification
 

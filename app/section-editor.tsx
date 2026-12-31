@@ -8,7 +8,7 @@ const names: Record<string, string> = {
   about: 'About Tejas Parikh',
   process: 'Consultation process',
   pricing: 'Consultation pricing',
-  packages: 'Packages overview',
+  packages: 'Instant Results overview',
   faq: 'Questions & answers',
   contact: 'Contact & enquiry form',
   'business-milestones': 'Business milestones',

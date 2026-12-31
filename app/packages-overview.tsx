@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Content, Product } from './page';
 import { formatPrice } from '@/lib/catalogue.mjs';
 
-/** The homepage overview of the service map. Prices come from Packages & prices in the admin. */
+/** The homepage overview of the service map. Prices come from Instant Results & prices in the admin. */
 export function PackagesOverview({ c, preview }: { c: Content; preview: boolean }) {
   const { tools, reports, lakshya, consultation } = c.catalogue;
   const link = (part: string) => '/packages' + (preview ? '?preview=1' : '') + '#' + part;

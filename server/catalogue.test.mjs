@@ -38,13 +38,14 @@ const before = () => {
   delete old.catalogue;
   delete old.catalogueRevision;
   old.sections = old.sections.filter((s) => s.id !== 'packages');
-  old.navigation = old.navigation.filter((n) => n.target !== '/packages');
+  delete old.menuRevision;
+  old.navigation = old.navigation.filter((n) => n.target !== '/packages').map(({ label, target }) => ({ label, target }));
   old.footer.columns[0].links = old.footer.columns[0].links.filter((l) => l.href !== '/packages');
   return old;
 };
 const shape = (c) => [c.navigation, c.footer.columns, c.sections.map((s) => [s.id, s.visible])];
 
-test('A saved website keeps its menu and gains one Packages link', () => {
+test('A saved website keeps its menu and gains one Instant Results link', () => {
   const old = before();
   assert.deepEqual(old.navigation.map((n) => n.label), [
     'Home', 'About Us', 'Services', 'Our Expertise', 'Consultations', 'Horoscope', 'Free Calculators', 'Transit',
@@ -62,7 +63,28 @@ test('A saved website keeps its menu and gains one Packages link', () => {
   // A menu the owner arranged is not touched apart from the new link.
   const own = before();
   own.navigation = [{ label: 'What we do', target: 'services' }, { label: 'Contact Us', target: 'contact' }];
-  assert.deepEqual(upgradeContent(own).navigation.map((n) => n.label), ['What we do', 'Packages', 'Contact Us']);
+  assert.deepEqual(upgradeContent(own).navigation.map((n) => n.label), ['What we do', 'Instant Results', 'Contact Us']);
+});
+
+test('Free Calculators leaves the header and Packages becomes Instant Results once', () => {
+  const old = structuredClone(defaults);
+  delete old.menuRevision;
+  old.navigation = old.navigation.map(({ label, target }) => ({ label: target === '/packages' ? 'Packages' : label, target }));
+  old.footer.columns[0].links.find((l) => l.href === '/packages').label = 'Packages';
+  const next = upgradeContent(old);
+  validateCMS(next, fail);
+  assert.deepEqual(shape(next), shape(defaults));
+  assert.deepEqual(next.navigation.filter((n) => !n.visible).map((n) => n.label), ['Free Calculators']);
+  const header = (c) => publicContent(c).navigation.map((n) => n.label);
+  assert.deepEqual(header(next), [
+    'Home', 'About Us', 'Services', 'Our Expertise', 'Consultations', 'Instant Results', 'Horoscope', 'Transit',
+    'Panchang / Janmakshar', 'Contact Us',
+  ]);
+  // The footer link and the owner's later choices stay.
+  assert.ok(publicContent(next).footer.columns[1].links.some((l) => l.href === '/calculators'));
+  next.navigation.find((n) => n.target === '/calculators').visible = true;
+  next.navigation.find((n) => n.target === '/packages').label = 'Packages';
+  assert.ok(header(next).includes('Free Calculators') && header(next).includes('Packages'));
 });
 
 test('A website saved with the four service links gets its earlier menu back', () => {
